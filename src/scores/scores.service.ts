@@ -54,7 +54,6 @@ const getApplicationScore = (excercise: ExerciseDto) => {
   const connectionResults = excercise.application.connections.map((c) =>
     c.trials === 0 ? 0 : 1,
   );
-  excercise.Application;
   const connectionErrors = connectionResults.reduce((a, b) => a + b, 0);
   let connectionScore = 0;
   if (connectionErrors === 0) {
