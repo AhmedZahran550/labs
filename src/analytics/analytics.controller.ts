@@ -1,7 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
 import { AuthUser, Roles } from 'src/auth/decorator';
-import { AnyValidBody } from 'src/common/anyValidBody.decorator';
 import { User } from 'src/users/entities/user.entity';
 import { AnalyticsService } from './analytics.service';
 import { CreateAnalyticsDto } from './dto/create-analytics.dto';
@@ -13,7 +12,7 @@ export class AnalyticsController {
 
   @Post()
   create(
-    @AnyValidBody() createAnalyticsDto: CreateAnalyticsDto,
+    @Body() createAnalyticsDto: CreateAnalyticsDto,
     @AuthUser() user: User,
   ) {
     createAnalyticsDto.userId = (user as any).uid;

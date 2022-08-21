@@ -11,7 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
-import { AuthUser, Public, Roles } from 'src/auth/decorator';
+import { AuthUser, Roles } from 'src/auth/decorator';
 import { UseNotFoundInterceptor } from 'src/common/notFound.decorator';
 import { PageDto } from 'src/common/paging/page.dto';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -55,7 +55,6 @@ export class UsersController {
 
   @Post(':id/roles')
   @HttpCode(HttpStatus.OK)
-  // @Public()
   setRoles(@Param('id') id: string, @Body() roles: string[]) {
     return this.usersService.setRoles(id, roles);
   }
