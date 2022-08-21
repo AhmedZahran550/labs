@@ -1,0 +1,61 @@
+export enum EventName {
+  'app_start',
+  'app_update',
+  'app_remove',
+  'app_exit',
+  'app_timeout',
+  'login',
+  'refresh_login',
+  'select_mode',
+  'select_avatar',
+  'change_music',
+  'change_sound',
+  'change_language',
+  'post_prequiz',
+  'skip_tutorial',
+  'finish_tutorial',
+  'app_escape',
+  'post_postquiz',
+  'mute_narrator',
+  'unmuite_narrator',
+  'replay_narrator',
+  'open_dictionary',
+  'open_notepad',
+  'open_calculator',
+  'open_lens',
+  'zoom_lens',
+  'open_steps',
+  'step_more',
+  'hyperlink',
+  'component_info',
+  'open_settings',
+  'start_screen',
+  'mission_screen',
+  'mode_screen',
+  'avatar_screen',
+  'settings_screen',
+  'prequiz_screen',
+  'graph_screen',
+  'components_screen',
+  'chosen_components_screen',
+  'gameplay_scene',
+  'postquiz_screen',
+  'score_screen',
+  'app_error',
+}
+
+export const EventNames = Object.values(EventName).filter(
+  (value) => typeof value === 'string',
+);
+
+export enum Mode {
+  'exercise',
+  'test',
+  'virtual',
+  'accessibility',
+  'auto',
+}
+
+export const Modes = Object.values(Mode).filter(
+  (value) => typeof value === 'string',
+);

@@ -1,0 +1,30 @@
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { PassportModule } from '@nestjs/passport';
+import { UsersModule } from 'src/users/users.module';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import { FirebaseAuthStrategy } from './firebase-auth.strategy';
+import { FirebaseAuthGuard } from './guard';
+import { RolesGuard } from './guard/roles.guard';
+
+@Module({
+  imports: [
+    UsersModule,
+    PassportModule.register({ defaultStrategy: 'firebase-auth' }),
+  ],
+  controllers: [AuthController],
+  providers: [
+    FirebaseAuthStrategy,
+    {
+      provide: APP_GUARD,
+      useClass: FirebaseAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+    AuthService,
+  ],
+})
+export class AuthModule {}

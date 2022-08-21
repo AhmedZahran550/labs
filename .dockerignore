@@ -1,0 +1,13 @@
+Dockerfile
+node_modules
+*.md
+out
+dist
+.vscode
+.DS_Store
+.github
+.git
+.dockerignore
+*.log
+.env*
+firebase.json

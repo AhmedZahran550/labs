@@ -1,0 +1,191 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { DocumentSnapshot } from 'firebase-admin/firestore';
+import { ApiUtil } from 'src/common/apiUtil';
+import { mapError } from 'src/common/firebaseErrors';
+import { firestore } from '../firebase';
+import { ApiOptionsDto } from './dto/api-options.dto';
+import { CreateExperimentDto } from './dto/create-experiment.dto';
+import { UpdateExperimentDto } from './dto/update-experiment.dto';
+import { Experiment } from './entities/experiment.entity';
+
+export interface Resistor {
+  id: string;
+  name: string;
+  value: number;
+}
+
+const resistors: Resistor[] = [
+  { id: '1k', name: '1k', value: 1000 },
+  { id: '5k', name: '5k', value: 5000 },
+  { id: '8k', name: '8k', value: 8000 },
+  { id: '10k', name: '10k', value: 10000 },
+  { id: '15k', name: '15k', value: 15000 },
+  { id: '20k', name: '20k', value: 20000 },
+];
+const capacitors: { name: string; value: number }[] = [
+  { name: '10', value: 10 },
+  { name: '20', value: 20 },
+  { name: '33', value: 33 },
+];
+
+const EXPERIEMENTS = 'experiements';
+@Injectable()
+export class ExperimentsService {
+  collection = firestore.collection(EXPERIEMENTS);
+
+  async set(id: string, createExperimentDto: CreateExperimentDto) {
+    if (createExperimentDto.key !== id) {
+      throw new BadRequestException('Invalid key');
+    }
+    createExperimentDto.id = id;
+    createExperimentDto.key = id;
+    createExperimentDto.code = id;
+    await this.collection.doc(id).set({ ...createExperimentDto });
+  }
+
+  async findAll() {
+    const expsDocs = await this.collection
+      // .select('id', 'name')
+      .get();
+    const exps =
+      expsDocs || expsDocs.docs.length > 0
+        ? expsDocs.docs.map((d) => d.data())
+        : [];
+    delete (expsDocs as any).metadata;
+    return exps;
+  }
+
+  async findOne(id: string, options?: ApiOptionsDto) {
+    const expDoc = await this.collection.doc(id).get();
+    if (expDoc.exists) {
+      const exp = this.mapper(expDoc);
+      if (options?.fields) {
+        return ApiUtil.filterFields<Experiment>(exp, options?.fields);
+      }
+      return exp;
+    }
+  }
+
+  async update(id: string, updateExperimentDto: UpdateExperimentDto) {
+    try {
+      return await this.collection.doc(id).update({ ...updateExperimentDto });
+    } catch (error) {
+      if (error.code === 5) {
+        throw new NotFoundException('Resource not found');
+      }
+      throw error;
+    }
+  }
+
+  async remove(id: string) {
+    try {
+      await this.collection.doc(id).delete({
+        exists: true,
+      });
+    } catch (error) {
+      mapError(error);
+    }
+  }
+
+  getResistors(exp: Experiment) {
+    let newResistors;
+    const metaResistors = exp.metadata?.resistors;
+    if (metaResistors) {
+      if (metaResistors.type === 'fixed') {
+        newResistors = resistors?.filter((r) =>
+          metaResistors.items?.map((i) => i.id).includes(r.id),
+        );
+      } else {
+        const randomResistors = resistors
+          .sort(() => Math.random() - Math.random())
+          .slice(0, metaResistors.totalNumber);
+        newResistors = randomResistors;
+      }
+    }
+    return newResistors;
+  }
+  getCapacitors() {
+    return capacitors.sort(() => Math.random() - Math.random()).slice(0, 2);
+  }
+
+  private mapper(doc: DocumentSnapshot) {
+    const exp = doc.data() as Experiment;
+    exp.id = doc.id;
+    exp.resistors = this.getResistors(exp);
+    if (exp.key === 'ph_4') {
+      exp.capacitors = this.getCapacitors();
+    }
+
+    const userInput = this.getInputValidation(exp);
+    if (userInput) {
+      exp.userInput = userInput;
+    }
+    delete (exp as any).metadata;
+    return exp;
+
+    return {
+      ...doc.data(),
+      id: doc.id,
+      createdAt: doc.data().createdAt?.toDate(),
+    } as unknown as Experiment;
+  }
+
+  getInputValidation(exp: Experiment) {
+    try {
+      const inputValidation = exp.metadata?.inputValidation;
+      const readings: any = [];
+      if (inputValidation) {
+        for (let index = 0; index < inputValidation.length; index++) {
+          const item = inputValidation[index];
+          const newReading: any = { ...item };
+          newReading.minValue = this.getNumber(
+            item.minValue.toString(),
+            exp.resistors!,
+          );
+          newReading.maxValue = this.getNumber(
+            item.maxValue.toString(),
+            exp.resistors!,
+          );
+
+          readings.push(newReading);
+        }
+      }
+      return { readings };
+    } catch (error) {
+      console.error(error);
+    }
+    return null;
+  }
+  getNumber(value: string, resistors: Resistor[]) {
+    const num = this.isNumber(value)
+      ? Number(value)
+      : this.equationToNumber(value, resistors);
+    return Number(num);
+  }
+
+  isNumber = (text: string): boolean => {
+    return !isNaN(parseFloat(String(text))) && isFinite(Number(text));
+  };
+  equationToNumber = (equation: string, selectedResistors: Resistor[]) => {
+    const list = selectedResistors.map((r, index) => ({
+      from: 'R' + index,
+      to: r.value.toString(),
+    }));
+    const evalEquation = this.replaceAll(equation, list);
+    const value = eval(evalEquation);
+    return value as number;
+  };
+
+  replaceAll(text: string, replaceWith: { from: string; to: string }[]) {
+    let newText = text;
+    for (const item of replaceWith) {
+      const regex = new RegExp(item.from, 'g');
+      newText = newText.replace(regex, item.to);
+    }
+    return newText;
+  }
+}
