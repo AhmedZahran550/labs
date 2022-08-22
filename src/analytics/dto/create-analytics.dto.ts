@@ -34,9 +34,7 @@ export class CreateAnalyticsDto {
   @IsIn(types)
   type: typeof types[number];
 
-  @IsEnum(EventName, {
-    message: `Invalid name, allowed are ${EventNames}`,
-  })
+  @IsString()
   name: string;
 
   @ValidateNested()
