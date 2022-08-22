@@ -53,7 +53,6 @@ export class ExercisesController {
 
   @Patch(':id')
   @Roles(Role.USER)
-  // @UseHMAC()
   @HttpCode(HttpStatus.NO_CONTENT)
   async patch(
     @Param('id') id: string,
