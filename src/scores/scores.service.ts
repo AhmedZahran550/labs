@@ -37,6 +37,7 @@ export class ScoresService {
         };
       } catch (error) {
         console.error(error, doc.data());
+        throw error;
       }
     }
   }
@@ -51,7 +52,7 @@ export class ScoresService {
 }
 
 const getApplicationScore = (excercise: ExerciseDto) => {
-  const connectionResults = excercise.application.connections.map((c) =>
+  const connectionResults = excercise.application.connections?.map((c) =>
     c.trials === 0 ? 0 : 1,
   );
   const connectionErrors = connectionResults.reduce((a, b) => a + b, 0);
