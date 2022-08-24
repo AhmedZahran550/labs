@@ -9,11 +9,15 @@ import {
   Patch,
   Post,
   Query,
+  UsePipes,
 } from '@nestjs/common';
+import { IsObject } from 'class-validator';
 import { Role } from 'src/auth/auth.model';
 import { AuthUser, Roles } from 'src/auth/decorator';
+import { IsNotEmptyPayload } from 'src/common/decorators/notEmpty.decorator';
 import { UseNotFoundInterceptor } from 'src/common/notFound.decorator';
 import { PageDto } from 'src/common/paging/page.dto';
+import { ValidatePayloadExistsPipe } from 'src/common/validatePayloadExists.pipe';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
@@ -38,11 +42,12 @@ export class UsersController {
   @Get(':id')
   @UseNotFoundInterceptor()
   findOne(@Param('id') id: string, @AuthUser() user: User) {
-    return this.usersService.findOne(id);
+    if (user.id === id || user.roles) return this.usersService.findOne(id);
   }
 
   @Patch(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @IsNotEmptyPayload()
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.usersService.update(id, updateUserDto);
   }

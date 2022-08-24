@@ -14,6 +14,7 @@ const USERS = 'users';
 @Injectable()
 export class UsersService {
   collection = firestore.collection(USERS);
+
   async set(id: string, createUserDto: CreateUserDto) {
     const currentUser = await this.collection.doc(id).get();
     let createdAt;
@@ -50,8 +51,25 @@ export class UsersService {
   }
 
   async update(id: string, updateUserDto: UpdateUserDto) {
-    await this.getUser(id);
-    await this.collection.doc(id).update({ ...updateUserDto });
+    try {
+      const user = await this.getUser(id);
+      const data: any = {
+        ...user.customClaims,
+      };
+      if (updateUserDto.displayName) {
+        data.profile = {
+          displayName: updateUserDto.displayName,
+        };
+      }
+      if (updateUserDto.roles) {
+        data.roles = updateUserDto.roles;
+      }
+      await getAuth().setCustomUserClaims(id, data);
+      // await this.collection.doc(id).update({ ...updateUserDto });
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
   }
 
   async setRoles(id: string, roles: string[]) {
@@ -75,6 +93,7 @@ export class UsersService {
 
   private async getUser(id: string) {
     const user = await getAuth().getUser(id);
+    console.log(user);
     if (user) {
       const userDetails = await this.collection.doc(id).get();
       if (userDetails.exists) {
@@ -92,7 +111,7 @@ export class UsersService {
       id: doc.id,
       ...doc.data(),
       createdAt: (doc as any).data().createdAt?.toDate(),
-    };
-    return user as User;
+    } as unknown as User;
+    return user;
   }
 }

@@ -17,6 +17,9 @@ export class AuthService {
             soft: process.env.CLIENT_VERSION_SOFT,
           },
         },
+        profile: {
+          displayName: 'LMS Test account',
+        },
       });
       // const hmac = crypto
       //   .createHmac('sha256', process.env.HMAC_PRIATE_KEY ?? 'siminds')
@@ -29,6 +32,9 @@ export class AuthService {
   }
   async authenticateWithLTI3(lti3Dto: LTI3Dto) {
     const token = await auth.createCustomToken('1', {
+      profile: {
+        displayName: 'LMS Test account',
+      },
       roles: [Role.LEARNER],
     });
     return token;
