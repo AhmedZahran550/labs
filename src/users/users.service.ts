@@ -2,11 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
 import { mapError } from 'src/common/firebaseErrors';
 import { UseNotFoundInterceptor } from 'src/common/notFound.decorator';
-import { paginateFirestore } from 'src/common/paging/firebase.paging';
 import { PageDto } from 'src/common/paging/page.dto';
-import { firestore, Timestamp, getAuth, auth } from '../firebase';
+import { auth, firestore, getAuth, Timestamp } from '../firebase';
 import { CreateUserDto } from './dto/create-user.dto';
-import { CreateUserRolesDto } from './dto/create-userRoles.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 
@@ -29,6 +27,7 @@ export class UsersService {
 
   async findAll(pageDto: PageDto) {
     try {
+      console.log(pageDto);
       const authUsers = await auth.listUsers(100);
       // const query = this.collection.orderBy('createdAt', 'asc');
       // const dbUsers = await this.collection.get();
