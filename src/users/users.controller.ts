@@ -58,9 +58,10 @@ export class UsersController {
     return this.usersService.remove(id);
   }
 
-  @Post(':id/roles')
-  @HttpCode(HttpStatus.OK)
-  setRoles(@Param('id') id: string, @Body() roles: string[]) {
-    return this.usersService.setRoles(id, roles);
-  }
+  // @Post(':id/roles')
+  // @HttpCode(HttpStatus.OK)
+  // setRoles(@Param('id') id: string, @Body() roles: string[]) {
+  //   console.log('setting roles');
+  //   return this.usersService.setRoles(id, roles);
+  // }
 }
