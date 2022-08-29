@@ -1,9 +1,8 @@
-import { PassportStrategy } from '@nestjs/passport';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { Strategy, ExtractJwt } from 'passport-firebase-jwt';
+import { PassportStrategy } from '@nestjs/passport';
+import { ExtractJwt, Strategy } from 'passport-firebase-jwt';
 import admin from '../firebase';
-import { Role } from './auth.model';
-import { TokenExpiredException } from './TokenExpiredException';
+import { TokenExpiredException } from './token-expired.exception';
 @Injectable()
 export class FirebaseAuthStrategy extends PassportStrategy(
   Strategy,
