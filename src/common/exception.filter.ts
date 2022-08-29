@@ -52,6 +52,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         (exception as any).details ?? (exception as any).error?.message;
     }
 
+    console.error(exception);
     httpAdapter.reply(ctx.getResponse(), responseBody, httpStatus);
   }
 }

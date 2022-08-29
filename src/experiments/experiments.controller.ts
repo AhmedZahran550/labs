@@ -9,7 +9,6 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { query } from 'express';
 import { Role } from 'src/auth/auth.model';
 import { Roles } from 'src/auth/decorator';
 import { AnyValidBody } from 'src/common/anyValidBody.decorator';
@@ -18,11 +17,15 @@ import { ApiOptionsDto } from './dto/api-options.dto';
 import { CreateExperimentDto } from './dto/create-experiment.dto';
 import { UpdateExperimentDto } from './dto/update-experiment.dto';
 import { ExperimentsService } from './experiments.service';
+import { StepsService } from './steps.service';
 
 @Controller('experiments')
 @Roles(Role.ADMIN)
 export class ExperimentsController {
-  constructor(private readonly experimentsService: ExperimentsService) {}
+  constructor(
+    private readonly experimentsService: ExperimentsService,
+    private readonly stepsService: StepsService,
+  ) {}
 
   @Get(':id')
   @Roles(Role.LEARNER, Role.USER)

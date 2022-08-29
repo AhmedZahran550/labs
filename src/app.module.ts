@@ -6,13 +6,11 @@ import { AllExceptionsFilter } from './common/exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logger.interceptor';
 import { LoggerMiddleware } from './common/logger.middleware';
 import { ExperimentsModule } from './experiments/experiments.module';
-import { UsersModule } from './users/users.module';
 import { ScoresModule } from './scores/scores.module';
-import { ServeStaticModule } from '@nestjs/serve-static';
-import { join } from 'path';
-import { ExercisesModule } from './exercises/exercises.module';
-import { ClientsModule } from './clients/clients.module';
+import { UsersModule } from './users/users.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { ClientsModule } from './clients/clients.module';
+import { ExercisesModule } from './exercises/exercises.module';
 
 @Module({
   imports: [
@@ -21,9 +19,6 @@ import { AnalyticsModule } from './analytics/analytics.module';
     UsersModule,
     ExperimentsModule,
     ScoresModule,
-    ServeStaticModule.forRoot({
-      rootPath: join(__dirname, '..', 'public'),
-    }),
     ExercisesModule,
     ConfigModule,
     ClientsModule,

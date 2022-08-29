@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { LTI1Dto, LTI3Dto } from 'src/auth/dto';
 import { auth } from '../firebase';
 import { Role } from './auth.model';
-import * as crypto from 'crypto';
 
 @Injectable()
 export class AuthService {
@@ -18,7 +17,7 @@ export class AuthService {
           },
         },
         profile: {
-          displayName: 'LMS Test account',
+          displayName: 'Test account',
         },
       });
       // const hmac = crypto

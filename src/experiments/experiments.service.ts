@@ -11,6 +11,7 @@ import { ApiOptionsDto } from './dto/api-options.dto';
 import { CreateExperimentDto } from './dto/create-experiment.dto';
 import { UpdateExperimentDto } from './dto/update-experiment.dto';
 import { Experiment } from './entities/experiment.entity';
+import { StepsService } from './steps.service';
 
 export interface Resistor {
   id: string;
@@ -32,10 +33,12 @@ const capacitors: { name: string; value: number }[] = [
   { name: '33', value: 33 },
 ];
 
-const EXPERIEMENTS = 'experiements';
+const EXPERIEMENTS = 'experiments';
 @Injectable()
 export class ExperimentsService {
   collection = firestore.collection(EXPERIEMENTS);
+
+  constructor(private readonly stepsService: StepsService) {}
 
   async set(id: string, createExperimentDto: CreateExperimentDto) {
     if (createExperimentDto.key !== id) {
@@ -63,6 +66,8 @@ export class ExperimentsService {
     const expDoc = await this.collection.doc(id).get();
     if (expDoc.exists) {
       const exp = this.mapper(expDoc);
+      const steps = await this.stepsService.findAll(id);
+      exp.steps = steps;
       if (options?.fields) {
         return ApiUtil.filterFields<Experiment>(exp, options?.fields);
       }
@@ -91,7 +96,7 @@ export class ExperimentsService {
     }
   }
 
-  getResistors(exp: Experiment) {
+  private getResistors(exp: Experiment) {
     let newResistors;
     const metaResistors = exp.metadata?.resistors;
     if (metaResistors) {
@@ -108,7 +113,8 @@ export class ExperimentsService {
     }
     return newResistors;
   }
-  getCapacitors() {
+
+  private getCapacitors() {
     return capacitors.sort(() => Math.random() - Math.random()).slice(0, 2);
   }
 
@@ -134,7 +140,7 @@ export class ExperimentsService {
     } as unknown as Experiment;
   }
 
-  getInputValidation(exp: Experiment) {
+  private getInputValidation(exp: Experiment) {
     try {
       const inputValidation = exp.metadata?.inputValidation;
       const readings: any = [];
@@ -160,17 +166,20 @@ export class ExperimentsService {
     }
     return null;
   }
-  getNumber(value: string, resistors: Resistor[]) {
+  private getNumber(value: string, resistors: Resistor[]) {
     const num = this.isNumber(value)
       ? Number(value)
       : this.equationToNumber(value, resistors);
     return Number(num);
   }
 
-  isNumber = (text: string): boolean => {
+  private isNumber = (text: string): boolean => {
     return !isNaN(parseFloat(String(text))) && isFinite(Number(text));
   };
-  equationToNumber = (equation: string, selectedResistors: Resistor[]) => {
+  private equationToNumber = (
+    equation: string,
+    selectedResistors: Resistor[],
+  ) => {
     const list = selectedResistors.map((r, index) => ({
       from: 'R' + index,
       to: r.value.toString(),
@@ -180,7 +189,10 @@ export class ExperimentsService {
     return value as number;
   };
 
-  replaceAll(text: string, replaceWith: { from: string; to: string }[]) {
+  private replaceAll(
+    text: string,
+    replaceWith: { from: string; to: string }[],
+  ) {
     let newText = text;
     for (const item of replaceWith) {
       const regex = new RegExp(item.from, 'g');

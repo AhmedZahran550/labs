@@ -1,6 +1,7 @@
 import admin from 'firebase-admin';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getRemoteConfig } from 'firebase-admin/remote-config';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -21,6 +22,7 @@ if (isProduction) {
 
 const auth = getAuth(app);
 const firestore = getFirestore(app);
+const remoteConfig = getRemoteConfig(app);
 
 export default admin;
-export { auth, firestore, Timestamp, getAuth };
+export { auth, firestore, Timestamp, getAuth, remoteConfig };
