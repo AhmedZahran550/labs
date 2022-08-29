@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
-import { mapError } from 'src/common/firebaseErrors';
-import { UseNotFoundInterceptor } from 'src/common/notFound.decorator';
-import { PageDto } from 'src/common/paging/page.dto';
+import { mapError } from '../common/firebaseErrors';
+import { UseNotFoundInterceptor } from '../common/notFound.decorator';
+import { PageDto } from '../common/paging/page.dto';
 import { auth, firestore, getAuth, Timestamp } from '../firebase';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';

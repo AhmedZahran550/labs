@@ -7,8 +7,8 @@ import {
   Param,
   Delete,
 } from '@nestjs/common';
-import { Role } from 'src/auth/auth.model';
-import { Public, Roles } from 'src/auth/decorator';
+import { Role } from '../auth/auth.model';
+import { Public, Roles } from '../auth/decorator';
 import { ClientsService } from './clients.service';
 import { CreateClientDto } from './dto/create-client.dto';
 import { UpdateClientDto } from './dto/update-client.dto';

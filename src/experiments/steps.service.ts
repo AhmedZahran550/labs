@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { mapError } from 'src/common/firebaseErrors';
+import { mapError } from '../common/firebaseErrors';
 import { firestore } from '../firebase';
 import { Step } from './dto/create-experiment.dto';
 

@@ -10,10 +10,10 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
-import { Role } from 'src/auth/auth.model';
-import { AuthUser, Roles } from 'src/auth/decorator';
-import { UseNotFoundInterceptor } from 'src/common/notFound.decorator';
-import { User } from 'src/users/entities/user.entity';
+import { Role } from '../auth/auth.model';
+import { AuthUser, Roles } from '../auth/decorator';
+import { UseNotFoundInterceptor } from '../common/notFound.decorator';
+import { User } from '../users/entities/user.entity';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { ExerciseDto } from './dto/put-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { ExerciseDto } from 'src/exercises/dto/put-exercise.dto';
-import { EXERCISESES } from 'src/exercises/exercises.service';
+import { ExerciseDto } from '../exercises/dto/put-exercise.dto';
+import { EXERCISESES } from '../exercises/exercises.service';
 import { firestore } from '../firebase';
 import {
   getApplicationScore,

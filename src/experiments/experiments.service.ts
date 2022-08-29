@@ -4,8 +4,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
-import { ApiUtil } from 'src/common/apiUtil';
-import { mapError } from 'src/common/firebaseErrors';
+import { ApiUtil } from '../common/apiUtil';
+import { mapError } from '../common/firebaseErrors';
 import { firestore } from '../firebase';
 import { ApiOptionsDto } from './dto/api-options.dto';
 import { CreateExperimentDto } from './dto/create-experiment.dto';

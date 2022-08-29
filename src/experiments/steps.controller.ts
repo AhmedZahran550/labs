@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
-import { Role } from 'src/auth/auth.model';
-import { Roles } from 'src/auth/decorator';
-import { UseNotFoundInterceptor } from 'src/common/notFound.decorator';
+import { Role } from '../auth/auth.model';
+import { Roles } from '../auth/decorator';
+import { UseNotFoundInterceptor } from '../common/notFound.decorator';
 import { Step } from './dto/create-experiment.dto';
 import { StepsService } from './steps.service';
 

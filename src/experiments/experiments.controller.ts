@@ -9,10 +9,10 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { Role } from 'src/auth/auth.model';
-import { Roles } from 'src/auth/decorator';
-import { AnyValidBody } from 'src/common/anyValidBody.decorator';
-import { UseNotFoundInterceptor } from 'src/common/notFound.decorator';
+import { Role } from '../auth/auth.model';
+import { Roles } from '../auth/decorator';
+import { AnyValidBody } from '../common/anyValidBody.decorator';
+import { UseNotFoundInterceptor } from '../common/notFound.decorator';
 import { ApiOptionsDto } from './dto/api-options.dto';
 import { CreateExperimentDto } from './dto/create-experiment.dto';
 import { UpdateExperimentDto } from './dto/update-experiment.dto';

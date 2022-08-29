@@ -7,8 +7,7 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
-import { User } from 'src/users/entities/user.entity';
-import { EventName, EventNames, Mode, Modes } from './analytics-enum.dto';
+import { Mode, Modes } from './analytics-enum.dto';
 
 const types = ['action', 'screen', 'panel', 'error'];
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { LTI1Dto, LTI3Dto } from 'src/auth/dto';
+import { LTI1Dto, LTI3Dto } from '../auth/dto';
 import { auth } from '../firebase';
 import { Role } from './auth.model';
 

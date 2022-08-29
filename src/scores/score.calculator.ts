@@ -1,4 +1,4 @@
-import { ExerciseDto } from 'src/exercises/dto/put-exercise.dto';
+import { ExerciseDto } from '../exercises/dto/put-exercise.dto';
 
 const getApplicationScore = (excercise: ExerciseDto) => {
   try {

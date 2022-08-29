@@ -10,11 +10,11 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { Role } from 'src/auth/auth.model';
-import { AuthUser, Roles } from 'src/auth/decorator';
-import { IsNotEmptyPayload } from 'src/common/decorators/notEmpty.decorator';
-import { UseNotFoundInterceptor } from 'src/common/notFound.decorator';
-import { PageDto } from 'src/common/paging/page.dto';
+import { Role } from '../auth/auth.model';
+import { AuthUser, Roles } from '../auth/decorator';
+import { IsNotEmptyPayload } from '../common/decorators/notEmpty.decorator';
+import { UseNotFoundInterceptor } from '../common/notFound.decorator';
+import { PageDto } from '../common/paging/page.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
