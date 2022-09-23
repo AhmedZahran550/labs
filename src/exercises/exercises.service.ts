@@ -8,7 +8,7 @@ import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { firestore, Timestamp } from '../firebase';
 import { ExerciseDto } from './dto/put-exercise.dto';
 
-export const EXERCISESES = 'excercises';
+export const EXERCISESES = 'exercises';
 @Injectable()
 export class ExercisesService {
   collection = firestore.collection(EXERCISESES);
