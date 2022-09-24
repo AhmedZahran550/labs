@@ -48,24 +48,13 @@ export class ExercisesController {
   createWithId(
     @Param('id') id: string,
     @Body() createExerciseDto: CreateExerciseDto,
-    @AuthUser() user: User,
   ) {
-    return this.exercisesService.set(
-      id,
-      this.addUserData(user, createExerciseDto),
-    );
+    return this.exercisesService.set(id, createExerciseDto);
   }
 
   @Put(':id')
-  put(
-    @Param('id') id: string,
-    @Body() exerciseDto: ExerciseDto,
-    @AuthUser() user: User,
-  ) {
-    return this.exercisesService.update(
-      id,
-      this.addUserData(user, exerciseDto) as ExerciseDto,
-    );
+  put(@Param('id') id: string, @Body() exerciseDto: ExerciseDto) {
+    return this.exercisesService.update(id, exerciseDto);
   }
 
   @Patch(':id')
