@@ -37,8 +37,10 @@ export class ExercisesController {
 
   @Post()
   @Roles(Role.USER)
-  create(@Body() createExerciseDto: CreateExerciseDto) {
-    return this.exercisesService.create(createExerciseDto);
+  create(@Body() createExerciseDto: CreateExerciseDto, @AuthUser() user: User) {
+    return this.exercisesService.create(
+      this.addUserData(user, createExerciseDto),
+    );
   }
 
   @Post(':id')
@@ -48,7 +50,22 @@ export class ExercisesController {
     @Body() createExerciseDto: CreateExerciseDto,
     @AuthUser() user: User,
   ) {
-    return this.exercisesService.set(id, createExerciseDto);
+    return this.exercisesService.set(
+      id,
+      this.addUserData(user, createExerciseDto),
+    );
+  }
+
+  @Put(':id')
+  put(
+    @Param('id') id: string,
+    @Body() exerciseDto: ExerciseDto,
+    @AuthUser() user: User,
+  ) {
+    return this.exercisesService.update(
+      id,
+      this.addUserData(user, exerciseDto) as ExerciseDto,
+    );
   }
 
   @Patch(':id')
@@ -61,13 +78,17 @@ export class ExercisesController {
     await this.exercisesService.patch(id, updateExerciseDto);
   }
 
-  @Put(':id')
-  put(@Param('id') id: string, @Body() exerciseDto: ExerciseDto) {
-    return this.exercisesService.update(id, exerciseDto);
-  }
-
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.exercisesService.remove(id);
+  }
+
+  private addUserData(user: User, obj: CreateExerciseDto) {
+    return {
+      ...obj,
+      user: {
+        id: user.id,
+      },
+    } as CreateExerciseDto;
   }
 }
