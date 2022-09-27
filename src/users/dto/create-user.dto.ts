@@ -12,4 +12,7 @@ export class CreateUserDto {
 
   @IsOptional()
   roles: string[];
+
+  @IsOptional()
+  customerId: string;
 }

@@ -63,6 +63,8 @@ export class UsersService {
       if (updateUserDto.roles) {
         data.roles = updateUserDto.roles;
       }
+      !!updateUserDto.customerId &&
+        (data.customer = { id: updateUserDto.customerId });
       await getAuth().setCustomUserClaims(id, data);
       // await this.collection.doc(id).update({ ...updateUserDto });
     } catch (error) {

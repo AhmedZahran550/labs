@@ -5,4 +5,7 @@ export class User extends CreateUserDto {
   language: string;
   avatarType: string;
   roles: string[];
+  customer: {
+    id: string;
+  };
 }

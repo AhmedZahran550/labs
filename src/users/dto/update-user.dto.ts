@@ -4,4 +4,5 @@ import { CreateUserDto } from './create-user.dto';
 export class UpdateUserDto extends PickType(CreateUserDto, [
   'displayName',
   'roles',
+  'customerId',
 ] as const) {}

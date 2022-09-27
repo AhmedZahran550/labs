@@ -9,8 +9,9 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { User } from 'src/users/entities/user.entity';
 import { Role } from '../auth/auth.model';
-import { Roles } from '../auth/decorator';
+import { AuthUser, Roles } from '../auth/decorator';
 import { AnyValidBody } from '../common/anyValidBody.decorator';
 import { UseNotFoundInterceptor } from '../common/notFound.decorator';
 import { ApiOptionsDto } from './dto/api-options.dto';
@@ -30,8 +31,12 @@ export class ExperimentsController {
   @Get(':id')
   @Roles(Role.LEARNER, Role.USER)
   @UseNotFoundInterceptor()
-  findOne(@Param('id') id: string, @Query() options: ApiOptionsDto) {
-    return this.experimentsService.findOne(id, options);
+  findOne(
+    @Param('id') id: string,
+    @Query() options: ApiOptionsDto,
+    @AuthUser() user: User,
+  ) {
+    return this.experimentsService.findOne(id, options, user);
   }
 
   @Put(':id')

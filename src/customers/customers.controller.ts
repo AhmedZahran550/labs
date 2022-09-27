@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
 import { Roles } from 'src/auth/decorator';
+import { IsNotEmptyPayload } from 'src/common/decorators/notEmpty.decorator';
 import { CustomersService } from './customers.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
@@ -34,6 +35,7 @@ export class CustomersController {
   }
 
   @Patch(':id')
+  @IsNotEmptyPayload()
   update(
     @Param('id') id: string,
     @Body() updateCustomerDto: UpdateCustomerDto,

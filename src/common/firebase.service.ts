@@ -3,11 +3,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { CollectionReference, DocumentData } from 'firebase-admin/firestore';
+import { CreateCustomerDto } from 'src/customers/dto/create-customer.dto';
 import { firestore, Timestamp } from 'src/firebase';
 
 @Injectable()
 export class FirebaseService<T, R> {
-  collection;
+  collection: CollectionReference<DocumentData>;
 
   init(collectionName: string) {
     this.collection = firestore.collection(collectionName);
@@ -15,14 +17,24 @@ export class FirebaseService<T, R> {
 
   async findAll() {
     const snapshot = await this.collection.get();
-    return snapshot || snapshot.docs.length > 0
-      ? snapshot.docs.map((d) => d.data())
-      : [];
+    if (snapshot.empty) {
+      return [] as T[];
+    }
+
+    return snapshot.docs.map((d) => {
+      const docData = d.data();
+      const obj = { ...docData, id: d.id };
+      if (!!docData.timestamp) {
+        (obj as any).createdAt = docData.timestamp.toDate();
+        delete (obj as any).timestamp;
+      }
+      return obj as T;
+    });
   }
 
   async findOne(id: string) {
     const snapshot = await this.collection.doc(id).get();
-    if (snapshot.exists) return snapshot.data();
+    if (snapshot.exists) return { ...snapshot.data(), id } as T;
   }
 
   async create(createDto: T) {

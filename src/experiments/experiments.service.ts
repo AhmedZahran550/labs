@@ -4,6 +4,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
+import { CustomersService } from 'src/customers/customers.service';
+import { User } from 'src/users/entities/user.entity';
 import { ApiUtil } from '../common/apiUtil';
 import { mapError } from '../common/firebaseErrors';
 import { firestore } from '../firebase';
@@ -38,7 +40,10 @@ const EXPERIEMENTS = 'experiments';
 export class ExperimentsService {
   collection = firestore.collection(EXPERIEMENTS);
 
-  constructor(private readonly stepsService: StepsService) {}
+  constructor(
+    private readonly stepsService: StepsService,
+    private readonly customersService: CustomersService,
+  ) {}
 
   async set(id: string, createExperimentDto: CreateExperimentDto) {
     if (createExperimentDto.key !== id) {
@@ -62,15 +67,27 @@ export class ExperimentsService {
     return exps;
   }
 
-  async findOne(id: string, options?: ApiOptionsDto) {
+  async findOne(id: string, options?: ApiOptionsDto, user?: User) {
+    console.log('findOne');
     const expDoc = await this.collection.doc(id).get();
     if (expDoc.exists) {
       const exp = this.mapper(expDoc);
       const steps = await this.stepsService.findAll(id);
       exp.steps = steps;
+      if (user && user.customer) {
+        try {
+          const customer = await this.customersService.findOne(
+            user.customer.id,
+          );
+          if (customer?.ads) {
+            (exp as any).ads = customer.ads;
+          }
+        } catch (error) {}
+      }
       if (options?.fields) {
         return ApiUtil.filterFields<Experiment>(exp, options?.fields);
       }
+
       return exp;
     }
   }
