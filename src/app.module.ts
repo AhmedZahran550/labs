@@ -11,10 +11,13 @@ import { ScoresModule } from './scores/scores.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { ClientsModule } from './clients/clients.module';
 import { ExercisesModule } from './exercises/exercises.module';
+import { CustomersModule } from './customers/customers.module';
+import { CommonModule } from './common/common.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot(),
+    CommonModule,
     AuthModule,
     UsersModule,
     ExperimentsModule,
@@ -23,6 +26,7 @@ import { ExercisesModule } from './exercises/exercises.module';
     ConfigModule,
     ClientsModule,
     AnalyticsModule,
+    CustomersModule,
   ],
   providers: [
     {

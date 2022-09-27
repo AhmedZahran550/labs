@@ -64,6 +64,7 @@ export class ExercisesController {
     @Param('id') id: string,
     @Body() updateExerciseDto: UpdateExerciseDto,
   ) {
+    console.log(JSON.stringify(updateExerciseDto));
     await this.exercisesService.patch(id, updateExerciseDto);
   }
 

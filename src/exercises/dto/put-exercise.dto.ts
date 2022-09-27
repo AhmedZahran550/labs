@@ -4,6 +4,7 @@ import {
   IsBoolean,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
@@ -58,9 +59,21 @@ export class TechnicalSkills {
   components: Component[];
 }
 export class Connection {
+  @IsString()
   id: string;
+
+  @IsString()
+  @IsOptional()
   type: string;
+
+  @IsString()
+  @IsOptional()
+  Type: string;
+
+  @IsArray()
   values: string[];
+
+  @IsNumber()
   trials: number;
 }
 export class Application {
