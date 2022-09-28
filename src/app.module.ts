@@ -13,6 +13,7 @@ import { ClientsModule } from './clients/clients.module';
 import { ExercisesModule } from './exercises/exercises.module';
 import { CustomersModule } from './customers/customers.module';
 import { CommonModule } from './common/common.module';
+import { CoursesModule } from './courses/courses.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { CommonModule } from './common/common.module';
     ClientsModule,
     AnalyticsModule,
     CustomersModule,
+    CoursesModule,
   ],
   providers: [
     {
