@@ -39,7 +39,7 @@ export class ExercisesController {
   @Roles(Role.USER)
   create(@Body() createExerciseDto: CreateExerciseDto, @AuthUser() user: User) {
     return this.exercisesService.create(
-      this.addUserData(user, createExerciseDto),
+      this.addUserData(createExerciseDto, user),
     );
   }
 
@@ -48,8 +48,12 @@ export class ExercisesController {
   createWithId(
     @Param('id') id: string,
     @Body() createExerciseDto: CreateExerciseDto,
+    @AuthUser() user: User,
   ) {
-    return this.exercisesService.set(id, createExerciseDto);
+    return this.exercisesService.set(
+      id,
+      this.addUserData(createExerciseDto, user),
+    );
   }
 
   @Put(':id')
@@ -73,12 +77,14 @@ export class ExercisesController {
     return this.exercisesService.remove(id);
   }
 
-  private addUserData(user: User, obj: CreateExerciseDto) {
-    return {
-      ...obj,
-      user: {
-        id: user.id,
-      },
-    } as CreateExerciseDto;
+  private addUserData(obj: CreateExerciseDto, user?: User) {
+    return !!user
+      ? ({
+          ...obj,
+          user: {
+            id: user?.id,
+          },
+        } as CreateExerciseDto)
+      : obj;
   }
 }

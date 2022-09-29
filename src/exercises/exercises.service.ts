@@ -37,9 +37,10 @@ export class ExercisesService {
       throw new BadRequestException('ID already exists');
     }
     const timestamp = Timestamp.now();
-    const exp = await this.collection
-      .doc(id)
-      .set({ ...createExerciseDto, timestamp });
+    const newDoc = JSON.parse(
+      JSON.stringify({ ...createExerciseDto, timestamp }),
+    );
+    const exp = await this.collection.doc(id).set(newDoc);
     return exp;
   }
 
