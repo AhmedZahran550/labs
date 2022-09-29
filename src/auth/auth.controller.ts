@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { LTI1Dto, LTI3Dto } from '../auth/dto';
-import { AnyValidBody } from '../common/anyValidBody.decorator';
+import { AnyValidBody } from '../common/decorators/anyValidBody.decorator';
 import { AuthService } from './auth.service';
 import { Public } from './decorator';
 @Controller('auth')

@@ -1,5 +1,5 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { UseNotFoundInterceptor } from '../common/notFound.decorator';
+import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import { ScoresService } from './scores.service';
 
 @Controller('exercises/:id/score')

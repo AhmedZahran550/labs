@@ -4,7 +4,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CollectionReference, DocumentData } from 'firebase-admin/firestore';
-import { CreateCustomerDto } from 'src/customers/dto/create-customer.dto';
 import { firestore, Timestamp } from 'src/firebase';
 
 @Injectable()
