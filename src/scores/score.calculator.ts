@@ -23,7 +23,7 @@ const getApplicationScore = (excercise: ExerciseDto) => {
     return {
       total: excercise.application?.connections.length,
       errors: connectionErrors,
-      percentage: connectionScore,
+      percentage: connectionScore < 0 ? 0 : connectionScore,
       duration,
     };
   } catch (error) {
@@ -39,11 +39,12 @@ const getTechnicalSkillsScore = (excercise: ExerciseDto) => {
       (c) => !c.isCorrect,
     );
     const errors = components.length;
+    const percentage = 100 - errors * 20;
     const duration =
       excercise.technicalSkills.time.end - excercise.technicalSkills.time.start;
     return {
       total: excercise.technicalSkills.components.length,
-      percentage: 100 - errors * 20,
+      percentage: percentage < 1 ? 0 : percentage,
       errors,
       duration,
     };
@@ -64,9 +65,10 @@ const getScientificThinkingScore = (excercise: ExerciseDto) => {
     const duration =
       excercise.scientificThinking.time.end -
       excercise.scientificThinking.time.start;
+    const percentage = 100 - errors * 25;
     return {
       total: excercise.scientificThinking.questions.length,
-      percentage: 100 - errors * 25,
+      percentage: percentage < 0 ? 0 : percentage,
       errors,
       duration,
     };
@@ -82,9 +84,10 @@ const getDataAnalysisScore = (excercise: ExerciseDto) => {
     const errors = excercise.dataAnalysis.questions.filter((c) => !c.isCorrect);
     const duration =
       excercise.dataAnalysis.time.end - excercise.dataAnalysis.time.start;
+    const percentage = 100 - errors.length * 25;
     return {
       total: excercise.dataAnalysis.questions.length,
-      percentage: 100 - errors.length * 25,
+      percentage: percentage < 0 ? 0 : percentage,
       errors: errors.length,
       duration,
     };
