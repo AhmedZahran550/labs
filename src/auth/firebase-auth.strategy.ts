@@ -21,7 +21,7 @@ export class FirebaseAuthStrategy extends PassportStrategy(
         throw new UnauthorizedException('Invalid token');
       }
       const roles: string[] = firebaseUser?.roles ?? [];
-      return { ...firebaseUser, roles };
+      return { ...firebaseUser, id: firebaseUser.uid, roles };
     } catch (error) {
       if (error.code && error.code === 'auth/id-token-expired') {
         throw new TokenExpiredException(error);

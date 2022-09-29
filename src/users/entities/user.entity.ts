@@ -1,6 +1,7 @@
 import { CreateUserDto } from '../dto/create-user.dto';
 
 export class User extends CreateUserDto {
+  uid: string;
   id: string;
   language: string;
   avatarType: string;

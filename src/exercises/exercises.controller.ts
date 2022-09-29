@@ -56,11 +56,6 @@ export class ExercisesController {
     );
   }
 
-  @Put(':id')
-  put(@Param('id') id: string, @Body() exerciseDto: ExerciseDto) {
-    return this.exercisesService.update(id, exerciseDto);
-  }
-
   @Patch(':id')
   @Roles(Role.USER)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -78,13 +73,15 @@ export class ExercisesController {
   }
 
   private addUserData(obj: CreateExerciseDto, user?: User) {
-    return !!user
-      ? ({
-          ...obj,
-          user: {
-            id: user?.id,
-          },
-        } as CreateExerciseDto)
-      : obj;
+    if (user?.uid) {
+      return {
+        ...obj,
+        user: {
+          id: user?.uid,
+        },
+      } as CreateExerciseDto;
+    }
+
+    return obj;
   }
 }

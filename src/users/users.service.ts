@@ -13,18 +13,6 @@ const USERS = 'users';
 export class UsersService {
   collection = firestore.collection(USERS);
 
-  async set(id: string, createUserDto: CreateUserDto) {
-    const currentUser = await this.collection.doc(id).get();
-    let createdAt;
-    if (currentUser.exists) {
-      createdAt = currentUser.data().createdAt;
-    } else {
-      createdAt = Timestamp.now();
-    }
-
-    await this.collection.doc(id).set({ ...createUserDto, createdAt });
-  }
-
   async findAll(pageDto: PageDto) {
     try {
       console.log(pageDto);
@@ -47,6 +35,18 @@ export class UsersService {
     } catch (error) {
       console.error(error);
     }
+  }
+
+  async set(id: string, createUserDto: CreateUserDto) {
+    const currentUser = await this.collection.doc(id).get();
+    let createdAt;
+    if (currentUser.exists) {
+      createdAt = currentUser.data().createdAt;
+    } else {
+      createdAt = Timestamp.now();
+    }
+
+    await this.collection.doc(id).set({ ...createUserDto, id, createdAt });
   }
 
   async update(id: string, updateUserDto: UpdateUserDto) {

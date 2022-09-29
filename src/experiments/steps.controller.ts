@@ -24,12 +24,10 @@ export class StepsController {
 
   @Post()
   add(@Param('id') id: string, @Body() step: Step) {
-    console.log({ id });
     return this.stepsService.add(id, step);
   }
   @Delete(':stepId')
   delete(@Param('id') id: string, @Param('stepId') stepId: string) {
-    console.log({ id });
     return this.stepsService.delete(id, stepId);
   }
 }

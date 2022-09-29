@@ -27,7 +27,6 @@ export class UsersController {
 
   @Post(':id')
   create(@Param('id') id: string, @Body() createUserDto: CreateUserDto) {
-    console.log('getting user', id);
     return this.usersService.set(id, createUserDto);
   }
 

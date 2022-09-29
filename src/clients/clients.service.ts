@@ -14,10 +14,6 @@ export class ClientsService {
   }
 
   findOne(id: string) {
-    console.log(
-      'process.env.CLIENT_VERSION_HARD',
-      process.env.CLIENT_VERSION_HARD,
-    );
     return {
       version: {
         hard: process.env.CLIENT_VERSION_HARD ?? '0.0.200',

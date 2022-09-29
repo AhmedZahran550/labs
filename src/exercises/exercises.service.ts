@@ -3,10 +3,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { firestore, Timestamp } from '../firebase';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
-import { firestore, Timestamp } from '../firebase';
-import { ExerciseDto } from './dto/put-exercise.dto';
 
 export const EXERCISESES = 'exercises';
 @Injectable()
@@ -27,34 +26,23 @@ export class ExercisesService {
 
   async create(createExerciseDto: CreateExerciseDto) {
     const timestamp = Timestamp.now();
+
     const exp = await this.collection.add({ ...createExerciseDto, timestamp });
-    return exp;
+    return { ...createExerciseDto, id: exp.id };
   }
 
   async set(id: string, createExerciseDto: CreateExerciseDto) {
+    console.log(createExerciseDto);
     const existsExp = await this.collection.doc(id).get();
     if (existsExp.exists) {
       throw new BadRequestException('ID already exists');
     }
     const timestamp = Timestamp.now();
-    const newDoc = JSON.parse(
-      JSON.stringify({ ...createExerciseDto, timestamp }),
-    );
-    const exp = await this.collection.doc(id).set(newDoc);
-    return exp;
-  }
 
-  async update(id: string, exerciseDto: ExerciseDto) {
-    try {
-      return await this.collection
-        .doc(id)
-        .set(JSON.parse(JSON.stringify(exerciseDto)));
-    } catch (error) {
-      if (error.code === 5) {
-        throw new NotFoundException('Resource not found');
-      }
-      throw error;
-    }
+    const doc = { ...createExerciseDto, id, timestamp };
+    const newDoc = JSON.parse(JSON.stringify(doc));
+    await this.collection.doc(id).set(newDoc);
+    return doc;
   }
 
   async patch(id: string, updateExerciseDto: UpdateExerciseDto) {
