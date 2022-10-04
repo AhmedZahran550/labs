@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 import { FirebaseService } from 'src/common/firebase.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
 
 const CUSTOMERS = 'customers';
-@Injectable()
+@Injectable({ scope: Scope.TRANSIENT })
 export class CustomersService {
   constructor(
     private firebaseService: FirebaseService<
