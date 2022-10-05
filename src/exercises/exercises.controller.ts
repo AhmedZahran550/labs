@@ -36,7 +36,10 @@ export class ExercisesController {
 
   @Post()
   @Roles(Role.USER)
-  create(@Body() createExerciseDto: CreateExerciseDto, @AuthUser() user: User) {
+  create(
+    @AnyValidBody() createExerciseDto: CreateExerciseDto,
+    @AuthUser() user: User,
+  ) {
     return this.exercisesService.create(
       this.addUserData(createExerciseDto, user),
     );
@@ -62,7 +65,6 @@ export class ExercisesController {
     @Param('id') id: string,
     @AnyValidBody() updateExerciseDto: UpdateExerciseDto,
   ) {
-    console.log(JSON.stringify(updateExerciseDto));
     await this.exercisesService.update(id, updateExerciseDto);
   }
 
