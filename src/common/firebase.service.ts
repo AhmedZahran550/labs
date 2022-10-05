@@ -1,16 +1,12 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { CollectionReference, DocumentData } from 'firebase-admin/firestore';
 import { firestore, Timestamp } from 'src/firebase';
 
-@Injectable()
 export class FirebaseService<T, R> {
   collection: CollectionReference<DocumentData>;
 
-  init(collectionName: string) {
+  constructor(public readonly collectionName: string) {
+    console.log(collectionName);
     this.collection = firestore.collection(collectionName);
   }
 
@@ -33,6 +29,7 @@ export class FirebaseService<T, R> {
 
   async findOne(id: string) {
     const snapshot = await this.collection.doc(id).get();
+    console.log('snapshot', snapshot);
     if (snapshot.exists) return { ...snapshot.data(), id } as T;
   }
 

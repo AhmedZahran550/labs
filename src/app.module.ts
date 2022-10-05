@@ -7,7 +7,6 @@ import { AllExceptionsFilter } from '@filters/exception.filter';
 import { LoggingInterceptor } from '@interceptors/logger.interceptor';
 import { LoggerMiddleware } from '@middlewares/logger.middleware';
 import { ExperimentsModule } from './experiments/experiments.module';
-import { ScoresModule } from './scores/scores.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { ClientsModule } from './clients/clients.module';
 import { ExercisesModule } from './exercises/exercises.module';
@@ -22,7 +21,6 @@ import { CoursesModule } from './courses/courses.module';
     AuthModule,
     UsersModule,
     ExperimentsModule,
-    ScoresModule,
     ExercisesModule,
     ConfigModule,
     ClientsModule,

@@ -1,3 +1,4 @@
+import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import {
   Body,
   Controller,
@@ -8,14 +9,11 @@ import {
   Param,
   Patch,
   Post,
-  Put,
 } from '@nestjs/common';
-import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { User } from '../users/entities/user.entity';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
-import { ExerciseDto } from './dto/put-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ExercisesService } from './exercises.service';
 
@@ -64,7 +62,7 @@ export class ExercisesController {
     @Body() updateExerciseDto: UpdateExerciseDto,
   ) {
     console.log(JSON.stringify(updateExerciseDto));
-    await this.exercisesService.patch(id, updateExerciseDto);
+    await this.exercisesService.update(id, updateExerciseDto);
   }
 
   @Delete(':id')

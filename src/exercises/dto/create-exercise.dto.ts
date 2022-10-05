@@ -4,6 +4,7 @@ import {
   IsBoolean,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
@@ -29,40 +30,50 @@ export class Question {
   isCorrect: boolean; // TODO remove later after validating score from BE
 }
 
-export class ScientificThinking {
-  @ValidateNested()
-  @IsNotEmpty()
-  @Type(() => Duration)
-  time: Duration;
-
-  @ValidateNested({ each: true })
-  @Type(() => Question)
-  @IsArray()
-  questions: Question[];
-}
-
 export class Component {
   @IsString()
   id: string;
   @IsBoolean()
   isCorrect: boolean;
 }
+export class ScientificThinking {
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => Duration)
+  time: Duration;
 
+  @ValidateNested()
+  @Type(() => Question)
+  @IsArray()
+  questions: Question[];
+}
 export class TechnicalSkills {
   @ValidateNested()
   @IsNotEmpty()
   @Type(() => Duration)
   time: Duration;
 
-  @ValidateNested({ each: true })
+  @ValidateNested()
   @IsArray()
   @Type(() => Component)
   components: Component[];
 }
 export class Connection {
+  @IsString()
   id: string;
+
+  @IsString()
+  @IsOptional()
   type: string;
+
+  @IsString()
+  @IsOptional()
+  Type: string;
+
+  @IsArray()
   values: string[];
+
+  @IsNumber()
   trials: number;
 }
 export class Application {
@@ -71,13 +82,49 @@ export class Application {
   @Type(() => Duration)
   time: Duration;
 
-  @ValidateNested({ each: true })
+  @ValidateNested()
   @IsArray()
   @Type(() => Connection)
   connections: Connection[];
 }
 
+export class DataAnalysis {
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => Duration)
+  time: Duration;
+
+  @ValidateNested()
+  @IsArray()
+  @Type(() => Question)
+  questions: Question[];
+}
+
 export class CreateExerciseDto {
+  @IsOptional()
+  @IsString()
+  closeMode: string;
+
   @IsNotEmpty()
   mode: string;
+
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => ScientificThinking)
+  scientificThinking: ScientificThinking;
+
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => TechnicalSkills)
+  technicalSkills: TechnicalSkills;
+
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => Application)
+  application: Application;
+
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => DataAnalysis)
+  dataAnalysis: DataAnalysis;
 }
