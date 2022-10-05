@@ -1,3 +1,4 @@
+import { AnyValidBody } from '@decorators/anyValidBody.decorator';
 import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import {
   Body,
@@ -45,7 +46,7 @@ export class ExercisesController {
   @Roles(Role.USER)
   createWithId(
     @Param('id') id: string,
-    @Body() createExerciseDto: CreateExerciseDto,
+    @AnyValidBody() createExerciseDto: CreateExerciseDto,
     @AuthUser() user: User,
   ) {
     return this.exercisesService.set(
@@ -59,7 +60,7 @@ export class ExercisesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async patch(
     @Param('id') id: string,
-    @Body() updateExerciseDto: UpdateExerciseDto,
+    @AnyValidBody() updateExerciseDto: UpdateExerciseDto,
   ) {
     console.log(JSON.stringify(updateExerciseDto));
     await this.exercisesService.update(id, updateExerciseDto);
