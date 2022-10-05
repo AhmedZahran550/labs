@@ -76,7 +76,7 @@ export class ScoreCalculator {
       score = {
         questions: application?.connections.length,
         errors: connectionErrors,
-        percentage,
+        percentage: percentage < 1 ? 0 : Math.floor(percentage),
         duration,
       };
     } catch (error) {
@@ -101,7 +101,7 @@ export class ScoreCalculator {
       const duration = technicalSkills.time.end - technicalSkills.time.start;
       score = {
         questions: technicalSkills.components.length,
-        percentage: percentage < 1 ? 0 : percentage,
+        percentage: percentage < 1 ? 0 : Math.floor(percentage),
         errors,
         duration,
       };
@@ -125,7 +125,7 @@ export class ScoreCalculator {
       const percentage = 100 - errors * 25;
       score = {
         questions: scientificThinking.questions.length,
-        percentage: percentage < 0 ? 0 : percentage,
+        percentage: percentage < 0 ? 0 : Math.floor(percentage),
         errors,
         duration,
       };
@@ -143,7 +143,7 @@ export class ScoreCalculator {
       const percentage = 100 - errors.length * 33.3;
       score = {
         questions: dataAnalysis.questions.length,
-        percentage: percentage < 0 ? 0 : percentage,
+        percentage: percentage < 0 ? 0 : Math.floor(percentage),
         errors: errors.length,
         duration,
       };
