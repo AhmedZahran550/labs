@@ -86,6 +86,7 @@ export class ExercisesController {
 
   @Get('/:id/score')
   @UseNotFoundInterceptor()
+  @Roles(Role.USER)
   getScore(@Param('id') id: string) {
     return this.exercisesService.getScore(id);
   }
