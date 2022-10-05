@@ -6,7 +6,6 @@ export class FirebaseService<T, R> {
   collection: CollectionReference<DocumentData>;
 
   constructor(public readonly collectionName: string) {
-    console.log(collectionName);
     this.collection = firestore.collection(collectionName);
   }
 

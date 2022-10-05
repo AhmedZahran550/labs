@@ -82,4 +82,10 @@ export class ExercisesController {
 
     return obj;
   }
+
+  @Get('/:id/score')
+  @UseNotFoundInterceptor()
+  getScore(@Param('id') id: string) {
+    return this.exercisesService.getScore(id);
+  }
 }

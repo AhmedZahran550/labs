@@ -67,7 +67,9 @@ export class ScoreCalculator {
         connectionScore = 50;
       }
 
-      const duration = application.time.end - application.time.start;
+      const duration = application?.time
+        ? application?.time?.end - application?.time?.start
+        : 0;
 
       const percentage = connectionScore < 0 ? 0 : connectionScore;
 
@@ -190,7 +192,7 @@ export class ScoreCalculator {
       technicalSkills: this.technicalSkills,
       scientificThinking: this.scientificThinking,
       dataAnalysis: this.dataAnalysis,
-      total: this.totalScore,
+      // total: this.totalScore,
     };
   }
 }
