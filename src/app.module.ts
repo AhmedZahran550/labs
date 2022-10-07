@@ -13,8 +13,10 @@ import { ExercisesModule } from './exercises/exercises.module';
 import { CustomersModule } from './customers/customers.module';
 import { CommonModule } from './common/common.module';
 import { CoursesModule } from './courses/courses.module';
+import { AppController } from './app.controller';
 
 @Module({
+  controllers: [AppController],
   imports: [
     ConfigModule.forRoot(),
     CommonModule,

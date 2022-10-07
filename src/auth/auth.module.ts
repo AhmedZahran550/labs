@@ -18,12 +18,14 @@ import { RolesGuard } from './guard/roles.guard';
     FirebaseAuthStrategy,
     {
       provide: APP_GUARD,
-      useClass: FirebaseAuthGuard,
+      useExisting: FirebaseAuthGuard,
     },
+    FirebaseAuthGuard,
     {
       provide: APP_GUARD,
-      useClass: RolesGuard,
+      useExisting: RolesGuard,
     },
+    RolesGuard,
     AuthService,
   ],
 })
