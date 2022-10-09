@@ -39,7 +39,7 @@ export class UsersController {
   @Get(':id')
   @UseNotFoundInterceptor()
   findOne(@Param('id') id: string, @AuthUser() user: User) {
-    if (user.id === id || user.roles) return this.usersService.findOne(id);
+    return this.usersService.findOne(id);
   }
 
   @Patch(':id')
@@ -54,11 +54,4 @@ export class UsersController {
   remove(@Param('id') id: string) {
     return this.usersService.remove(id);
   }
-
-  // @Post(':id/roles')
-  // @HttpCode(HttpStatus.OK)
-  // setRoles(@Param('id') id: string, @Body() roles: string[]) {
-  //   console.log('setting roles');
-  //   return this.usersService.setRoles(id, roles);
-  // }
 }

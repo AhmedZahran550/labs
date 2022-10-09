@@ -15,8 +15,7 @@ export class UsersService {
 
   async findAll(pageDto: PageDto) {
     try {
-      console.log(pageDto);
-      const authUsers = await auth.listUsers(100);
+      const authUsers = await auth.listUsers(pageDto.limit ?? 1000);
       // const query = this.collection.orderBy('createdAt', 'asc');
       // const dbUsers = await this.collection.get();
       return authUsers.users.filter((u) => u.providerData?.length !== 0);

@@ -22,7 +22,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "dotenv -f .env.stg -- jest --watchAll --maxWorkers=1 --forceExit --detectOpenHandles --no-cache --config ./test/jest.e2e.js"
+    "test:e2e": "dotenv -f .env.e2e -- jest --watchAll --forceExit --no-cache --config ./test/jest.e2e.js"
   },
   "dependencies": {
     "@nestjs/common": "^9.1.4",

@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Put,
 } from '@nestjs/common';
 import { Role } from '../auth/auth.model';
 import { Public, Roles } from '../auth/decorator';
@@ -18,11 +19,6 @@ import { UpdateClientDto } from './dto/update-client.dto';
 export class ClientsController {
   constructor(private readonly clientsService: ClientsService) {}
 
-  @Post()
-  create(@Body() createClientDto: CreateClientDto) {
-    return this.clientsService.create(createClientDto);
-  }
-
   @Get()
   findAll() {
     return this.clientsService.findAll();
@@ -34,13 +30,23 @@ export class ClientsController {
     return this.clientsService.findOne(id);
   }
 
+  @Post()
+  create(@Body() createClientDto: CreateClientDto) {
+    return this.clientsService.create(createClientDto);
+  }
+
+  @Put(':id')
+  put(@Param('id') id: string, @Body() createClientDto: CreateClientDto) {
+    return this.clientsService.set(id, createClientDto);
+  }
+
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateClientDto: UpdateClientDto) {
-    return this.clientsService.update(+id, updateClientDto);
+    return this.clientsService.update(id, updateClientDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.clientsService.remove(+id);
+    return this.clientsService.remove(id);
   }
 }

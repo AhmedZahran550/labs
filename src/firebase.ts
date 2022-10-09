@@ -4,9 +4,11 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getRemoteConfig } from 'firebase-admin/remote-config';
 
 const isProduction = process.env.NODE_ENV === 'production';
+const isStaging = process.env.NODE_ENV === 'staging';
+const isE2e = process.env.NODE_ENV === 'e2e';
 
 let app;
-if (isProduction) {
+if (isProduction || isStaging || isE2e) {
   console.log('loading production config');
   const firstbaseConfig = JSON.parse(process.env.FIREBASE_CONFIG);
   const private_key = firstbaseConfig.private_key.replace(/\\n/g, '\n');
@@ -14,7 +16,7 @@ if (isProduction) {
     credential: admin.credential.cert({ ...firstbaseConfig, private_key }),
   });
 } else {
-  console.log('loading testing config');
+  console.log('loading firebase testing ');
   app = admin.initializeApp({
     projectId: process.env.FIREBASE_PROJECT_ID,
   });

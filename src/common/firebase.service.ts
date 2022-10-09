@@ -1,5 +1,9 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { CollectionReference, DocumentData } from 'firebase-admin/firestore';
+import {
+  CollectionReference,
+  DocumentData,
+  DocumentSnapshot,
+} from 'firebase-admin/firestore';
 import { firestore, Timestamp } from 'src/firebase';
 
 export class FirebaseService<T, R> {
@@ -15,27 +19,19 @@ export class FirebaseService<T, R> {
       return [] as T[];
     }
 
-    return snapshot.docs.map((d) => {
-      const docData = d.data();
-      const obj = { ...docData, id: d.id };
-      if (!!docData.timestamp) {
-        (obj as any).createdAt = docData.timestamp.toDate();
-        delete (obj as any).timestamp;
-      }
-      return obj as T;
-    });
+    return snapshot.docs.map(this.mapper, this);
   }
 
   async findOne(id: string) {
-    const snapshot = await this.collection.doc(id).get();
-    console.log('snapshot', snapshot);
-    if (snapshot.exists) return { ...snapshot.data(), id } as T;
+    const doc = await this.collection.doc(id).get();
+    if (doc.exists) return this.mapper(doc);
   }
 
   async create(createDto: T) {
+    const serializedObj = JSON.parse(JSON.stringify(createDto));
     const timestamp = Timestamp.now();
-    const exp = await this.collection.add({ ...createDto, timestamp });
-    return exp;
+    const doc = await this.collection.add({ ...serializedObj, timestamp });
+    return { ...createDto, id: doc.id };
   }
 
   async set(id: string, createDto: T) {
@@ -43,13 +39,16 @@ export class FirebaseService<T, R> {
     if (existsExp.exists) {
       throw new BadRequestException('ID already exists');
     }
-    const timestamp = Timestamp.now();
-    const exp = await this.collection.doc(id).set({ ...createDto, timestamp });
+    const serializedObj = JSON.parse(JSON.stringify(createDto));
+    const exp = await this.collection.doc(id).set({ ...serializedObj });
     return exp;
   }
 
   async update(id: string, updateDto: R) {
     try {
+      if ((updateDto as any).timestamp) {
+        delete (updateDto as any).timestamp;
+      }
       return await this.collection
         .doc(id)
         .update(JSON.parse(JSON.stringify(updateDto)));
@@ -63,5 +62,21 @@ export class FirebaseService<T, R> {
 
   remove(id: string) {
     return this.collection.doc(id).delete();
+  }
+
+  mapper(doc: DocumentSnapshot<DocumentData>) {
+    const obj = { ...doc.data(), id: doc.id };
+    if (doc.data().timestamp)
+      try {
+        (obj as any).createdAt = doc.data().timestamp.toDate();
+        delete (obj as any).timestamp;
+      } catch (error) {
+        console.warn(
+          'error while parsing timestamp in',
+          this.collectionName,
+          doc.id,
+        );
+      }
+    return obj as T;
   }
 }

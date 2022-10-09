@@ -9,11 +9,17 @@ export const validateionPipe = new ValidationPipe({
 });
 
 export const GLOBAL_PREFIX = 'api';
-export const PORT = 3000;
+export const PORT = process.env.PORT ?? 3000;
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.setGlobalPrefix(GLOBAL_PREFIX);
   registerGlobals(app);
-  await app.listen(PORT);
+  if (
+    process.env.NODE_ENV === 'production' ||
+    process.env.NODE_ENV === 'staging'
+  ) {
+    await app.listen(PORT);
+  }
 }
 
 export function registerGlobals(app: INestApplication) {
@@ -24,7 +30,6 @@ export function registerGlobals(app: INestApplication) {
       credentials: Boolean(process.env.CORS_CREDENTIALS),
     });
   }
-  app.setGlobalPrefix(GLOBAL_PREFIX);
 
   app.useGlobalPipes(validateionPipe);
 }
