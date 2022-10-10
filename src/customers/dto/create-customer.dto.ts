@@ -26,6 +26,10 @@ export class BannerData {
   @Type(() => Banner)
   @IsOptional()
   banner3: Banner;
+
+  @IsOptional()
+  @IsNumber()
+  duration: number;
 }
 
 export class AdsObj {
