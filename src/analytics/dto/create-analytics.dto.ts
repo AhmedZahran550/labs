@@ -48,6 +48,5 @@ export class CreateAnalyticsDto {
 
   @IsOptional()
   metadata: Record<string, unknown>;
-
   userId: string;
 }

@@ -14,6 +14,7 @@ import { CustomersModule } from './customers/customers.module';
 import { CommonModule } from './common/common.module';
 import { CoursesModule } from './courses/courses.module';
 import { AppController } from './app.controller';
+import { SurveysModule } from './surveys/surveys.module';
 
 @Module({
   controllers: [AppController],
@@ -29,6 +30,7 @@ import { AppController } from './app.controller';
     AnalyticsModule,
     CustomersModule,
     CoursesModule,
+    SurveysModule,
   ],
   providers: [
     {
