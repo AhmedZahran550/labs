@@ -1,4 +1,9 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import {
+  CacheModule,
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+} from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
@@ -20,6 +25,7 @@ import { SurveysModule } from './surveys/surveys.module';
   controllers: [AppController],
   imports: [
     ConfigModule.forRoot(),
+    CacheModule.register(),
     CommonModule,
     AuthModule,
     UsersModule,
