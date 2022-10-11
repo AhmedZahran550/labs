@@ -1,4 +1,5 @@
 import {
+  CacheInterceptor,
   CacheModule,
   MiddlewareConsumer,
   Module,
@@ -25,7 +26,11 @@ import { SurveysModule } from './surveys/surveys.module';
   controllers: [AppController],
   imports: [
     ConfigModule.forRoot(),
-    CacheModule.register(),
+    CacheModule.register({
+      ttl: 60, // seconds
+      max: 100, // maximum number of items in cache
+      isGlobal: true,
+    }),
     CommonModule,
     AuthModule,
     UsersModule,

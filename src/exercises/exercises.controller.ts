@@ -1,7 +1,6 @@
 import { AnyValidBody } from '@decorators/anyValidBody.decorator';
 import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import {
-  Body,
   Controller,
   Delete,
   Get,

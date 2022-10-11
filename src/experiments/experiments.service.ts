@@ -68,7 +68,7 @@ export class ExperimentsService {
   }
 
   async findOne(id: string, options?: ApiOptionsDto, user?: User) {
-    console.log('findOne');
+    console.log('ExperimentsService findOne');
     const expDoc = await this.collection.doc(id).get();
     if (expDoc.exists) {
       const exp = this.mapper(expDoc);
