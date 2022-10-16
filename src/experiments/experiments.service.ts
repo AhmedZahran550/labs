@@ -1,8 +1,13 @@
 import {
   BadRequestException,
+  CacheInterceptor,
+  CACHE_MANAGER,
+  Inject,
   Injectable,
   NotFoundException,
+  UseInterceptors,
 } from '@nestjs/common';
+import { Cache } from 'cache-manager';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
 import { CustomersService } from 'src/customers/customers.service';
 import { User } from 'src/users/entities/user.entity';
@@ -36,13 +41,16 @@ const capacitors: { name: string; value: number }[] = [
 ];
 
 const EXPERIEMENTS = 'experiments';
+const EXPERIMENTS_CACHE_KEY = 'experiments';
 @Injectable()
+@UseInterceptors(CacheInterceptor)
 export class ExperimentsService {
   collection = firestore.collection(EXPERIEMENTS);
 
   constructor(
     private readonly stepsService: StepsService,
     private readonly customersService: CustomersService,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
 
   async set(id: string, createExperimentDto: CreateExperimentDto) {
@@ -56,15 +64,22 @@ export class ExperimentsService {
   }
 
   async findAll() {
-    const expsDocs = await this.collection
-      // .select('id', 'name')
-      .get();
-    const exps =
-      expsDocs || expsDocs.docs.length > 0
-        ? expsDocs.docs.map((d) => d.data())
-        : [];
-    delete (expsDocs as any).metadata;
-    return exps;
+    const exps = await this.cacheManager.get<Experiment[]>(
+      EXPERIMENTS_CACHE_KEY,
+    );
+    if (exps) {
+      return exps;
+    }
+    const snapshot = await this.collection.get();
+    if (!snapshot.empty) {
+      const newExps = snapshot.docs.map((d) => ({
+        ...d.data(),
+        id: d.id,
+      }));
+      await this.cacheManager.set(EXPERIMENTS_CACHE_KEY, newExps);
+      return newExps;
+    }
+    return [];
   }
 
   async findOne(id: string, options?: ApiOptionsDto, user?: User) {

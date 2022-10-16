@@ -16,7 +16,8 @@ async function bootstrap() {
   registerGlobals(app);
   if (
     process.env.NODE_ENV === 'production' ||
-    process.env.NODE_ENV === 'staging'
+    process.env.NODE_ENV === 'staging' ||
+    process.env.NODE_ENV === 'develop'
   ) {
     await app.listen(PORT);
   }

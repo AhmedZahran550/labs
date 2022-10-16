@@ -1,4 +1,9 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import {
+  CacheModule,
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+} from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
@@ -14,11 +19,19 @@ import { CustomersModule } from './customers/customers.module';
 import { CommonModule } from './common/common.module';
 import { CoursesModule } from './courses/courses.module';
 import { AppController } from './app.controller';
+import { SurveysModule } from './surveys/surveys.module';
+import { FeedbacksModule } from './feedbacks/feedbacks.module';
+import { DraftsModule } from './drafts/drafts.module';
 
 @Module({
   controllers: [AppController],
   imports: [
     ConfigModule.forRoot(),
+    CacheModule.register({
+      // ttl: 60, // seconds
+      // max: 50, // maximum number of items in cache
+      isGlobal: true,
+    }),
     CommonModule,
     AuthModule,
     UsersModule,
@@ -29,6 +42,9 @@ import { AppController } from './app.controller';
     AnalyticsModule,
     CustomersModule,
     CoursesModule,
+    SurveysModule,
+    FeedbacksModule,
+    DraftsModule,
   ],
   providers: [
     {

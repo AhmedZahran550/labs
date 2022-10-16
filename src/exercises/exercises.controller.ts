@@ -1,10 +1,10 @@
 import { AnyValidBody } from '@decorators/anyValidBody.decorator';
 import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import {
-  Body,
   Controller,
   Delete,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Param,
@@ -39,6 +39,7 @@ export class ExercisesController {
   create(
     @AnyValidBody() createExerciseDto: CreateExerciseDto,
     @AuthUser() user: User,
+    @Headers('sessionId') sessionId: string,
   ) {
     return this.exercisesService.create(
       this.addUserData(createExerciseDto, user),

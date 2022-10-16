@@ -1,3 +1,4 @@
+import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import {
   Controller,
   Delete,
@@ -9,7 +10,6 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import { User } from 'src/users/entities/user.entity';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
@@ -54,17 +54,17 @@ export class ExperimentsController {
 
   @Patch(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  update(
+  async update(
     @Param('id') id: string,
     @AnyValidBody()
     updateExperimentDto: UpdateExperimentDto,
   ) {
-    return this.experimentsService.update(id, updateExperimentDto);
+    await this.experimentsService.update(id, updateExperimentDto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id') id: string) {
-    return this.experimentsService.remove(id);
+  async remove(@Param('id') id: string) {
+    await this.experimentsService.remove(id);
   }
 }

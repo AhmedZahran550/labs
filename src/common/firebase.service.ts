@@ -3,8 +3,25 @@ import {
   CollectionReference,
   DocumentData,
   DocumentSnapshot,
+  WhereFilterOp,
 } from 'firebase-admin/firestore';
 import { firestore, Timestamp } from 'src/firebase';
+
+export interface Sort {
+  direction: 'asc' | 'desc';
+  field: string;
+}
+export interface Filter {
+  field: string;
+  value: any;
+  operation?: WhereFilterOp;
+}
+
+export interface APIOptions {
+  sort?: Sort[];
+  page?: number;
+  filters?: Filter[];
+}
 
 export class FirebaseService<T, R> {
   collection: CollectionReference<DocumentData>;
@@ -13,13 +30,30 @@ export class FirebaseService<T, R> {
     this.collection = firestore.collection(collectionName);
   }
 
-  async findAll() {
-    const snapshot = await this.collection.get();
+  async findAll(options?: APIOptions) {
+    const coll = this.getCollection(options);
+
+    const snapshot = await coll.get();
     if (snapshot.empty) {
       return [] as T[];
     }
 
     return snapshot.docs.map(this.mapper, this);
+  }
+
+  private getCollection(options?: APIOptions) {
+    if (!options || !options.filters || options.filters.length === 0)
+      return this.collection;
+    let coll;
+    for (let index = 0; index < options.filters.length; index++) {
+      const filter = options.filters[index];
+      coll = this.collection.where(
+        filter.field,
+        filter.operation ?? '==',
+        filter.value,
+      );
+    }
+    return coll as CollectionReference<DocumentData>;
   }
 
   async findOne(id: string) {
@@ -46,6 +80,7 @@ export class FirebaseService<T, R> {
 
   async update(id: string, updateDto: R) {
     try {
+      console.log(id, this.collectionName, updateDto);
       if ((updateDto as any).timestamp) {
         delete (updateDto as any).timestamp;
       }
