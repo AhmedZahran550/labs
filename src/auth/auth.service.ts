@@ -41,7 +41,8 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
         email: userDto.email,
         emailVerified: false,
         password: userDto.password,
-        displayName: userDto.displayName,
+        displayName:
+          userDto.displayName ?? userDto.firstName + ' ' + userDto.lastName,
         disabled: false,
       };
       const customerId = eseIdsMap.get(userDto.school);
