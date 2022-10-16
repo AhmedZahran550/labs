@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UnauthorizedException } from '@nestjs/common';
 import { LTI1Dto } from '../auth/dto';
 import { AuthService } from './auth.service';
 import { Public } from './decorator';
@@ -18,6 +18,12 @@ export class AuthController {
   @Public()
   @Post('ese/signup')
   async signUp(@Body() userDto: CreateUserDto) {
+    if (
+      !userDto.ctoken ||
+      userDto.ctoken !== 'd0e0f90f-59b3-4c32-91cc-757e0ca41634'
+    ) {
+      throw new UnauthorizedException('Unauthorized');
+    }
     await this.authService.signUp(userDto);
   }
 }

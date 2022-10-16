@@ -5,6 +5,7 @@ import {
   IsEnum,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MinLength,
 } from 'class-validator';
@@ -19,12 +20,15 @@ export enum ESESchool {
   school3 = 'school3',
 }
 export const passwordRegex =
-  /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!.]).{8,64}$/;
+  /^.*(?=.{8,})((?=.*[!@#$%^&*()\-_=+{};:,<.>]){1})(?=.*\d)((?=.*[a-z]){1})((?=.*[A-Z]){1}).*$$/;
 export class CreateUserDto {
   @IsEmail()
-  username: string;
+  email: string;
 
-  @Matches(passwordRegex)
+  @Matches(passwordRegex, {
+    message:
+      'Password must contain at least 8 characters, one uppercase, one number and one special case character',
+  })
   @IsString()
   password: string;
 
@@ -41,8 +45,11 @@ export class CreateUserDto {
   @MinLength(2)
   lastName: string;
 
+  @IsUUID()
+  ctoken: string;
+
   @IsEnum(ESESchool)
-  customerId: ESESchool;
+  school: ESESchool;
 
   @IsEnum(Gender)
   gender: Gender;

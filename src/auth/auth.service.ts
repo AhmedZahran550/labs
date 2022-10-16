@@ -4,42 +4,65 @@ import {
   CACHE_MANAGER,
   Inject,
   Injectable,
-  NotAcceptableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { Cache } from 'cache-manager';
+import { CoursesService } from 'src/courses/courses.service';
+import { CourseExperiment } from 'src/courses/dto/create-course.dto';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
-import { LTI1Dto, LTI3Dto } from '../auth/dto';
+import { LTI1Dto } from '../auth/dto';
 import { auth } from '../firebase';
 import { Role } from './auth.model';
 import { CreateUserDto } from './dto/create-user.dto';
+import eseCoursesData from './ese.courses.data';
 
 const USERS = 'users';
 
 const USERS_CACHE_KEY = 'users';
 
+const eseIdsMap = new Map<string, string>();
+eseIdsMap.set('school1', 'zyuN55j9Qdyibph5K0kP');
+eseIdsMap.set('school2', 'pPLwVpsjJrJn9OPV7ofu');
+eseIdsMap.set('school3', 'xZ2IiXCFnhzMBMA5lYMR');
+
 @Injectable()
 export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
-  constructor(@Inject(CACHE_MANAGER) private cacheManager: Cache) {
+  constructor(
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+    private coursesService: CoursesService,
+  ) {
     super(USERS);
   }
 
   async signUp(userDto: CreateUserDto) {
     try {
       const user = {
-        email: userDto.username,
+        email: userDto.email,
         emailVerified: false,
         password: userDto.password,
         displayName: userDto.displayName,
         disabled: false,
       };
+      const customerId = eseIdsMap.get(userDto.school);
       const newUser = await auth.createUser(user);
       await auth.setCustomUserClaims(newUser.uid, {
         roles: ['user', 'learner'],
-        customerId: userDto.customerId,
+        customerId,
+      });
+      const cleanUserDto = { ...userDto } as CreateUserDto;
+      delete cleanUserDto.password;
+      delete cleanUserDto.ctoken;
+      await this.set(newUser.uid, cleanUserDto);
+      await this.coursesService.create({
+        name: 'ese course',
+        experiments: eseCoursesData as CourseExperiment[],
+        user: {
+          id: newUser.uid,
+        },
       });
     } catch (error) {
+      console.error(error);
       if (
         typeof error.code === 'string' &&
         (error.code as string).includes('auth/', 0)

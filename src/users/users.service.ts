@@ -26,7 +26,6 @@ export class UsersService {
     }
   }
 
-  @UseNotFoundInterceptor()
   async findOne(id: string) {
     try {
       const authUser = await auth.getUser(id);
