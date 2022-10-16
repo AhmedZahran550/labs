@@ -89,11 +89,12 @@ export class ExperimentsService {
       const exp = this.mapper(expDoc);
       const steps = await this.stepsService.findAll(id);
       exp.steps = steps;
-      if (user && user.customer) {
+      console.log(user);
+      const customerId = user?.customerId ?? user.customer.id;
+      if (user && customerId) {
         try {
-          const customer = await this.customersService.findOne(
-            user.customer.id,
-          );
+          console.log('getting customer');
+          const customer = await this.customersService.findOne(customerId);
           if (customer?.ads) {
             (exp as any).ads = customer.ads;
           }
