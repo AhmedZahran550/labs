@@ -10,9 +10,10 @@ import {
 import { SurveysService } from './surveys.service';
 import { CreateSurveyDto } from './dto/create-survey.dto';
 import { UpdateSurveyDto } from './dto/update-survey.dto';
-import { Roles } from 'src/auth/decorator';
+import { AuthUser, Roles } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
 import { CreateAnswersDto } from './dto/create-answers.dto';
+import { User } from 'src/users/entities/user.entity';
 
 @Controller('surveys')
 @Roles(Role.ADMIN)
@@ -46,7 +47,14 @@ export class SurveysController {
 
   @Post(':id/answers')
   @Roles(Role.USER)
-  addAnswers(@Param('id') id: string, @Body() answersDto: CreateAnswersDto) {
+  addAnswers(
+    @Param('id') id: string,
+    @Body() answersDto: CreateAnswersDto,
+    @AuthUser() user: User,
+  ) {
+    answersDto.user = {
+      id: user.id,
+    };
     return this.surveysService.addAnswers(id, answersDto);
   }
 }
