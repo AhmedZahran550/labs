@@ -37,12 +37,12 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
 
   async signUp(userDto: CreateUserDto) {
     try {
+      const displayName =
+        userDto.displayName ?? userDto.firstName + ' ' + userDto.lastName;
       const user = {
         email: userDto.email,
         emailVerified: false,
         password: userDto.password,
-        displayName:
-          userDto.displayName ?? userDto.firstName + ' ' + userDto.lastName,
         disabled: false,
       };
       const customerId = eseIdsMap.get(userDto.school);
@@ -50,6 +50,10 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
       await auth.setCustomUserClaims(newUser.uid, {
         roles: ['user', 'learner'],
         customerId,
+        profile: {
+          displayName,
+          customerId,
+        },
       });
       const cleanUserDto = { ...userDto } as CreateUserDto;
       delete cleanUserDto.password;
