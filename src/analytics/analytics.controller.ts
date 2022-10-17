@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Headers, Post } from '@nestjs/common';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { User } from '../users/entities/user.entity';
@@ -14,8 +14,10 @@ export class AnalyticsController {
   create(
     @Body() createAnalyticsDto: CreateAnalyticsDto,
     @AuthUser() user: User,
+    @Headers('sessionId') sessionId: string,
   ) {
     createAnalyticsDto.userId = (user as any).uid;
+    createAnalyticsDto.sessionId = sessionId;
     return this.analyticsService.create(createAnalyticsDto);
   }
 }

@@ -22,6 +22,9 @@ export class SurveysController {
 
   @Post()
   create(@Body() createSurveyDto: CreateSurveyDto) {
+    // createSurveyDto.user = {
+    //   id: user.id,
+    // };
     return this.surveysService.create(createSurveyDto);
   }
 
@@ -47,14 +50,7 @@ export class SurveysController {
 
   @Post(':id/answers')
   @Roles(Role.USER)
-  addAnswers(
-    @Param('id') id: string,
-    @Body() answersDto: CreateAnswersDto,
-    @AuthUser() user: User,
-  ) {
-    answersDto.user = {
-      id: user.id,
-    };
+  addAnswers(@Param('id') id: string, @Body() answersDto: CreateAnswersDto) {
     return this.surveysService.addAnswers(id, answersDto);
   }
 }

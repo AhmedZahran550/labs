@@ -85,7 +85,7 @@ export class ExperimentsService {
   async findOne(id: string, options?: ApiOptionsDto, user?: User) {
     const expDoc = await this.collection.doc(id).get();
     if (expDoc.exists) {
-      const exp = this.mapper(expDoc);
+      let exp = this.mapper(expDoc);
       const steps = await this.stepsService.findAll(id);
       exp.steps = steps;
       const customerId = user?.customerId ?? user.customer?.id;
@@ -94,6 +94,12 @@ export class ExperimentsService {
           const customer = await this.customersService.findOne(customerId);
           if (customer?.ads) {
             (exp as any).ads = customer.ads;
+          }
+          if (customer?.experiment) {
+            exp = {
+              ...exp,
+              ...customer.experiment,
+            };
           }
         } catch (error) {}
       }

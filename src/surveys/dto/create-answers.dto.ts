@@ -23,4 +23,7 @@ export class CreateAnswersDto {
   @Type(() => SurveyAnswer)
   @IsArray()
   answers: SurveyAnswer;
+  user?: {
+    id: string;
+  };
 }
