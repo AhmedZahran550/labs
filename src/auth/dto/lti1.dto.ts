@@ -1,14 +1,14 @@
-import { IsEmail, IsString, Matches } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, Matches } from 'class-validator';
 
 const passwordRegex =
   /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!.]).{8,64}$/;
 export class LTI1Dto {
-  @IsString()
   @IsEmail()
+  @IsNotEmpty()
   username: string;
 
-  @Matches(passwordRegex)
-  @IsString()
+  // @Matches(passwordRegex)
+  @IsNotEmpty()
   password: string;
   // oauth_nonce: string;
   // oauth_consumer_key: number;

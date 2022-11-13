@@ -1,6 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
-import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import { mapError } from '../common/firebaseErrors';
 import { PageDto } from '../common/paging/page.dto';
 import { auth, firestore, getAuth, Timestamp } from '../firebase';
@@ -23,6 +26,7 @@ export class UsersService {
       // return page;
     } catch (error) {
       console.error(error);
+      throw error;
     }
   }
 
@@ -32,6 +36,33 @@ export class UsersService {
       return { ...authUser, id: authUser.uid };
     } catch (error) {
       console.error(error);
+    }
+  }
+
+  async create(createUserDto: CreateUserDto) {
+    try {
+      const record = await auth.createUser({
+        email: createUserDto.email,
+        displayName: createUserDto.displayName,
+        emailVerified: createUserDto.emailVerified,
+        password: createUserDto.password,
+      });
+      await auth.setCustomUserClaims(record.uid, {
+        roles: createUserDto.roles,
+        customerId: createUserDto.customerId,
+        profile: {
+          displayName: createUserDto.displayName,
+        },
+      });
+      const createdAt = Timestamp.now();
+      await this.collection
+        .doc(record.uid)
+        .set({ ...createUserDto, createdAt, password: '' });
+    } catch (error) {
+      if (error.code?.includes('auth/')) {
+        throw new BadRequestException(error.message, error.code);
+      }
+      throw error;
     }
   }
 
@@ -63,7 +94,7 @@ export class UsersService {
       }
       !!updateUserDto.customerId &&
         (data.customer = { id: updateUserDto.customerId });
-      await getAuth().setCustomUserClaims(id, data);
+      await auth.setCustomUserClaims(id, data);
       // await this.collection.doc(id).update({ ...updateUserDto });
     } catch (error) {
       console.error(error);

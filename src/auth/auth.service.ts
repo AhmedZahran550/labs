@@ -79,30 +79,38 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
   }
 
   async authenticateWithLTI1(lti1Dto: LTI1Dto) {
-    let users = await this.cacheManager.get<CreateUserDto[]>(USERS_CACHE_KEY);
-    if (!users) {
-      users = await this.findAll({
-        filters: [{ field: 'username', value: lti1Dto.username }],
-      });
-      await this.cacheManager.set(USERS_CACHE_KEY, users, 60);
-    }
-    if (users && users.length > 0) {
-      const user = users[0];
-      const isMatch = await bcrypt.compare(lti1Dto.password, user.password);
-      if (!isMatch) {
-        throw new UnauthorizedException('Invalid credentials');
-      }
+    console.log(lti1Dto);
+    const token = await auth.createCustomToken('1', {
+      roles: [Role.LEARNER, Role.USER],
+      profile: {
+        displayName: 'Test account',
+      },
+    });
+    return { token };
+    // let users = await this.cacheManager.get<CreateUserDto[]>(USERS_CACHE_KEY);
+    // if (!users) {
+    //   users = await this.findAll({
+    //     filters: [{ field: 'username', value: lti1Dto.username }],
+    //   });
+    //   await this.cacheManager.set(USERS_CACHE_KEY, users, 60);
+    // }
+    // if (users && users.length > 0) {
+    //   const user = users[0];
+    //   const isMatch = await bcrypt.compare(lti1Dto.password, user.password);
+    //   if (!isMatch) {
+    //     throw new UnauthorizedException('Invalid credentials');
+    //   }
 
-      const token = await auth.createCustomToken('1', {
-        roles: [Role.LEARNER, Role.USER],
-        profile: {
-          displayName: 'Test account',
-        },
-      });
+    //   const token = await auth.createCustomToken('1', {
+    //     roles: [Role.LEARNER, Role.USER],
+    //     profile: {
+    //       displayName: 'Test account',
+    //     },
+    //   });
 
-      return { token };
-    } else {
-      throw new UnauthorizedException('User not found');
-    }
+    //   return { token };
+    // } else {
+    //   throw new UnauthorizedException('User not found');
+    // }
   }
 }
