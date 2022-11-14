@@ -20,6 +20,7 @@ export class FirebaseAuthStrategy extends PassportStrategy(
       if (!firebaseUser) {
         throw new UnauthorizedException('Invalid token');
       }
+      // if(firebaseUser.)
       const roles: string[] = firebaseUser?.roles ?? [];
       return { ...firebaseUser, id: firebaseUser.uid, roles };
     } catch (error) {

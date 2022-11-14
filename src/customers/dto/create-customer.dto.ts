@@ -6,6 +6,7 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
+import { Experiment } from 'src/experiments/entities/experiment.entity';
 
 export class Banner {
   @IsString()
@@ -65,4 +66,6 @@ export class CreateCustomerDto {
   @ValidateNested({ each: true })
   @Type(() => AdsObj)
   ads: AdsObj;
+
+  experiment: Partial<Experiment>;
 }

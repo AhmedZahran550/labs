@@ -25,9 +25,11 @@ import { UsersService } from './users.service';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post(':id')
-  create(@Param('id') id: string, @Body() createUserDto: CreateUserDto) {
-    return this.usersService.set(id, createUserDto);
+  @Post()
+  @Roles(Role.ADMIN)
+  create(@Body() dto: CreateUserDto) {
+    console.log(dto);
+    // return this.usersService.create(dto);
   }
 
   @Get()

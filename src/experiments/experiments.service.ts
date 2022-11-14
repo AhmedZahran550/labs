@@ -1,8 +1,13 @@
 import {
   BadRequestException,
+  CacheInterceptor,
+  CACHE_MANAGER,
+  Inject,
   Injectable,
   NotFoundException,
+  UseInterceptors,
 } from '@nestjs/common';
+import { Cache } from 'cache-manager';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
 import { CustomersService } from 'src/customers/customers.service';
 import { User } from 'src/users/entities/user.entity';
@@ -36,13 +41,16 @@ const capacitors: { name: string; value: number }[] = [
 ];
 
 const EXPERIEMENTS = 'experiments';
+const EXPERIMENTS_CACHE_KEY = 'experiments';
 @Injectable()
+@UseInterceptors(CacheInterceptor)
 export class ExperimentsService {
   collection = firestore.collection(EXPERIEMENTS);
 
   constructor(
     private readonly stepsService: StepsService,
     private readonly customersService: CustomersService,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
 
   async set(id: string, createExperimentDto: CreateExperimentDto) {
@@ -56,31 +64,42 @@ export class ExperimentsService {
   }
 
   async findAll() {
-    const expsDocs = await this.collection
-      // .select('id', 'name')
-      .get();
-    const exps =
-      expsDocs || expsDocs.docs.length > 0
-        ? expsDocs.docs.map((d) => d.data())
-        : [];
-    delete (expsDocs as any).metadata;
-    return exps;
+    const exps = await this.cacheManager.get<Experiment[]>(
+      EXPERIMENTS_CACHE_KEY,
+    );
+    if (exps) {
+      return exps;
+    }
+    const snapshot = await this.collection.get();
+    if (!snapshot.empty) {
+      const newExps = snapshot.docs.map((d) => ({
+        ...d.data(),
+        id: d.id,
+      }));
+      await this.cacheManager.set(EXPERIMENTS_CACHE_KEY, newExps);
+      return newExps;
+    }
+    return [];
   }
 
   async findOne(id: string, options?: ApiOptionsDto, user?: User) {
-    console.log('ExperimentsService findOne');
     const expDoc = await this.collection.doc(id).get();
     if (expDoc.exists) {
-      const exp = this.mapper(expDoc);
+      let exp = this.mapper(expDoc);
       const steps = await this.stepsService.findAll(id);
       exp.steps = steps;
-      if (user && user.customer) {
+      const customerId = user?.customerId ?? user.customer?.id;
+      if (user && customerId) {
         try {
-          const customer = await this.customersService.findOne(
-            user.customer.id,
-          );
+          const customer = await this.customersService.findOne(customerId);
           if (customer?.ads) {
             (exp as any).ads = customer.ads;
+          }
+          if (customer?.experiment) {
+            exp = {
+              ...exp,
+              ...customer.experiment,
+            };
           }
         } catch (error) {}
       }

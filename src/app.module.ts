@@ -1,5 +1,7 @@
+import { AllExceptionsFilter } from '@filters/exception.filter';
+import { LoggingInterceptor } from '@interceptors/logger.interceptor';
+import { LoggerMiddleware } from '@middlewares/logger.middleware';
 import {
-  CacheInterceptor,
   CacheModule,
   MiddlewareConsumer,
   Module,
@@ -7,20 +9,20 @@ import {
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
-import { AuthModule } from './auth/auth.module';
-import { UsersModule } from './users/users.module';
-import { AllExceptionsFilter } from '@filters/exception.filter';
-import { LoggingInterceptor } from '@interceptors/logger.interceptor';
-import { LoggerMiddleware } from '@middlewares/logger.middleware';
-import { ExperimentsModule } from './experiments/experiments.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { AppController } from './app.controller';
+import { AuthModule } from './auth/auth.module';
 import { ClientsModule } from './clients/clients.module';
-import { ExercisesModule } from './exercises/exercises.module';
-import { CustomersModule } from './customers/customers.module';
 import { CommonModule } from './common/common.module';
 import { CoursesModule } from './courses/courses.module';
-import { AppController } from './app.controller';
+import { CustomersModule } from './customers/customers.module';
+import { ExercisesModule } from './exercises/exercises.module';
+import { ExperimentsModule } from './experiments/experiments.module';
 import { SurveysModule } from './surveys/surveys.module';
+import { UsersModule } from './users/users.module';
+
+import { DraftsModule } from './drafts/drafts.module';
+import { FeedbacksModule } from './feedbacks/feedbacks.module';
 
 @Module({
   controllers: [AppController],
@@ -42,6 +44,8 @@ import { SurveysModule } from './surveys/surveys.module';
     CustomersModule,
     CoursesModule,
     SurveysModule,
+    FeedbacksModule,
+    DraftsModule,
   ],
   providers: [
     {

@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Param,
@@ -38,6 +39,7 @@ export class ExercisesController {
   create(
     @AnyValidBody() createExerciseDto: CreateExerciseDto,
     @AuthUser() user: User,
+    @Headers('sessionId') sessionId: string,
   ) {
     return this.exercisesService.create(
       this.addUserData(createExerciseDto, user),
