@@ -4,16 +4,17 @@ import {
   CACHE_MANAGER,
   Inject,
   Injectable,
-  UnauthorizedException,
 } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
 import { Cache } from 'cache-manager';
+import { CreateRequest } from 'firebase-admin/auth';
 import { CoursesService } from 'src/courses/courses.service';
 import { CourseExperiment } from 'src/courses/dto/create-course.dto';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { LTI1Dto } from '../auth/dto';
 import { auth } from '../firebase';
 import { Role } from './auth.model';
+import { Roles } from './decorator';
+import { CreateAdminUserDto } from './dto/create-admin-user.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import eseCoursesData from './ese.courses.data';
 
@@ -53,6 +54,9 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
         profile: {
           displayName,
           customerId,
+          customer: {
+            id: customerId,
+          },
         },
       });
       const cleanUserDto = { ...userDto } as CreateUserDto;
@@ -66,6 +70,43 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
           id: newUser.uid,
         },
       });
+    } catch (error) {
+      console.error(error);
+      if (
+        typeof error.code === 'string' &&
+        (error.code as string).includes('auth/', 0)
+      ) {
+        throw new BadRequestException(error.code);
+      }
+      throw error;
+    }
+  }
+
+  async adminSignup(userDto: CreateAdminUserDto) {
+    try {
+      const user: CreateRequest = {
+        email: userDto.email,
+        emailVerified: false,
+        password: userDto.password,
+        disabled: false,
+        displayName: (userDto.firstName = ' ' + userDto.lastName),
+      };
+      const customerId = eseIdsMap.get(userDto.school);
+      const newUser = await auth.createUser(user);
+      await auth.setCustomUserClaims(newUser.uid, {
+        roles: [Role.USER, Role.LMS_ADMIN],
+        profile: {
+          firstName: userDto.firstName,
+          lastName: userDto.lastName,
+          customer: {
+            id: customerId,
+          },
+        },
+      });
+      const cleanUserDto = { ...userDto } as CreateUserDto;
+      delete cleanUserDto.password;
+      delete cleanUserDto.ctoken;
+      await this.set(newUser.uid, cleanUserDto);
     } catch (error) {
       console.error(error);
       if (
