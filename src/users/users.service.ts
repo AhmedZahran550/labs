@@ -1,13 +1,9 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
+import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { mapError } from '../common/firebaseErrors';
 import { PageDto } from '../common/paging/page.dto';
 import { auth, firestore, getAuth, Timestamp } from '../firebase';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 
@@ -39,32 +35,32 @@ export class UsersService {
     }
   }
 
-  async create(createUserDto: CreateUserDto) {
-    try {
-      const record = await auth.createUser({
-        email: createUserDto.email,
-        displayName: createUserDto.displayName,
-        emailVerified: createUserDto.emailVerified,
-        password: createUserDto.password,
-      });
-      await auth.setCustomUserClaims(record.uid, {
-        roles: createUserDto.roles,
-        customerId: createUserDto.customerId,
-        profile: {
-          displayName: createUserDto.displayName,
-        },
-      });
-      const createdAt = Timestamp.now();
-      await this.collection
-        .doc(record.uid)
-        .set({ ...createUserDto, createdAt, password: '' });
-    } catch (error) {
-      if (error.code?.includes('auth/')) {
-        throw new BadRequestException(error.message, error.code);
-      }
-      throw error;
-    }
-  }
+  // async create(createUserDto: CreateUserDto) {
+  //   try {
+  //     const record = await auth.createUser({
+  //       email: createUserDto.email,
+  //       displayName: createUserDto.displayName,
+  //       emailVerified: createUserDto.emailVerified,
+  //       password: createUserDto.password,
+  //     });
+  //     await auth.setCustomUserClaims(record.uid, {
+  //       roles: createUserDto.roles,
+  //       customerId: createUserDto.customerId,
+  //       profile: {
+  //         displayName: createUserDto.displayName,
+  //       },
+  //     });
+  //     const createdAt = Timestamp.now();
+  //     await this.collection
+  //       .doc(record.uid)
+  //       .set({ ...createUserDto, createdAt, password: '' });
+  //   } catch (error) {
+  //     if (error.code?.includes('auth/')) {
+  //       throw new BadRequestException(error.message, error.code);
+  //     }
+  //     throw error;
+  //   }
+  // }
 
   async set(id: string, createUserDto: CreateUserDto) {
     const currentUser = await this.collection.doc(id).get();

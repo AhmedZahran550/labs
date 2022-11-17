@@ -68,4 +68,6 @@ export class CreateCustomerDto {
   ads: AdsObj;
 
   experiment: Partial<Experiment>;
+
+  vCode: string;
 }

@@ -1,3 +1,4 @@
+import { EmailService } from '@common/email.service';
 import { FirebaseService } from '@common/firebase.service';
 import {
   BadRequestException,
@@ -9,12 +10,11 @@ import { Cache } from 'cache-manager';
 import { CreateRequest } from 'firebase-admin/auth';
 import { CoursesService } from 'src/courses/courses.service';
 import { CourseExperiment } from 'src/courses/dto/create-course.dto';
+import { CustomersService } from 'src/customers/customers.service';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { LTI1Dto } from '../auth/dto';
 import { auth } from '../firebase';
 import { Role } from './auth.model';
-import { Roles } from './decorator';
-import { CreateAdminUserDto } from './dto/create-admin-user.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import eseCoursesData from './ese.courses.data';
 
@@ -26,18 +26,29 @@ const eseIdsMap = new Map<string, string>();
 eseIdsMap.set('school1', 'zyuN55j9Qdyibph5K0kP');
 eseIdsMap.set('school2', 'pPLwVpsjJrJn9OPV7ofu');
 eseIdsMap.set('school3', 'xZ2IiXCFnhzMBMA5lYMR');
-
 @Injectable()
 export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
   constructor(
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     private coursesService: CoursesService,
+    private emailService: EmailService,
+    private customersService: CustomersService,
   ) {
     super(USERS);
   }
 
-  async signUp(userDto: CreateUserDto) {
+  async eseSignUp(userDto: CreateUserDto, vCode: string) {
     try {
+      const customers = await this.customersService.findAll({
+        filters: [{ field: 'parentId', value: 'ese' }],
+      });
+      console.log(customers);
+      if (customers.length === 0) {
+        throw new BadRequestException('Invalid customer id');
+      }
+      if (!!vCode && customers[0].vCode !== vCode) {
+        throw new BadRequestException('Invalid vCode');
+      }
       const displayName =
         userDto.displayName ?? userDto.firstName + ' ' + userDto.lastName;
       const user = {
@@ -46,7 +57,7 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
         password: userDto.password,
         disabled: false,
       };
-      const customerId = eseIdsMap.get(userDto.school);
+      const customerId = eseIdsMap.get(userDto.customerId);
       const newUser = await auth.createUser(user);
       await auth.setCustomUserClaims(newUser.uid, {
         roles: ['user', 'learner'],
@@ -61,7 +72,6 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
       });
       const cleanUserDto = { ...userDto } as CreateUserDto;
       delete cleanUserDto.password;
-      delete cleanUserDto.ctoken;
       await this.set(newUser.uid, cleanUserDto);
       await this.coursesService.create({
         name: 'ese course',
@@ -82,8 +92,9 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
     }
   }
 
-  async adminSignup(userDto: CreateAdminUserDto) {
+  async eseAdminSignup(userDto: CreateUserDto) {
     try {
+      // TODO if done once for ese, throw error
       const user: CreateRequest = {
         email: userDto.email,
         emailVerified: false,
@@ -91,8 +102,11 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
         disabled: false,
         displayName: (userDto.firstName = ' ' + userDto.lastName),
       };
-      const customerId = eseIdsMap.get(userDto.school);
+      const customerId = userDto.customerId;
       const newUser = await auth.createUser(user);
+      // await auth.generateEmailVerificationLink(newUser.email, {
+      //   url: ''
+      // });
       await auth.setCustomUserClaims(newUser.uid, {
         roles: [Role.USER, Role.LMS_ADMIN],
         profile: {
@@ -105,8 +119,16 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
       });
       const cleanUserDto = { ...userDto } as CreateUserDto;
       delete cleanUserDto.password;
-      delete cleanUserDto.ctoken;
       await this.set(newUser.uid, cleanUserDto);
+      await this.emailService.sendEmail({
+        from: 'auth@siminds.com',
+        to: userDto.email,
+        template: './adminNewUser',
+        context: {
+          appName: 'Labs for home',
+          username: userDto.email,
+        },
+      });
     } catch (error) {
       console.error(error);
       if (
@@ -116,6 +138,19 @@ export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
         throw new BadRequestException(error.code);
       }
       throw error;
+    }
+  }
+
+  async getVcode(vCode: string) {
+    const customers = await this.customersService.findAll({
+      filters: [
+        // { field: 'parentId', value: 'ese' },
+        { field: 'vCode', value: vCode },
+      ],
+    });
+    console.log(customers);
+    if (!!customers && customers.length > 0) {
+      return customers[0];
     }
   }
 

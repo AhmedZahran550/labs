@@ -1,4 +1,4 @@
-import { CreateUserDto } from '../dto/create-user.dto';
+import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 
 export class User extends CreateUserDto {
   uid: string;

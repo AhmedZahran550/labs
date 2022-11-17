@@ -25,6 +25,7 @@
     "test:e2e": "dotenv -f .env.e2e -- jest --watchAll --forceExit --no-cache --config ./test/jest.e2e.js"
   },
   "dependencies": {
+    "@nestjs-modules/mailer": "^1.8.1",
     "@nestjs/common": "^9.2.0",
     "@nestjs/config": "^2.2.0",
     "@nestjs/core": "^9.2.0",
@@ -38,7 +39,9 @@
     "class-validator": "^0.13.2",
     "crypto": "^1.0.1",
     "firebase-admin": "^11.2.1",
+    "handlebars": "^4.7.7",
     "helmet": "^6.0.0",
+    "nodemailer": "^6.8.0",
     "passport": "^0.6.0",
     "passport-firebase-jwt": "^1.2.1",
     "reflect-metadata": "^0.1.13",
