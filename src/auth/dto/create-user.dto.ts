@@ -34,6 +34,10 @@ export class CreateUserDto {
 
   @IsOptional()
   @IsString()
+  title: string;
+
+  @IsOptional()
+  @IsString()
   firstName: string;
 
   @IsOptional()

@@ -106,9 +106,9 @@ export class AuthESEService extends FirebaseService<
       };
       const customerId = userDto.customerId;
       const newUser = await auth.createUser(user);
-      // await auth.generateEmailVerificationLink(newUser.email, {
-      //   url: ''
-      // });
+      const link = await auth.generateEmailVerificationLink(newUser.email, {
+        url: 'https://labs.siminds.com/verifyEmail',
+      });
       await auth.setCustomUserClaims(newUser.uid, {
         roles: [Role.USER, Role.LMS_ADMIN],
         profile: {
@@ -119,6 +119,7 @@ export class AuthESEService extends FirebaseService<
           },
         },
       });
+      const vCode = Math.random().toString(36).substring(0, 8);
       const cleanUserDto = { ...userDto } as CreateUserDto;
       delete cleanUserDto.password;
       await this.set(newUser.uid, cleanUserDto);
@@ -129,6 +130,8 @@ export class AuthESEService extends FirebaseService<
         context: {
           appName: 'Labs for home',
           username: userDto.email,
+          link,
+          vCode,
         },
       });
     } catch (error) {
