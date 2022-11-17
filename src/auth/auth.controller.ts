@@ -8,12 +8,13 @@ import {
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
+import { AuthESEService } from './auth.ese.service';
 import { AuthService } from './auth.service';
 import { Public } from './decorator';
 import { CreateUserDto } from './dto/create-user.dto';
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authEseService: AuthESEService) {}
 
   @Public()
   @Post('ese/signup')
@@ -26,7 +27,7 @@ export class AuthController {
       throw new UnauthorizedException('Unauthorized');
     }
     console.log(token, vCode);
-    await this.authService.eseSignUp(userDto, vCode);
+    await this.authEseService.eseSignUp(userDto, vCode);
   }
 
   @Public()
@@ -35,13 +36,13 @@ export class AuthController {
     @Headers('token') token: string,
     @Body() userDto: CreateUserDto,
   ) {
-    await this.authService.eseAdminSignup(userDto);
+    await this.authEseService.eseAdminSignup(userDto);
   }
 
   @Public()
   @Get('ese/vcode/:vcode')
   @UseNotFoundInterceptor()
   getVcode(@Param('vcode') vcode: string) {
-    return this.authService.getVcode(vcode);
+    return this.authEseService.getVcode(vcode);
   }
 }
