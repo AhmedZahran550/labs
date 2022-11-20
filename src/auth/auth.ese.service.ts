@@ -5,6 +5,7 @@ import {
   CACHE_MANAGER,
   Inject,
   Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Cache } from 'cache-manager';
 import { CreateRequest } from 'firebase-admin/auth';
@@ -97,6 +98,19 @@ export class AuthESEService extends FirebaseService<
   async eseAdminSignup(userDto: CreateUserDto) {
     try {
       // TODO if done once for ese, throw error
+      const customers = await this.customersService.findAll({
+        filters: [
+          // { field: 'parentId', value: 'ese' },
+          { field: 'customer.id', value: 'ese' },
+        ],
+      });
+      if (customers && customers.length > 0) {
+        const customer = customers[0];
+        if (!!customer.vCode) {
+          throw new UnauthorizedException('account already registered');
+        }
+      }
+
       const user: CreateRequest = {
         email: userDto.email,
         emailVerified: false,
@@ -104,7 +118,7 @@ export class AuthESEService extends FirebaseService<
         disabled: false,
         displayName: (userDto.firstName = ' ' + userDto.lastName),
       };
-      const customerId = userDto.customerId;
+      const customerId = 'ese';
       const newUser = await auth.createUser(user);
       const link = await auth.generateEmailVerificationLink(newUser.email, {
         url: 'https://labs.siminds.com/verifyEmail',
@@ -119,6 +133,7 @@ export class AuthESEService extends FirebaseService<
           },
         },
       });
+
       const vCode = Math.random().toString(36).substring(0, 8);
       const cleanUserDto = { ...userDto } as CreateUserDto;
       delete cleanUserDto.password;
@@ -129,6 +144,7 @@ export class AuthESEService extends FirebaseService<
         template: './adminNewUser',
         context: {
           appName: 'Labs for home',
+          displayName: userDto.firstName + ' ' + userDto.lastName,
           username: userDto.email,
           link,
           vCode,
