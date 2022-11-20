@@ -1,3 +1,4 @@
+import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import {
   Body,
   Controller,
@@ -7,15 +8,12 @@ import {
   HttpStatus,
   Param,
   Patch,
-  Post,
   Query,
 } from '@nestjs/common';
-import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { IsNotEmptyPayload } from '../common/decorators/notEmpty.decorator';
 import { PageDto } from '../common/paging/page.dto';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
@@ -25,12 +23,12 @@ import { UsersService } from './users.service';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post()
-  @Roles(Role.ADMIN)
-  create(@Body() dto: CreateUserDto) {
-    console.log(dto);
-    // return this.usersService.create(dto);
-  }
+  // @Post()
+  // @Roles(Role.ADMIN)
+  // create(@Body() dto: CreateUserDto) {
+  //   console.log(dto);
+  //   return this.auths.(dto);
+  // }
 
   @Get()
   @Roles(Role.MANAGER, Role.ADMIN)

@@ -1,81 +1,28 @@
+import { EmailService } from '@common/email.service';
 import { FirebaseService } from '@common/firebase.service';
-import {
-  BadRequestException,
-  CACHE_MANAGER,
-  Inject,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
+import { CACHE_MANAGER, Inject, Injectable } from '@nestjs/common';
 import { Cache } from 'cache-manager';
 import { CoursesService } from 'src/courses/courses.service';
-import { CourseExperiment } from 'src/courses/dto/create-course.dto';
+import { CustomersService } from 'src/customers/customers.service';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { LTI1Dto } from '../auth/dto';
 import { auth } from '../firebase';
 import { Role } from './auth.model';
 import { CreateUserDto } from './dto/create-user.dto';
-import eseCoursesData from './ese.courses.data';
 
 const USERS = 'users';
 
 const USERS_CACHE_KEY = 'users';
-
-const eseIdsMap = new Map<string, string>();
-eseIdsMap.set('school1', 'zyuN55j9Qdyibph5K0kP');
-eseIdsMap.set('school2', 'pPLwVpsjJrJn9OPV7ofu');
-eseIdsMap.set('school3', 'xZ2IiXCFnhzMBMA5lYMR');
 
 @Injectable()
 export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
   constructor(
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     private coursesService: CoursesService,
+    private emailService: EmailService,
+    private customersService: CustomersService,
   ) {
     super(USERS);
-  }
-
-  async signUp(userDto: CreateUserDto) {
-    try {
-      const displayName =
-        userDto.displayName ?? userDto.firstName + ' ' + userDto.lastName;
-      const user = {
-        email: userDto.email,
-        emailVerified: false,
-        password: userDto.password,
-        disabled: false,
-      };
-      const customerId = eseIdsMap.get(userDto.school);
-      const newUser = await auth.createUser(user);
-      await auth.setCustomUserClaims(newUser.uid, {
-        roles: ['user', 'learner'],
-        customerId,
-        profile: {
-          displayName,
-          customerId,
-        },
-      });
-      const cleanUserDto = { ...userDto } as CreateUserDto;
-      delete cleanUserDto.password;
-      delete cleanUserDto.ctoken;
-      await this.set(newUser.uid, cleanUserDto);
-      await this.coursesService.create({
-        name: 'ese course',
-        experiments: eseCoursesData as CourseExperiment[],
-        user: {
-          id: newUser.uid,
-        },
-      });
-    } catch (error) {
-      console.error(error);
-      if (
-        typeof error.code === 'string' &&
-        (error.code as string).includes('auth/', 0)
-      ) {
-        throw new BadRequestException(error.code);
-      }
-      throw error;
-    }
   }
 
   async authenticateWithLTI1(lti1Dto: LTI1Dto) {

@@ -1,6 +1,8 @@
 import { AllExceptionsFilter } from '@filters/exception.filter';
 import { LoggingInterceptor } from '@interceptors/logger.interceptor';
 import { LoggerMiddleware } from '@middlewares/logger.middleware';
+import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
+
 import {
   CacheModule,
   MiddlewareConsumer,
@@ -23,6 +25,7 @@ import { UsersModule } from './users/users.module';
 
 import { DraftsModule } from './drafts/drafts.module';
 import { FeedbacksModule } from './feedbacks/feedbacks.module';
+import { MailerModule } from '@nestjs-modules/mailer';
 
 @Module({
   controllers: [AppController],
@@ -46,6 +49,16 @@ import { FeedbacksModule } from './feedbacks/feedbacks.module';
     SurveysModule,
     FeedbacksModule,
     DraftsModule,
+    MailerModule.forRoot({
+      transport: process.env.SMTP_TRANSPORT,
+      template: {
+        dir: __dirname + '/templates',
+        adapter: new HandlebarsAdapter(),
+        options: {
+          strict: true,
+        },
+      },
+    }),
   ],
   providers: [
     {

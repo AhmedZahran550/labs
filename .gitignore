@@ -40,3 +40,6 @@ lerna-debug.log*
 #firebase files
 firebase.json
 emulator
+
+
+.ruby-version

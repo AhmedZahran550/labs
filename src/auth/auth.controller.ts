@@ -1,29 +1,48 @@
-import { Body, Controller, Post, UnauthorizedException } from '@nestjs/common';
-import { LTI1Dto } from '../auth/dto';
+import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Param,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { AuthESEService } from './auth.ese.service';
 import { AuthService } from './auth.service';
 import { Public } from './decorator';
 import { CreateUserDto } from './dto/create-user.dto';
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
-
-  @Public()
-  @Post('lti1/token')
-  async lti1Authentication(@Body() lti1Dto: LTI1Dto) {
-    const token = await this.authService.authenticateWithLTI1(lti1Dto);
-    // TODO return token or redirect to url with token param
-    return token;
-  }
+  constructor(private readonly authEseService: AuthESEService) {}
 
   @Public()
   @Post('ese/signup')
-  async signUp(@Body() userDto: CreateUserDto) {
-    if (
-      !userDto.ctoken ||
-      userDto.ctoken !== 'd0e0f90f-59b3-4c32-91cc-757e0ca41634'
-    ) {
+  async signUp(
+    @Headers('token') token: string,
+    @Headers('code') vCode: string,
+    @Body() userDto: CreateUserDto,
+  ) {
+    if (token !== 'd0e0f90f-59b3-4c32-91cc-757e0ca41634') {
       throw new UnauthorizedException('Unauthorized');
     }
-    await this.authService.signUp(userDto);
+    console.log(token, vCode);
+    await this.authEseService.eseSignUp(userDto, vCode);
+  }
+
+  @Public()
+  @Post('ese/adminSignup')
+  async adminSignUp(
+    @Headers('token') token: string,
+    @Body() userDto: CreateUserDto,
+  ) {
+    await this.authEseService.eseAdminSignup(userDto);
+  }
+
+  @Public()
+  @Get('ese/vcode/:vcode')
+  @UseNotFoundInterceptor()
+  getVcode(@Param('vcode') vcode: string) {
+    return this.authEseService.getVcode(vcode);
   }
 }

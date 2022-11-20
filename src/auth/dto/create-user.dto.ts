@@ -1,62 +1,67 @@
-import { Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
+  IsArray,
   IsDate,
-  IsEmail,
-  IsEnum,
+  IsNotEmpty,
   IsOptional,
   IsString,
-  IsUUID,
   Matches,
-  MinLength,
+  MinDate,
+  ValidateIf,
 } from 'class-validator';
+import { Role } from '../auth.model';
 
 export enum Gender {
   male = 'male',
   female = 'female',
 }
-export enum ESESchool {
-  school1 = 'school1',
-  school2 = 'school2',
-  school3 = 'school3',
-}
+
 export const passwordRegex =
   /^.*(?=.{8,})((?=.*[!@#$%^&*()\-_=+{};:,<.>]){1})(?=.*\d)((?=.*[a-z]){1})((?=.*[A-Z]){1}).*$$/;
 export class CreateUserDto {
-  @IsEmail()
-  email: string;
+  @IsOptional()
+  @IsString()
+  id: string;
 
   @Matches(passwordRegex, {
     message:
       'Password must contain at least 8 characters, one uppercase, one number and one special case character',
   })
-  @IsString()
   password: string;
 
   @IsString()
-  @MinLength(2)
+  email: string;
+
+  @IsOptional()
+  @IsString()
+  title: string;
+
+  @IsOptional()
+  @IsString()
   firstName: string;
 
   @IsOptional()
   @IsString()
-  @MinLength(2)
-  middleName: string;
-
-  @IsString()
-  @MinLength(2)
   lastName: string;
 
-  @IsUUID()
-  ctoken: string;
+  @IsOptional()
+  @IsArray()
+  roles: string[];
 
-  @IsEnum(ESESchool)
-  school: ESESchool;
+  @ValidateIf(
+    (o) =>
+      o.roles?.includes(Role.INSTRUCTOR) === true ||
+      o.roles?.includes(Role.LEARNER) === true ||
+      o.roles?.includes(Role.LMS_ADMIN) === true,
+  )
+  @IsNotEmpty()
+  customerId: string;
 
-  @IsEnum(Gender)
-  gender: Gender;
-
+  @IsOptional()
+  @Transform(({ value }) => new Date(value))
   @IsDate()
-  @Type(() => Date)
-  birthDate: Date;
+  @MinDate(new Date())
+  expireAt: Date;
 
   get displayName() {
     return this.firstName + ' ' + this.lastName;
