@@ -39,7 +39,7 @@ const resistors: Resistor[] = [
 ];
 const capacitors: Capacitor[] = [
   { id: '10', name: '10', value: 10 },
-  { id: '20', name: '20', value: 20 },
+  { id: '22', name: '22', value: 22 },
   { id: '33', name: '33', value: 33 },
 ];
 
