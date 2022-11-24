@@ -52,6 +52,15 @@ export class Experiment {
         },
       ];
     };
+    capacitors?: {
+      totalNumber: number;
+      type: 'random' | 'fixed';
+      items?: [
+        {
+          id: string;
+        },
+      ];
+    };
   };
 
   infograph: {
