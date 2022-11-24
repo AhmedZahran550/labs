@@ -20,11 +20,14 @@ import { UpdateExperimentDto } from './dto/update-experiment.dto';
 import { Experiment } from './entities/experiment.entity';
 import { StepsService } from './steps.service';
 
-export interface Resistor {
+export interface VariableItem {
   id: string;
   name: string;
   value: number;
+  type?: 'R' | 'C';
 }
+export type Resistor = VariableItem;
+export type Capacitor = VariableItem;
 
 const resistors: Resistor[] = [
   { id: '1k', name: '1k', value: 1000 },
@@ -34,10 +37,10 @@ const resistors: Resistor[] = [
   { id: '15k', name: '15k', value: 15000 },
   { id: '20k', name: '20k', value: 20000 },
 ];
-const capacitors: { name: string; value: number }[] = [
-  { name: '10', value: 10 },
-  { name: '20', value: 20 },
-  { name: '33', value: 33 },
+const capacitors: Capacitor[] = [
+  { id: '10', name: '10', value: 10 },
+  { id: '20', name: '20', value: 20 },
+  { id: '33', name: '33', value: 33 },
 ];
 
 const EXPERIEMENTS = 'experiments';
@@ -149,18 +152,29 @@ export class ExperimentsService {
     }
     return newResistors;
   }
-
-  private getCapacitors() {
-    return capacitors.sort(() => Math.random() - Math.random()).slice(0, 2);
+  private getCapacitors(exp: Experiment) {
+    let newCapacitors;
+    const metaCapacitors = exp.metadata?.capacitors;
+    if (metaCapacitors) {
+      if (metaCapacitors.type === 'fixed') {
+        newCapacitors = capacitors?.filter((r) =>
+          metaCapacitors.items?.map((i) => i.id).includes(r.id),
+        );
+      } else {
+        const randomCapacitors = capacitors
+          .sort(() => Math.random() - Math.random())
+          .slice(0, metaCapacitors.totalNumber);
+        newCapacitors = randomCapacitors;
+      }
+    }
+    return newCapacitors;
   }
 
   private mapper(doc: DocumentSnapshot) {
     const exp = doc.data() as Experiment;
     exp.id = doc.id;
     exp.resistors = this.getResistors(exp);
-    if (exp.key === 'ph_4') {
-      exp.capacitors = this.getCapacitors();
-    }
+    exp.capacitors = this.getCapacitors(exp);
 
     const userInput = this.getInputValidation(exp);
     if (userInput) {
@@ -183,15 +197,15 @@ export class ExperimentsService {
       if (inputValidation) {
         for (let index = 0; index < inputValidation.length; index++) {
           const item = inputValidation[index];
+
           const newReading: any = { ...item };
-          newReading.minValue = this.getNumber(
-            item.minValue.toString(),
-            exp.resistors!,
-          );
-          newReading.maxValue = this.getNumber(
-            item.maxValue.toString(),
-            exp.resistors!,
-          );
+          const items = [];
+          exp.resistors &&
+            items.push(...exp.resistors.map((r) => ({ ...r, type: 'R' })));
+          exp.capacitors &&
+            items.push(...exp.capacitors.map((c) => ({ ...c, type: 'C' })));
+          newReading.minValue = this.getNumber(item.minValue.toString(), items);
+          newReading.maxValue = this.getNumber(item.maxValue.toString(), items);
 
           readings.push(newReading);
         }
@@ -202,25 +216,31 @@ export class ExperimentsService {
     }
     return null;
   }
-  private getNumber(value: string, resistors: Resistor[]) {
+  private getNumber(value: string, items: VariableItem[]) {
     const num = this.isNumber(value)
       ? Number(value)
-      : this.equationToNumber(value, resistors);
+      : this.equationToNumber(value, items);
     return Number(num);
   }
 
   private isNumber = (text: string): boolean => {
     return !isNaN(parseFloat(String(text))) && isFinite(Number(text));
   };
-  private equationToNumber = (
-    equation: string,
-    selectedResistors: Resistor[],
-  ) => {
-    const list = selectedResistors.map((r, index) => ({
-      from: 'R' + index,
-      to: r.value.toString(),
-    }));
-    const evalEquation = this.replaceAll(equation, list);
+  private equationToNumber = (equation: string, variables: VariableItem[]) => {
+    const clist = variables
+      .filter((i) => i.type === 'C')
+      .map((r, index) => ({
+        from: 'C' + index,
+        to: r.value.toString(),
+      }));
+    const rlist = variables
+      .filter((i) => i.type === 'R')
+      .map((r, index) => ({
+        from: 'R' + index,
+        to: r.value.toString(),
+      }));
+    const mergedList = [...clist, ...rlist];
+    const evalEquation = this.replaceAll(equation, mergedList);
     const value = eval(evalEquation);
     return value as number;
   };
