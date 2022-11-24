@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { QueryDocumentSnapshot } from 'firebase-admin/firestore';
 import { mapError } from '../common/firebaseErrors';
 import { firestore } from '../firebase';
 import { Step } from './dto/create-experiment.dto';
@@ -9,9 +10,13 @@ const STEPS = 'steps';
 export class StepsService {
   collection = firestore.collection(EXPERIEMENTS);
 
+  private getStepsCollection(expId: string) {
+    return this.collection.doc(expId).collection(STEPS);
+  }
+
   async add(expirementId: string, step: Step) {
     try {
-      const stepsRef = this.collection.doc(expirementId).collection(STEPS);
+      const stepsRef = this.getStepsCollection(expirementId);
       stepsRef.add(step);
     } catch (error) {
       console.error(error);
@@ -21,7 +26,7 @@ export class StepsService {
 
   async set(expirementId: string, stepId: string, step: Step) {
     try {
-      const stepsRef = this.collection.doc(expirementId).collection(STEPS);
+      const stepsRef = this.getStepsCollection(expirementId);
       stepsRef.add(step);
     } catch (error) {
       console.error(error);
@@ -30,7 +35,7 @@ export class StepsService {
 
   async update(expirementId: string, stepId: string, step: Partial<Step>) {
     try {
-      const stepsRef = this.collection.doc(expirementId).collection(STEPS);
+      const stepsRef = this.getStepsCollection(expirementId);
       stepsRef.add(step);
     } catch (error) {
       console.error(error);
@@ -38,36 +43,40 @@ export class StepsService {
   }
 
   async findAll(expirementId: string) {
-    const stepsRef = this.collection
-      .doc(expirementId)
-      .collection(STEPS)
-      .orderBy('order', 'asc');
+    const stepsRef = this.getStepsCollection(expirementId).orderBy(
+      'order',
+      'asc',
+    );
     const snapshot = await stepsRef.get();
     if (!snapshot.empty) {
-      return snapshot.docs.map((d) => d.data()) as Step[];
+      return snapshot.docs.map(this.mapper);
     }
     return [];
   }
 
-  async findOne(id: string, stepId: string) {
-    const stepsRef = this.collection.doc(id).collection(STEPS);
+  async findOne(expId: string, stepId: string) {
+    const stepsRef = this.getStepsCollection(expId);
     const doc = await stepsRef.doc(stepId).get();
     if (doc.exists) {
       return doc.data();
     }
   }
 
-  async delete(expirementId: string, stepId: string) {
+  async delete(expId: string, stepId: string) {
     try {
-      const stepsRef = this.collection
-        .doc(expirementId)
-        .collection(STEPS)
-        .doc(stepId);
+      const stepsRef = this.getStepsCollection(expId).doc(stepId);
       await stepsRef.delete({
         exists: true,
       });
     } catch (error) {
       mapError(error);
     }
+  }
+
+  private mapper(stepDoc: QueryDocumentSnapshot<Step>) {
+    return {
+      id: stepDoc.id,
+      ...stepDoc.data(),
+    } as Step;
   }
 }
