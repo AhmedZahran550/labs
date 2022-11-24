@@ -18,6 +18,7 @@ export class StepsController {
   }
 
   @Get()
+  @Roles(Role.LEARNER, Role.USER)
   async findAll(@Param('id') id: string) {
     return await this.stepsService.findAll(id);
   }
