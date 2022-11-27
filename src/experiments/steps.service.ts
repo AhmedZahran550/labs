@@ -42,14 +42,14 @@ export class StepsService {
     }
   }
 
-  async findAll(expirementId: string) {
+  async findAll(expirementId: string, mode?: string) {
     const stepsRef = this.getStepsCollection(expirementId).orderBy(
       'order',
       'asc',
     );
     const snapshot = await stepsRef.get();
     if (!snapshot.empty) {
-      return snapshot.docs.map(this.mapper);
+      return snapshot.docs.map((doc) => this.mapper(doc, mode));
     }
     return [];
   }
@@ -73,10 +73,24 @@ export class StepsService {
     }
   }
 
-  private mapper(stepDoc: QueryDocumentSnapshot<Step>) {
-    return {
+  private mapper(
+    stepDoc: QueryDocumentSnapshot<FirebaseFirestore.DocumentData>,
+    mode: string,
+  ) {
+    let step: Step = {
+      ...(stepDoc.data() as Step),
       id: stepDoc.id,
-      ...stepDoc.data(),
-    } as Step;
+    };
+    const modes = stepDoc.data().modes;
+    delete step.modes;
+    if (!!mode && !!modes) {
+      try {
+        step = {
+          ...step,
+          ...modes[mode],
+        };
+      } catch (error) {}
+    }
+    return step;
   }
 }
