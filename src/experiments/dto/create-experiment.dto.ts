@@ -82,6 +82,9 @@ export class CreateExperimentDto {
     accessibilityMode: {
       enabled: boolean;
     };
+    assessmentMode: {
+      enabled: boolean;
+    };
   };
 
   ads: {
@@ -149,6 +152,9 @@ export interface Step {
   // name: string;
   summaryEn: string;
   summaryAr: string;
+  modes: {
+    test: any;
+  };
   details: {
     en: string;
     ar: string;

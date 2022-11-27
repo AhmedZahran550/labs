@@ -1,4 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import { Role } from '../auth/auth.model';
 import { Roles } from '../auth/decorator';
@@ -19,8 +27,8 @@ export class StepsController {
 
   @Get()
   @Roles(Role.LEARNER, Role.USER)
-  async findAll(@Param('id') id: string) {
-    return await this.stepsService.findAll(id);
+  async findAll(@Param('id') id: string, @Query('mode') mode: string) {
+    return await this.stepsService.findAll(id, mode);
   }
 
   @Post()
