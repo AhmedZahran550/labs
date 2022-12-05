@@ -38,6 +38,7 @@ export class CreateUserDto {
 
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   firstName: string;
 
   @IsOptional()
@@ -55,6 +56,7 @@ export class CreateUserDto {
       o.roles?.includes(Role.LMS_ADMIN) === true,
   )
   @IsNotEmpty()
+  @IsString()
   customerId: string;
 
   @IsOptional()

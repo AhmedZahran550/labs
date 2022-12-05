@@ -9,7 +9,6 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { AuthESEService } from './auth.ese.service';
-import { AuthService } from './auth.service';
 import { Public } from './decorator';
 import { CreateUserDto } from './dto/create-user.dto';
 @Controller('auth')
@@ -26,7 +25,7 @@ export class AuthController {
     if (token !== 'd0e0f90f-59b3-4c32-91cc-757e0ca41634') {
       throw new UnauthorizedException('Unauthorized');
     }
-    console.log(token, vCode);
+
     await this.authEseService.eseSignUp(userDto, vCode);
   }
 

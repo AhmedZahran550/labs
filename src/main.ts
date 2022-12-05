@@ -6,6 +6,7 @@ import { AppModule } from './app.module';
 export const validateionPipe = new ValidationPipe({
   transform: true,
   whitelist: true,
+  forbidNonWhitelisted: true,
 });
 
 export const GLOBAL_PREFIX = 'api';
