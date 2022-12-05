@@ -62,17 +62,17 @@ export class UsersService {
   //   }
   // }
 
-  async set(id: string, createUserDto: CreateUserDto) {
-    const currentUser = await this.collection.doc(id).get();
-    let createdAt;
-    if (currentUser.exists) {
-      createdAt = currentUser.data().createdAt;
-    } else {
-      createdAt = Timestamp.now();
-    }
+  // async set(id: string, createUserDto: CreateUserDto) {
+  //   const currentUser = await this.collection.doc(id).get();
+  //   let createdAt;
+  //   if (currentUser.exists) {
+  //     createdAt = currentUser.data().createdAt;
+  //   } else {
+  //     createdAt = Timestamp.now();
+  //   }
 
-    await this.collection.doc(id).set({ ...createUserDto, id, createdAt });
-  }
+  //   await this.collection.doc(id).set({ ...createUserDto, id, createdAt });
+  // }
 
   async update(id: string, updateUserDto: UpdateUserDto) {
     try {
@@ -80,9 +80,16 @@ export class UsersService {
       const data: any = {
         ...user.customClaims,
       };
-      if (updateUserDto.displayName) {
+      if (updateUserDto.firstName) {
         data.profile = {
-          displayName: updateUserDto.displayName,
+          ...data.profile,
+          firstName: updateUserDto.firstName,
+        };
+      }
+      if (updateUserDto.lastName) {
+        data.profile = {
+          ...data.profile,
+          firstName: updateUserDto.lastName,
         };
       }
       if (updateUserDto.roles) {
@@ -91,7 +98,7 @@ export class UsersService {
       !!updateUserDto.customerId &&
         (data.customer = { id: updateUserDto.customerId });
       await auth.setCustomUserClaims(id, data);
-      // await this.collection.doc(id).update({ ...updateUserDto });
+      await this.collection.doc(id).update({ ...updateUserDto });
     } catch (error) {
       console.error(error);
       throw error;

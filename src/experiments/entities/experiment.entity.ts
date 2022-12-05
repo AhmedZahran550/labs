@@ -41,6 +41,7 @@ export class Experiment {
         type: 'number' | 'equation';
         maxValue: number | string;
         minValue: number | string;
+        defaultValue?: number | string;
       },
     ];
     resistors?: {

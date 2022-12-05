@@ -46,6 +46,7 @@ export class UsersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @IsNotEmptyPayload()
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+    console.log(updateUserDto);
     return this.usersService.update(id, updateUserDto);
   }
 
