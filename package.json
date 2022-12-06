@@ -12,6 +12,7 @@
     "start": "nest start",
     "env:unset": "unset FIRESTORE_EMULATOR_HOST",
     "env:set": "export FIRESTORE_EMULATOR_HOST='localhost:9050'",
+    "start:local": "dotenv -f .env.local -- nest start --watch",
     "start:dev": "dotenv -f .env -- nest start --watch",
     "start:stg": "dotenv -f .env.stg -- nest start --watch",
     "start:debug": "nest start --debug --watch",
