@@ -98,7 +98,14 @@ export class UsersService {
       !!updateUserDto.customerId &&
         (data.customer = { id: updateUserDto.customerId });
       await auth.setCustomUserClaims(id, data);
-      await this.collection.doc(id).update({ ...updateUserDto });
+      const dbUser = await this.collection.doc(id).get();
+      if (dbUser.exists) {
+        await this.collection
+          .doc(id)
+          .update({ ...dbUser.data(), ...updateUserDto });
+      } else {
+        await this.collection.doc(id).set({ ...updateUserDto });
+      }
     } catch (error) {
       console.error(error);
       throw error;

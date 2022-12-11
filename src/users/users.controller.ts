@@ -23,13 +23,6 @@ import { UsersService } from './users.service';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  // @Post()
-  // @Roles(Role.ADMIN)
-  // create(@Body() dto: CreateUserDto) {
-  //   console.log(dto);
-  //   return this.auths.(dto);
-  // }
-
   @Get()
   @Roles(Role.MANAGER, Role.ADMIN)
   findAll(@Query() paging: PageDto) {
@@ -46,7 +39,6 @@ export class UsersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @IsNotEmptyPayload()
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    console.log(updateUserDto);
     return this.usersService.update(id, updateUserDto);
   }
 
