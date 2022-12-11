@@ -206,10 +206,12 @@ export class ExperimentsService {
             items.push(...exp.capacitors.map((c) => ({ ...c, type: 'C' })));
           newReading.minValue = this.getNumber(item.minValue.toString(), items);
           newReading.maxValue = this.getNumber(item.maxValue.toString(), items);
-          newReading.defaultValue = this.getNumber(
-            item.defaultValue.toString(),
-            items,
-          );
+          if (item.defaultValue) {
+            newReading.defaultValue = this.getNumber(
+              item.defaultValue.toString(),
+              items,
+            );
+          }
 
           readings.push(newReading);
         }
