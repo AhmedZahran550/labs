@@ -1,8 +1,10 @@
 import { Transform } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsDate,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   Matches,
@@ -17,7 +19,7 @@ export enum Gender {
 }
 
 export const passwordRegex =
-  /^.*(?=.{8,})((?=.*[!@#$%^&*()\-_=+{};:,<.>]){1})(?=.*\d)((?=.*[a-z]){1})((?=.*[A-Z]){1}).*$$/;
+  /^.*(?=.{8,})((?=.*[!@#$%^&*()\-_=+{};:,<.>]){1})(?=.*\d)((?=.*[a-z]){1})((?=.*[A-Z]){1}).*$/;
 export class CreateUserDto {
   @IsOptional()
   @IsString()
@@ -37,6 +39,9 @@ export class CreateUserDto {
   title: string;
 
   @IsOptional()
+  @IsBoolean()
+  emailVerified: boolean;
+
   @IsString()
   @IsNotEmpty()
   firstName: string;
@@ -45,7 +50,6 @@ export class CreateUserDto {
   @IsString()
   lastName: string;
 
-  @IsOptional()
   @IsArray()
   roles: string[];
 
@@ -60,10 +64,8 @@ export class CreateUserDto {
   customerId: string;
 
   @IsOptional()
-  @Transform(({ value }) => new Date(value))
-  @IsDate()
-  @MinDate(new Date())
-  expireAt: Date;
+  @IsNumber()
+  expireIn: number;
 
   get displayName() {
     return this.firstName + ' ' + this.lastName;

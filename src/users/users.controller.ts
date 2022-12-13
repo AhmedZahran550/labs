@@ -1,3 +1,4 @@
+import { AnyValidBody } from '@decorators/anyValidBody.decorator';
 import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import {
   Body,
@@ -8,8 +9,10 @@ import {
   HttpStatus,
   Param,
   Patch,
+  Post,
   Query,
 } from '@nestjs/common';
+import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { IsNotEmptyPayload } from '../common/decorators/notEmpty.decorator';
@@ -23,6 +26,12 @@ import { UsersService } from './users.service';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @Post()
+  @Roles(Role.ADMIN)
+  create(@Body() userDto: CreateUserDto) {
+    console.log(userDto);
+    return this.usersService.create(userDto);
+  }
   @Get()
   @Roles(Role.MANAGER, Role.ADMIN)
   findAll(@Query() paging: PageDto) {
