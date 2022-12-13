@@ -57,10 +57,18 @@ export class UsersService {
           },
         },
       });
-      const createdAt = Timestamp.now();
-      await this.collection
-        .doc(record.uid)
-        .set({ ...createUserDto, createdAt, password: '' });
+      const timestamp = Timestamp.now();
+      const userDoc = {
+        ...createUserDto,
+        timestamp,
+        password: '',
+        customer: {
+          id: createUserDto.customerId,
+        },
+      };
+      delete userDoc.password;
+      delete userDoc.customerId;
+      await this.collection.doc(record.uid).set(userDoc);
     } catch (error) {
       if (error.code?.includes('auth/')) {
         throw new BadRequestException(error.message, error.code);
