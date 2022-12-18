@@ -83,7 +83,7 @@ export class StepsService {
     };
     const modes = stepDoc.data().modes;
 
-    if (!!modes.test) {
+    if (mode === 'test' && !!modes.test) {
       try {
         delete step.summaryAr;
         delete step.summaryEn;
@@ -93,8 +93,8 @@ export class StepsService {
           ...step,
           ...modes.test,
         };
-        step.summaryEn.trim() === '' && delete step.summaryEn;
-        step.summaryAr.trim() === '' && delete step.summaryAr;
+        step.summaryEn?.trim() === '' && delete step.summaryEn;
+        step.summaryAr?.trim() === '' && delete step.summaryAr;
       } catch (error) {
         console.error(error);
       }
