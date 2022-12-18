@@ -54,11 +54,11 @@ export class StepsService {
     return [];
   }
 
-  async findOne(expId: string, stepId: string) {
+  async findOne(expId: string, stepId: string, mode = '') {
     const stepsRef = this.getStepsCollection(expId);
     const doc = await stepsRef.doc(stepId).get();
     if (doc.exists) {
-      return doc.data();
+      return this.mapper(doc as any, mode);
     }
   }
 
@@ -75,21 +75,30 @@ export class StepsService {
 
   private mapper(
     stepDoc: QueryDocumentSnapshot<FirebaseFirestore.DocumentData>,
-    mode: string,
+    mode = '',
   ) {
     let step: Step = {
       ...(stepDoc.data() as Step),
       id: stepDoc.id,
     };
     const modes = stepDoc.data().modes;
-    delete step.modes;
-    if (!!mode && !!modes) {
+
+    if (!!modes.test) {
       try {
+        delete step.summaryAr;
+        delete step.summaryEn;
+        delete step.narration;
+        delete step.details;
         step = {
           ...step,
-          ...modes[mode],
+          ...modes.test,
         };
-      } catch (error) {}
+        step.summaryEn.trim() === '' && delete step.summaryEn;
+        step.summaryAr.trim() === '' && delete step.summaryAr;
+      } catch (error) {
+        console.error(error);
+      }
+      delete step.modes;
     }
     return step;
   }

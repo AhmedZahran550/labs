@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { CreateRequest } from 'firebase-admin/auth';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { mapError } from '../common/firebaseErrors';
@@ -32,28 +33,35 @@ export class UsersService {
 
   async findOne(id: string) {
     try {
-      const authUser = await auth.getUser(id);
-      return { ...authUser, id: authUser.uid };
+      const userDoc = await this.collection.doc(id).get();
+      return this.mapper(userDoc);
     } catch (error) {
       console.error(error);
     }
   }
 
-  async create(createUserDto: CreateUserDto) {
+  async set(createUserDto: CreateUserDto) {
     try {
-      const record = await auth.createUser({
+      const properties: CreateRequest = {
         email: createUserDto.email,
         displayName: createUserDto.displayName,
         emailVerified: createUserDto.emailVerified,
         password: createUserDto.password,
-      });
+        disabled: createUserDto.disabled,
+      };
+      let record;
+      if (createUserDto.id) {
+        record = await auth.updateUser(createUserDto.id, properties);
+      } else {
+        record = await auth.createUser(properties);
+      }
+
       await auth.setCustomUserClaims(record.uid, {
         roles: createUserDto.roles,
         profile: {
           createdAt: Date.now(),
-          expireIn: createUserDto.expireIn,
           customer: {
-            id: createUserDto.customerId,
+            id: createUserDto.customer.id,
           },
         },
       });
@@ -63,12 +71,12 @@ export class UsersService {
         timestamp,
         password: '',
         customer: {
-          id: createUserDto.customerId,
+          id: createUserDto.customer.id,
         },
       };
       delete userDoc.password;
-      delete userDoc.customerId;
       await this.collection.doc(record.uid).set(userDoc);
+      return { ...userDoc, id: record.uid };
     } catch (error) {
       if (error.code?.includes('auth/')) {
         throw new BadRequestException(error.message, error.code);
@@ -76,18 +84,6 @@ export class UsersService {
       throw error;
     }
   }
-
-  // async set(id: string, createUserDto: CreateUserDto) {
-  //   const currentUser = await this.collection.doc(id).get();
-  //   let createdAt;
-  //   if (currentUser.exists) {
-  //     createdAt = currentUser.data().createdAt;
-  //   } else {
-  //     createdAt = Timestamp.now();
-  //   }
-
-  //   await this.collection.doc(id).set({ ...createUserDto, id, createdAt });
-  // }
 
   async update(id: string, updateUserDto: UpdateUserDto) {
     try {
@@ -110,8 +106,6 @@ export class UsersService {
       if (updateUserDto.roles) {
         data.roles = updateUserDto.roles;
       }
-      !!updateUserDto.customerId &&
-        (data.customer = { id: updateUserDto.customerId });
       await auth.setCustomUserClaims(id, data);
       const dbUser = await this.collection.doc(id).get();
       if (dbUser.exists) {
@@ -127,21 +121,16 @@ export class UsersService {
     }
   }
 
-  async setRoles(id: string, roles: string[]) {
-    const user = await this.getUser(id);
-    const data = {
-      ...user.customClaims,
-      roles,
-    };
-    await getAuth().setCustomUserClaims(id, data);
-  }
-
   async remove(id: string) {
     try {
       await this.collection.doc(id).delete({
-        exists: true,
+        exists: false,
       });
+      await auth.deleteUser(id);
     } catch (error) {
+      if (error.code?.includes('auth/')) {
+        throw new BadRequestException(error.message, error.code);
+      }
       mapError(error);
     }
   }
@@ -165,7 +154,7 @@ export class UsersService {
     const user = {
       id: doc.id,
       ...doc.data(),
-      createdAt: (doc as any).data().createdAt?.toDate(),
+      timestamp: (doc as any).data().timestamp?.toDate(),
     } as unknown as User;
     return user;
   }

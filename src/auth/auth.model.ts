@@ -42,3 +42,5 @@ export enum Role {
   INSTRUCTOR = 'instructor',
   LMS_ADMIN = 'lms_admin',
 }
+
+export const RolesArray = Object.values(Role);

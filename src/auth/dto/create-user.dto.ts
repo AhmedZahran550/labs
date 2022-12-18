@@ -1,15 +1,17 @@
-import { Transform } from 'class-transformer';
+import appConstants from '@common/constants';
+import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
-  IsDate,
-  IsNotEmpty,
+  IsEmail,
+  IsEnum,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
+  Length,
   Matches,
-  MinDate,
-  ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 import { Role } from '../auth.model';
 
@@ -18,50 +20,58 @@ export enum Gender {
   female = 'female',
 }
 
-export const passwordRegex =
-  /^.*(?=.{8,})((?=.*[!@#$%^&*()\-_=+{};:,<.>]){1})(?=.*\d)((?=.*[a-z]){1})((?=.*[A-Z]){1}).*$/;
+export class UserCustomer {
+  @IsString()
+  @Length(10, 50)
+  id: string;
+}
 export class CreateUserDto {
   @IsOptional()
   @IsString()
   id: string;
 
-  @Matches(passwordRegex, {
+  @Matches(appConstants.passwordPattern, {
     message:
       'Password must contain at least 8 characters, one uppercase, one number and one special case character',
   })
   password: string;
 
-  @IsString()
+  @IsEmail()
   email: string;
 
   @IsOptional()
   @IsString()
+  @Length(2, 50)
   title: string;
 
   @IsOptional()
   @IsBoolean()
   emailVerified: boolean;
 
+  @IsOptional()
+  @IsBoolean()
+  forceChangePassword: boolean;
+
   @IsString()
-  @IsNotEmpty()
+  @Length(3, 50)
   firstName: string;
 
-  @IsOptional()
   @IsString()
+  @Length(3, 50)
   lastName: string;
 
   @IsArray()
-  roles: string[];
+  @IsEnum(Role, { each: true })
+  roles: Role[];
 
-  @ValidateIf(
-    (o) =>
-      o.roles?.includes(Role.INSTRUCTOR) === true ||
-      o.roles?.includes(Role.LEARNER) === true ||
-      o.roles?.includes(Role.LMS_ADMIN) === true,
-  )
-  @IsNotEmpty()
-  @IsString()
-  customerId: string;
+  @ValidateNested({ each: true })
+  @IsObject()
+  @Type(() => UserCustomer)
+  customer: UserCustomer;
+
+  @IsOptional()
+  @IsBoolean()
+  disabled: boolean;
 
   @IsOptional()
   @IsNumber()

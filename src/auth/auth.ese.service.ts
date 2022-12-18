@@ -60,7 +60,7 @@ export class AuthESEService extends FirebaseService<
         password: userDto.password,
         disabled: false,
       };
-      const customerId = eseIdsMap.get(userDto.customerId);
+      const customerId = eseIdsMap.get(userDto.customer.id);
       const newUser = await auth.createUser(user);
       await auth.setCustomUserClaims(newUser.uid, {
         roles: ['user', 'learner'],

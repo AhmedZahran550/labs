@@ -21,8 +21,12 @@ export class StepsController {
 
   @Get(':stepId')
   @UseNotFoundInterceptor()
-  findOne(@Param('id') id: string, @Param('stepId') stepId: string) {
-    return this.stepsService.findOne(id, stepId);
+  findOne(
+    @Param('id') id: string,
+    @Param('stepId') stepId: string,
+    @Query('mode') mode: string,
+  ) {
+    return this.stepsService.findOne(id, stepId, mode);
   }
 
   @Get()
