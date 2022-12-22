@@ -7,7 +7,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  Patch,
   Post,
   Put,
   Query,
@@ -15,9 +14,7 @@ import {
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { Role } from '../auth/auth.model';
 import { Roles } from '../auth/decorator';
-import { IsNotEmptyPayload } from '../common/decorators/notEmpty.decorator';
 import { PageDto } from '../common/paging/page.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
 
 @Controller('users')

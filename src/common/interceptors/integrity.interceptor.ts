@@ -15,7 +15,7 @@ export class IntegrityInterceptor implements NestInterceptor {
     const request = context.switchToHttp().getRequest();
     const hmac = request.headers['hmac'];
     if (!hmac) {
-      throw new ForbiddenException('Forbidden access');
+      throw new ForbiddenException('Access denied');
     }
 
     const reqHmac = crypto
@@ -23,7 +23,7 @@ export class IntegrityInterceptor implements NestInterceptor {
       .update(JSON.stringify(request.body))
       .digest('hex');
     if (hmac !== reqHmac) {
-      throw new ForbiddenException('Forbidden access');
+      throw new ForbiddenException('Access denied');
     }
 
     return stream$.handle();

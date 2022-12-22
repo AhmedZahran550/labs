@@ -19,12 +19,13 @@ export class UsersService {
 
   async findAll(pageDto: PageDto) {
     try {
-      const authUsers = await auth.listUsers(pageDto.limit ?? 1000);
+      // const authUsers = await auth.listUsers(pageDto.limit ?? 1000);
       // const query = this.collection.orderBy('createdAt', 'asc');
-      // const dbUsers = await this.collection.get();
-      return authUsers.users.filter((u) => u.providerData?.length !== 0);
+      const dbUsers = await this.collection.get();
+      // return authUsers.users.filter((u) => u.providerData?.length !== 0);
       // const page = await paginateFirestore(query, pageDto, this.mapper);
       // return page;
+      return dbUsers.docs.map(this.mapper);
     } catch (error) {
       console.error(error);
       throw error;
@@ -51,8 +52,10 @@ export class UsersService {
       };
       let record;
       if (createUserDto.id) {
+        console.log('updating new user');
         record = await auth.updateUser(createUserDto.id, properties);
       } else {
+        console.log('creating new user');
         record = await auth.createUser(properties);
       }
 
@@ -76,7 +79,7 @@ export class UsersService {
       };
       delete userDoc.password;
       await this.collection.doc(record.uid).set(userDoc);
-      return { ...userDoc, id: record.uid };
+      return this.docToDto({ ...userDoc, id: record.uid });
     } catch (error) {
       if (error.code?.includes('auth/')) {
         throw new BadRequestException(error.message, error.code);
@@ -124,11 +127,11 @@ export class UsersService {
   async remove(id: string) {
     try {
       await this.collection.doc(id).delete({
-        exists: false,
+        exists: true,
       });
       await auth.deleteUser(id);
     } catch (error) {
-      if (error.code?.includes('auth/')) {
+      if (Array.isArray(error.code) && error.code?.includes('auth/')) {
         throw new BadRequestException(error.message, error.code);
       }
       mapError(error);
@@ -150,12 +153,21 @@ export class UsersService {
     return user;
   }
 
-  private mapper(doc: DocumentSnapshot) {
+  mapper(doc: DocumentSnapshot) {
+    return this.docToDto({ ...doc.data(), id: doc.id });
+  }
+
+  docToDto(docData: any) {
     const user = {
-      id: doc.id,
-      ...doc.data(),
-      timestamp: (doc as any).data().timestamp?.toDate(),
+      id: docData.id,
+      ...docData,
     } as unknown as User;
+    try {
+      const timestamp = (docData as any).timestamp?.toDate();
+      (user as any).timestamp = timestamp;
+    } catch (error) {
+      console.error(error);
+    }
     return user;
   }
 }
