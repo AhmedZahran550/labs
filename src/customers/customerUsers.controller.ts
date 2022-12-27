@@ -7,17 +7,19 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Put,
 } from '@nestjs/common';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
+import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { User } from 'src/users/entities/user.entity';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { CustomerUsersService } from './customerUsers.service';
 
 @Controller('customers/:customerId/users')
-@Roles(Role.LMS_ADMIN)
+@Roles(Role.ADMIN, Role.LMS_ADMIN)
 export class CustomerUsersController {
   constructor(private readonly customerUsersService: CustomerUsersService) {}
 
@@ -33,18 +35,18 @@ export class CustomerUsersController {
     @Param('userId') userId: string,
     @AuthUser() user: User,
   ) {
-    this.checkAccess(customerId, user);
+    !user.roles.includes(Role.ADMIN) && this.checkAccess(customerId, user);
     return this.customerUsersService.findById(customerId, userId);
   }
 
   @Post()
-  @Roles(Role.LMS_ADMIN)
   create(
     @Param('customerId') customerId: string,
     @Body() userDto: CreateUserDto,
     @AuthUser() user: User,
   ) {
-    this.checkAccess(customerId, user, userDto);
+    !user.roles.includes(Role.ADMIN) &&
+      this.checkAccess(customerId, user, userDto);
     return this.customerUsersService.set(userDto);
   }
 
@@ -56,8 +58,22 @@ export class CustomerUsersController {
     @AuthUser() user: User,
   ) {
     userDto.id = userId;
-    this.checkAccess(customerId, user, userDto);
+    !user.roles.includes(Role.ADMIN) &&
+      this.checkAccess(customerId, user, userDto);
     return this.customerUsersService.set(userDto);
+  }
+
+  @Patch(':userId')
+  patch(
+    @Param('customerId') customerId: string,
+    @Param('userId') userId: string,
+    @Body() userDto: UpdateUserDto,
+    @AuthUser() user: User,
+  ) {
+    userDto.id = userId;
+    !user.roles.includes(Role.ADMIN) &&
+      this.checkAccess(customerId, user, userDto);
+    return this.customerUsersService.update(userId, userDto);
   }
 
   @Delete(':userId')
@@ -67,7 +83,7 @@ export class CustomerUsersController {
     @Param('userId') userId: string,
     @AuthUser() user: User,
   ) {
-    this.checkAccess(customerId, user);
+    !user.roles.includes(Role.ADMIN) && this.checkAccess(customerId, user);
     const existingUser = await this.customerUsersService.findById(
       customerId,
       userId,
@@ -77,10 +93,10 @@ export class CustomerUsersController {
     }
   }
 
-  checkAccess(customerId: string, user: User, createUserDto?: CreateUserDto) {
+  checkAccess(customerId: string, user: User, userDto?: UpdateUserDto) {
     if (
       customerId !== user.customer.id ||
-      (createUserDto && customerId !== createUserDto.customer.id)
+      (userDto && customerId !== userDto.customer.id)
     ) {
       throw new ForbiddenException('Access denied');
     }

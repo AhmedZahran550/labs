@@ -21,6 +21,13 @@ export class FirebaseAuthStrategy extends PassportStrategy(
         throw new UnauthorizedException('Invalid token');
       }
 
+      if (firebaseUser.profile.expireAt) {
+        const expireAt = Number.parseInt(firebaseUser.profile.expireAt);
+        if (new Date().getTime() > expireAt) {
+          throw new UnauthorizedException('Expired profile');
+        }
+      }
+
       // if(firebaseUser.)
       const roles: string[] = firebaseUser?.roles ?? [];
       const newUser = {

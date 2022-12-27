@@ -13,6 +13,7 @@ import {
   Matches,
   ValidateNested,
 } from 'class-validator';
+import { User } from 'src/users/entities/user.entity';
 import { Role } from '../auth.model';
 
 export enum Gender {
@@ -22,10 +23,10 @@ export enum Gender {
 
 export class UserCustomer {
   @IsString()
-  @Length(10, 50)
+  @Length(4, 50)
   id: string;
 }
-export class CreateUserDto {
+export class CreateUserDto implements User {
   @IsOptional()
   @IsString()
   id: string;
@@ -75,9 +76,18 @@ export class CreateUserDto {
 
   @IsOptional()
   @IsNumber()
-  expireIn: number;
+  expireAt: number;
 
   get displayName() {
     return this.firstName + ' ' + this.lastName;
+  }
+
+  hasRole(role) {
+    return this.roles?.includes(role);
+  }
+  hasAnyRole(...roles) {
+    roles.forEach((role) => {
+      return this.roles?.includes(role);
+    });
   }
 }

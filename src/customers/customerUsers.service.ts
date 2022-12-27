@@ -1,5 +1,6 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
+import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { UsersService } from 'src/users/users.service';
 import { firestore } from '../firebase';
 
@@ -36,13 +37,12 @@ export class CustomerUsersService {
   async set(createUserDto: CreateUserDto) {
     return this.usersService.set(createUserDto);
   }
-  async remove(id: string) {
-    return this.usersService.remove(id);
+
+  async update(id: string, updateUserDto: UpdateUserDto) {
+    return this.usersService.update(id, updateUserDto);
   }
 
-  private checkLmsAdminPermissions(customerId: string, newUser: CreateUserDto) {
-    if (customerId !== newUser.customer?.id) {
-      throw new ForbiddenException('Access denied');
-    }
+  async remove(id: string) {
+    return this.usersService.remove(id);
   }
 }
