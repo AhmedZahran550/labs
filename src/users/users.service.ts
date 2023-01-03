@@ -95,9 +95,11 @@ export class UsersService {
     }
     const authUser = await auth.getUser(id);
     const customClaims = authUser.customClaims;
+    console.log('customClaims', customClaims);
     const profile = {
       ...customClaims.profile,
     };
+    !!userDto.roles && (customClaims.roles = userDto.roles);
     !!userDto.customer && (profile.customer = userDto.customer);
     !!userDto.expireAt && (profile.expireAt = userDto.expireAt);
     !!userDto.firstName && (profile.firstName = userDto.firstName);
@@ -108,7 +110,9 @@ export class UsersService {
     });
 
     console.log(userDto);
-    await this.collection.doc(id).update({ ...userDto });
+    delete (userDto as any).timestamp;
+    const newDto = JSON.parse(JSON.stringify(userDto));
+    await this.collection.doc(id).update(newDto);
   }
 
   async remove(id: string) {
