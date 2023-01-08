@@ -80,6 +80,7 @@ export class ExercisesController {
         ...obj,
         user: {
           id: user?.uid,
+          displayName: user.displayName,
         },
       } as CreateExerciseDto;
     }

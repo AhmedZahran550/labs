@@ -80,7 +80,7 @@ export class ExperimentsService {
         id: d.id,
       }));
       await this.cacheManager.set(EXPERIMENTS_CACHE_KEY, newExps);
-      return newExps;
+      return newExps as Experiment[];
     }
     return [];
   }
@@ -183,11 +183,10 @@ export class ExperimentsService {
     delete (exp as any).metadata;
     return exp;
 
-    return {
-      ...doc.data(),
-      id: doc.id,
-      createdAt: doc.data().createdAt?.toDate(),
-    } as unknown as Experiment;
+    // return {
+    //   ...exp,
+    //   createdAt: doc.data().createdAt?.toDate(),
+    // } as unknown as Experiment;
   }
 
   private getInputValidation(exp: Experiment) {

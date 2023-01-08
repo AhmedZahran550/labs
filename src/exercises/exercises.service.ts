@@ -1,5 +1,9 @@
 import { FirebaseService } from '@common/firebase.service';
 import { Injectable } from '@nestjs/common';
+import { Experiment } from 'src/experiments/entities/experiment.entity';
+import { ExperimentsService } from 'src/experiments/experiments.service';
+import { CreateScoreDto } from 'src/scores/dto/create-score.dto';
+import { ScoresService } from 'src/scores/scores.service';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ScoreCalculator } from './score.calculator';
@@ -10,8 +14,51 @@ export class ExercisesService extends FirebaseService<
   CreateExerciseDto,
   UpdateExerciseDto
 > {
-  constructor() {
+  constructor(
+    private readonly scoresService: ScoresService,
+    private readonly experimentsService: ExperimentsService,
+  ) {
     super(EXERCISESES);
+  }
+
+  async create(createExerciseDto: Omit<CreateExerciseDto, 'id'>) {
+    const newDto = await super.create(createExerciseDto);
+    const calc = new ScoreCalculator(newDto) as unknown as CreateScoreDto;
+    try {
+      const scoreId = `${createExerciseDto.courseId}:${
+        createExerciseDto.experimentId
+      }:${(createExerciseDto as any)?.user?.id}`;
+      this.scoresService.set(scoreId, calc);
+    } catch (error) {
+      console.error(error);
+    }
+    return newDto;
+  }
+
+  async set(id: string, createExerciseDto: Omit<CreateExerciseDto, 'id'>) {
+    const newDto = await super.set(id, createExerciseDto);
+    try {
+      const calc = new ScoreCalculator(newDto) as unknown as CreateScoreDto;
+      const scoreId = `${createExerciseDto.experimentId}:${
+        createExerciseDto.courseId
+      }:${(createExerciseDto as any)?.user?.id}`;
+      this.scoresService.set(scoreId, {
+        ...calc,
+        user: (createExerciseDto as any).user,
+        course: {
+          id: createExerciseDto.courseId,
+        },
+        lab: {
+          id: createExerciseDto.experimentId,
+          name: (await this.experimentsService.findAll()).find(
+            (e) => e.id === createExerciseDto.experimentId,
+          ).name,
+        },
+      });
+    } catch (error) {
+      console.error(error);
+    }
+    return newDto;
   }
 
   async getScore(excerciseId: string) {

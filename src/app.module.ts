@@ -26,6 +26,7 @@ import { UsersModule } from './users/users.module';
 import { DraftsModule } from './drafts/drafts.module';
 import { FeedbacksModule } from './feedbacks/feedbacks.module';
 import { MailerModule } from '@nestjs-modules/mailer';
+import { ScoresModule } from './scores/scores.module';
 
 @Module({
   controllers: [AppController],
@@ -59,6 +60,7 @@ import { MailerModule } from '@nestjs-modules/mailer';
         },
       },
     }),
+    ScoresModule,
   ],
   providers: [
     {

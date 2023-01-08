@@ -86,11 +86,15 @@ export class UsersService {
     const properties: CreateRequest = {};
     !!userDto.email && (properties.email = userDto.email);
     !!userDto.displayName && (properties.displayName = userDto.displayName);
-    !!userDto.emailVerified &&
-      (properties.emailVerified = userDto.emailVerified);
-    !!userDto.disabled && (properties.disabled = userDto.disabled);
+    if (userDto.emailVerified !== undefined) {
+      properties.emailVerified = userDto.emailVerified;
+    }
+    if (userDto.disabled !== undefined) {
+      properties.disabled = userDto.disabled;
+    }
 
     if (Object.keys(properties).length > 0) {
+      console.log('updating properties', properties);
       await auth.updateUser(id, properties);
     }
     const authUser = await auth.getUser(id);

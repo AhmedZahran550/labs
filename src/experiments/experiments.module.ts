@@ -9,5 +9,6 @@ import { StepsService } from './steps.service';
   imports: [CustomersModule],
   controllers: [StepsController, ExperimentsController],
   providers: [ExperimentsService, StepsService],
+  exports: [ExperimentsService],
 })
 export class ExperimentsModule {}

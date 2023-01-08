@@ -65,20 +65,14 @@ export class FirebaseService<T, R> {
     const serializedObj = JSON.parse(JSON.stringify(createDto));
     const timestamp = Timestamp.now();
     const doc = await this.collection.add({ ...serializedObj, timestamp });
-    return { ...createDto, id: doc.id };
+    return { ...createDto, id: doc.id } as T;
   }
 
   async set(id: string, createDto: T) {
-    const existsExp = await this.collection.doc(id).get();
-    if (existsExp.exists) {
-      throw new BadRequestException('ID already exists');
-    }
     const timestamp = Timestamp.now();
     const serializedObj = JSON.parse(JSON.stringify(createDto));
-    const exp = await this.collection
-      .doc(id)
-      .set({ ...serializedObj, timestamp });
-    return exp;
+    await this.collection.doc(id).set({ ...serializedObj, timestamp });
+    return { ...createDto, id };
   }
 
   async update(id: string, updateDto: R) {

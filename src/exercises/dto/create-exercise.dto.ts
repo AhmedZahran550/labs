@@ -8,6 +8,7 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
+import { User } from 'src/users/entities/user.entity';
 
 export class Duration {
   @IsNumber()
@@ -36,6 +37,7 @@ export class Component {
   @IsBoolean()
   isCorrect: boolean;
 }
+
 export class ScientificThinking {
   @ValidateNested()
   @IsNotEmpty()
@@ -104,6 +106,14 @@ export class CreateExerciseDto {
   @IsOptional()
   @IsString()
   closeMode: string;
+
+  @IsOptional()
+  @IsString()
+  experimentId: string;
+
+  @IsOptional()
+  @IsString()
+  courseId: string;
 
   @IsNotEmpty()
   mode: string;

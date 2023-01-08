@@ -14,10 +14,9 @@ import {
 } from '@nestjs/common';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { Role } from '../auth/auth.model';
-import { AuthUser, Roles } from '../auth/decorator';
+import { Roles } from '../auth/decorator';
 import { PageDto } from '../common/paging/page.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
 
 @Controller('users')
@@ -41,6 +40,7 @@ export class UsersController {
   @Patch(':id')
   patch(@Param('id') userId: string, @Body() userDto: UpdateUserDto) {
     userDto.id = userId;
+    console.log('userDto', userDto);
     return this.usersService.update(userId, userDto);
   }
 
