@@ -16,7 +16,7 @@ import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { User } from '../users/entities/user.entity';
 
-@Controller('courses/:id/exercises')
+@Controller('courses/:courseId/exercises')
 @Roles(Role.ADMIN)
 export class ExercisesController {
   constructor(private readonly exercisesService: ExercisesService) {}
@@ -46,7 +46,7 @@ export class ExercisesController {
   @Post(':exerciseId')
   @Roles(Role.USER)
   createWithId(
-    @Param('id') courseId: string,
+    @Param('courseId') courseId: string,
     @Param('exerciseId') exerciseId: string,
     @AnyValidBody() createExerciseDto: CreateExerciseDto,
     @AuthUser() user: User,
@@ -62,7 +62,7 @@ export class ExercisesController {
   @Roles(Role.USER)
   @HttpCode(HttpStatus.NO_CONTENT)
   async patch(
-    @Param('id') courseId: string,
+    @Param('courseId') courseId: string,
     @Param('exerciseId') exerciseId: string,
     @AnyValidBody() updateExerciseDto: UpdateExerciseDto,
   ) {
@@ -70,11 +70,11 @@ export class ExercisesController {
     await this.exercisesService.update(exerciseId, updateExerciseDto);
   }
 
-  @Get('/:id/score')
+  @Get('/:exerciseId/score')
   @UseNotFoundInterceptor()
   @Roles(Role.USER)
   getScore(
-    @Param('id') courseId: string,
+    @Param('courseId') courseId: string,
     @Param('exerciseId') exerciseId: string,
   ) {
     return this.exercisesService.getScore(exerciseId);
