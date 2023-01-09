@@ -7,6 +7,7 @@ import { ExperimentsModule } from 'src/experiments/experiments.module';
 @Module({
   controllers: [ExercisesController],
   providers: [ExercisesService],
+  exports: [ExercisesService],
   imports: [ScoresModule, ExperimentsModule],
 })
 export class ExercisesModule {}

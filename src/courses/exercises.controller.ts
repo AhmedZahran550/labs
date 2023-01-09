@@ -1,0 +1,84 @@
+import { AnyValidBody } from '@decorators/anyValidBody.decorator';
+import {
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
+import { CreateExerciseDto } from 'src/exercises/dto/create-exercise.dto';
+import { UpdateExerciseDto } from 'src/exercises/dto/update-exercise.dto';
+import { ExercisesService } from 'src/exercises/exercises.service';
+import { Role } from '../auth/auth.model';
+import { AuthUser, Roles } from '../auth/decorator';
+import { User } from '../users/entities/user.entity';
+
+@Controller('courses/:id/exercises')
+@Roles(Role.ADMIN)
+export class ExercisesController {
+  constructor(private readonly exercisesService: ExercisesService) {}
+
+  // @Get(':exerciseId')
+  // @UseNotFoundInterceptor()
+  // findOne(
+  //   @Param('courseId') courseId: string,
+  //   @Param('exerciseId') exerciseId: string,
+  // ) {
+  //   return this.exercisesService.findOne(exerciseId);
+  // }
+
+  // @Post()
+  // @Roles(Role.USER)
+  // create(
+  //   @Param('courseId') courseId: string,
+  //   @AnyValidBody() createExerciseDto: CreateExerciseDto,
+  //   @AuthUser() user: User,
+  //   @Headers('sessionId') sessionId: string,
+  // ) {
+  //   return this.exercisesService.create(
+  //     this.addUserData(createExerciseDto, user),
+  //   );
+  // }
+
+  @Post(':exerciseId')
+  @Roles(Role.USER)
+  createWithId(
+    @Param('id') courseId: string,
+    @Param('exerciseId') exerciseId: string,
+    @AnyValidBody() createExerciseDto: CreateExerciseDto,
+    @AuthUser() user: User,
+  ) {
+    createExerciseDto.courseId = courseId;
+    return this.exercisesService.set(
+      exerciseId,
+      this.addUserData(createExerciseDto, user),
+    );
+  }
+
+  @Patch(':exerciseId')
+  @Roles(Role.USER)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async patch(
+    @Param('id') courseId: string,
+    @Param('exerciseId') exerciseId: string,
+    @AnyValidBody() updateExerciseDto: UpdateExerciseDto,
+  ) {
+    // updateExerciseDto.courseId = courseId;
+    await this.exercisesService.update(exerciseId, updateExerciseDto);
+  }
+
+  private addUserData(obj: CreateExerciseDto, user?: User) {
+    if (user?.uid) {
+      return {
+        ...obj,
+        user: {
+          id: user?.uid,
+          displayName: user.displayName,
+        },
+      } as CreateExerciseDto;
+    }
+
+    return obj;
+  }
+}
