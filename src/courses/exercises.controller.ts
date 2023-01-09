@@ -1,6 +1,8 @@
 import { AnyValidBody } from '@decorators/anyValidBody.decorator';
+import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
 import {
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
@@ -66,6 +68,16 @@ export class ExercisesController {
   ) {
     // updateExerciseDto.courseId = courseId;
     await this.exercisesService.update(exerciseId, updateExerciseDto);
+  }
+
+  @Get('/:id/score')
+  @UseNotFoundInterceptor()
+  @Roles(Role.USER)
+  getScore(
+    @Param('id') courseId: string,
+    @Param('exerciseId') exerciseId: string,
+  ) {
+    return this.exercisesService.getScore(exerciseId);
   }
 
   private addUserData(obj: CreateExerciseDto, user?: User) {
