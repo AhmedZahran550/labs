@@ -180,6 +180,13 @@ export class ExperimentsService {
     if (userInput) {
       exp.userInput = userInput;
     }
+    const components = exp.componentsKeys.map((component) => ({
+      ...component,
+      image: {
+        url: `${process.env.GC_STORAGE_URL_ROOT}/images/components/${component.key}.png`,
+      },
+    }));
+    exp.componentsKeys = components;
     delete (exp as any).metadata;
     return exp;
 
