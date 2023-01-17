@@ -1,4 +1,5 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
+import { Cache } from 'cache-manager';
 import {
   CollectionReference,
   DocumentData,
@@ -21,39 +22,53 @@ export interface APIOptions {
   sort?: Sort[];
   page?: number;
   filters?: Filter[];
+  cache?: {
+    enabled: boolean;
+    ttlInMillis?: number; // 0 means no expiration
+    max?: number;
+
+    key?: string; // default to collection name
+  };
 }
 
-export class FirebaseService<T, R> {
-  collection: CollectionReference<DocumentData>;
+const DEFAULT_CACHE_TTL = 1000 * 60 * 5;
 
-  constructor(public readonly collectionName: string) {
+export class FirestoreService<T, R> {
+  collection: CollectionReference<DocumentData>;
+  // private readonly cacheManager: Cache;
+
+  constructor(
+    public readonly collectionName: string,
+    private readonly cacheManager?: Cache,
+  ) {
     this.collection = firestore.collection(collectionName);
   }
 
   async findAll(options?: APIOptions) {
-    const coll = this.getCollection(options);
-
-    const snapshot = await coll.get();
-    if (snapshot.empty) {
-      return [] as T[];
-    }
-
-    return snapshot.docs.map(this.mapper, this);
-  }
-
-  private getCollection(options?: APIOptions) {
-    if (!options || !options.filters || options.filters.length === 0)
-      return this.collection;
-    let coll;
-    for (let index = 0; index < options.filters.length; index++) {
-      const filter = options.filters[index];
-      coll = this.collection.where(
-        filter.field,
-        filter.operation ?? '==',
-        filter.value,
+    if (options.cache && options.cache.enabled) {
+      const cachedItems = await this.cacheManager.get(
+        options.cache.key ?? this.collectionName,
       );
+      if (cachedItems) {
+        console.log('getting data from cache');
+        return cachedItems as T[];
+      }
     }
-    return coll as CollectionReference<DocumentData>;
+
+    const coll = this.getCollection(options);
+    const snapshot = await coll.get();
+    let items = [] as T[];
+    if (!snapshot.empty) {
+      items = snapshot.docs.map(this.mapper, this);
+    }
+
+    options.cache.enabled &&
+      (await this.cacheManager.set(
+        options.cache.key ?? this.collectionName,
+        items,
+        options.cache.ttlInMillis ?? DEFAULT_CACHE_TTL,
+      ));
+    return items;
   }
 
   async findOne(id: string) {
@@ -65,6 +80,7 @@ export class FirebaseService<T, R> {
     const serializedObj = JSON.parse(JSON.stringify(createDto));
     const timestamp = Timestamp.now();
     const doc = await this.collection.add({ ...serializedObj, timestamp });
+    await this.cacheManager.del(this.collectionName);
     return { ...createDto, id: doc.id } as T;
   }
 
@@ -72,6 +88,7 @@ export class FirebaseService<T, R> {
     const timestamp = Timestamp.now();
     const serializedObj = JSON.parse(JSON.stringify(createDto));
     await this.collection.doc(id).set({ ...serializedObj, timestamp });
+    await this.cacheManager.del(this.collectionName);
     return { ...createDto, id };
   }
 
@@ -110,5 +127,20 @@ export class FirebaseService<T, R> {
         );
       }
     return obj as T;
+  }
+
+  private getCollection(options?: APIOptions) {
+    if (!options || !options.filters || options.filters.length === 0)
+      return this.collection;
+    let coll;
+    for (let index = 0; index < options.filters.length; index++) {
+      const filter = options.filters[index];
+      coll = this.collection.where(
+        filter.field,
+        filter.operation ?? '==',
+        filter.value,
+      );
+    }
+    return coll as CollectionReference<DocumentData>;
   }
 }

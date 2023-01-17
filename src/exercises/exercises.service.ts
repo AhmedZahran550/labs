@@ -1,4 +1,4 @@
-import { FirebaseService } from '@common/firebase.service';
+import { FirestoreService } from '@common/firestore.service';
 import { Injectable } from '@nestjs/common';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { ExperimentsService } from 'src/experiments/experiments.service';
@@ -10,7 +10,7 @@ import { ScoreCalculator } from './score.calculator';
 
 export const EXERCISESES = 'exercises';
 @Injectable()
-export class ExercisesService extends FirebaseService<
+export class ExercisesService extends FirestoreService<
   CreateExerciseDto,
   UpdateExerciseDto
 > {

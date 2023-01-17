@@ -1,5 +1,5 @@
 import { EmailService } from '@common/email.service';
-import { FirebaseService } from '@common/firebase.service';
+import { FirestoreService } from '@common/firestore.service';
 import { CACHE_MANAGER, Inject, Injectable } from '@nestjs/common';
 import { Cache } from 'cache-manager';
 import { CoursesService } from 'src/courses/courses.service';
@@ -15,14 +15,17 @@ const USERS = 'users';
 const USERS_CACHE_KEY = 'users';
 
 @Injectable()
-export class AuthService extends FirebaseService<CreateUserDto, UpdateUserDto> {
+export class AuthService extends FirestoreService<
+  CreateUserDto,
+  UpdateUserDto
+> {
   constructor(
-    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+    @Inject(CACHE_MANAGER) cacheManager: Cache,
     private coursesService: CoursesService,
     private emailService: EmailService,
     private customersService: CustomersService,
   ) {
-    super(USERS);
+    super(USERS, cacheManager);
   }
 
   async authenticateWithLTI1(lti1Dto: LTI1Dto) {

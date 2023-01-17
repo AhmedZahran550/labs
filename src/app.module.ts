@@ -27,14 +27,14 @@ import { DraftsModule } from './drafts/drafts.module';
 import { FeedbacksModule } from './feedbacks/feedbacks.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { ScoresModule } from './scores/scores.module';
+import { ReportsModule } from './reports/reports.module';
+import { QueriesModule } from './queries/queries.module';
 
 @Module({
   controllers: [AppController],
   imports: [
     ConfigModule.forRoot(),
     CacheModule.register({
-      ttl: 60, // seconds
-      max: 100, // maximum number of items in cache
       isGlobal: true,
     }),
     CommonModule,
@@ -61,6 +61,8 @@ import { ScoresModule } from './scores/scores.module';
       },
     }),
     ScoresModule,
+    ReportsModule,
+    QueriesModule,
   ],
   providers: [
     {

@@ -14,7 +14,7 @@
     "env:set": "export FIRESTORE_EMULATOR_HOST='localhost:9050'",
     "start:local": "dotenv -f .env.local -- nest start --watch",
     "start:dev": "dotenv -f .env -- nest start --watch",
-    "start:stg": "dotenv -f .env.stg -- nest start --watch",
+    "start:stg": "GOOGLE_APPLICATION_CREDENTIALS=/Users/maly/projects/vlab/keys/siminds-firebase-adminsdk.json dotenv -f .env.stg -- nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "emulator": "firebase emulators:start --import=./emulator --export-on-exit",
@@ -26,6 +26,7 @@
     "test:e2e": "dotenv -f .env.e2e -- jest --watchAll --forceExit --no-cache --config ./test/jest.e2e.js"
   },
   "dependencies": {
+    "@google-cloud/bigquery": "^6.0.3",
     "@nestjs-modules/mailer": "^1.8.1",
     "@nestjs/common": "^9.2.1",
     "@nestjs/config": "^2.2.0",

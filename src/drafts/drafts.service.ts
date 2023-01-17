@@ -1,4 +1,4 @@
-import { FirebaseService } from '@common/firebase.service';
+import { FirestoreService } from '@common/firestore.service';
 import { Injectable } from '@nestjs/common';
 import { User } from 'src/users/entities/user.entity';
 import { CreateDraftDto } from './dto/create-draft.dto';
@@ -6,7 +6,7 @@ import { UpdateDraftDto } from './dto/update-draft.dto';
 
 const DRAFTS = 'drafts';
 @Injectable()
-export class DraftsService extends FirebaseService<
+export class DraftsService extends FirestoreService<
   CreateDraftDto,
   UpdateDraftDto
 > {
@@ -27,7 +27,7 @@ export class DraftsService extends FirebaseService<
       },
     };
     // TODO convert to transaction
-    const api = new FirebaseService(currentDraft.document.collectionName);
+    const api = new FirestoreService(currentDraft.document.collectionName);
     console.log({
       document: currentDraft.document,
       data: currentDraft.data,

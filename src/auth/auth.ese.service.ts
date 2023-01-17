@@ -1,5 +1,5 @@
 import { EmailService } from '@common/email.service';
-import { FirebaseService } from '@common/firebase.service';
+import { FirestoreService } from '@common/firestore.service';
 import {
   BadRequestException,
   CACHE_MANAGER,
@@ -27,12 +27,12 @@ eseIdsMap.set('school1', 'zyuN55j9Qdyibph5K0kP');
 eseIdsMap.set('school2', 'pPLwVpsjJrJn9OPV7ofu');
 eseIdsMap.set('school3', 'xZ2IiXCFnhzMBMA5lYMR');
 @Injectable()
-export class AuthESEService extends FirebaseService<
+export class AuthESEService extends FirestoreService<
   CreateUserDto,
   UpdateUserDto
 > {
   constructor(
-    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+    @Inject(CACHE_MANAGER) cacheManager: Cache,
     private coursesService: CoursesService,
     private emailService: EmailService,
     private customersService: CustomersService,

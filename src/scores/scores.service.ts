@@ -1,4 +1,4 @@
-import { FirebaseService } from '@common/firebase.service';
+import { FirestoreService } from '@common/firestore.service';
 import { Injectable } from '@nestjs/common';
 import { CreateScoreDto } from './dto/create-score.dto';
 import { UpdateScoreDto } from './dto/update-score.dto';
@@ -6,7 +6,7 @@ import { UpdateScoreDto } from './dto/update-score.dto';
 export const SCORES = 'scores';
 
 @Injectable()
-export class ScoresService extends FirebaseService<
+export class ScoresService extends FirestoreService<
   CreateScoreDto,
   UpdateScoreDto
 > {

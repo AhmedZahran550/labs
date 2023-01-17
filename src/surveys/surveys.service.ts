@@ -1,4 +1,4 @@
-import { FirebaseService } from '@common/firebase.service';
+import { FirestoreService } from '@common/firestore.service';
 import { Injectable } from '@nestjs/common';
 import { CreateAnswersDto } from './dto/create-answers.dto';
 import { CreateSurveyDto } from './dto/create-survey.dto';
@@ -6,7 +6,7 @@ import { UpdateSurveyDto } from './dto/update-survey.dto';
 
 const SURVEYS = 'surveys';
 @Injectable()
-export class SurveysService extends FirebaseService<
+export class SurveysService extends FirestoreService<
   CreateSurveyDto,
   UpdateSurveyDto
 > {
