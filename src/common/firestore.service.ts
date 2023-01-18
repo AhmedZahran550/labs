@@ -88,7 +88,7 @@ export class FirestoreService<T, R> {
     const timestamp = Timestamp.now();
     const serializedObj = JSON.parse(JSON.stringify(createDto));
     await this.collection.doc(id).set({ ...serializedObj, timestamp });
-    await this.cacheManager.del(this.collectionName);
+    !!this.cacheManager && (await this.cacheManager?.del(this.collectionName));
     return { ...createDto, id };
   }
 
