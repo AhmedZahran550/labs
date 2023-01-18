@@ -45,7 +45,7 @@ export class FirestoreService<T, R> {
   }
 
   async findAll(options?: APIOptions) {
-    if (options.cache && options.cache.enabled) {
+    if (options?.cache && options.cache?.enabled) {
       const cachedItems = await this.cacheManager.get(
         options.cache.key ?? this.collectionName,
       );
@@ -62,7 +62,7 @@ export class FirestoreService<T, R> {
       items = snapshot.docs.map(this.mapper, this);
     }
 
-    options.cache.enabled &&
+    options?.cache?.enabled &&
       (await this.cacheManager.set(
         options.cache.key ?? this.collectionName,
         items,
@@ -80,7 +80,7 @@ export class FirestoreService<T, R> {
     const serializedObj = JSON.parse(JSON.stringify(createDto));
     const timestamp = Timestamp.now();
     const doc = await this.collection.add({ ...serializedObj, timestamp });
-    await this.cacheManager.del(this.collectionName);
+    !!this.cacheManager && (await this.cacheManager.del(this.collectionName));
     return { ...createDto, id: doc.id } as T;
   }
 

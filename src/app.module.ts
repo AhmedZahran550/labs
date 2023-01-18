@@ -29,6 +29,7 @@ import { MailerModule } from '@nestjs-modules/mailer';
 import { ScoresModule } from './scores/scores.module';
 import { ReportsModule } from './reports/reports.module';
 import { QueriesModule } from './queries/queries.module';
+import { TestsModule } from './tests/tests.module';
 
 @Module({
   controllers: [AppController],
@@ -63,6 +64,7 @@ import { QueriesModule } from './queries/queries.module';
     ScoresModule,
     ReportsModule,
     QueriesModule,
+    TestsModule,
   ],
   providers: [
     {
