@@ -42,6 +42,7 @@ export class ExercisesService extends FirestoreService<
       const scoreId = `${createExerciseDto.experimentId}:${
         createExerciseDto.courseId
       }:${(createExerciseDto as any)?.user?.id}`;
+
       this.scoresService.set(scoreId, {
         ...calc,
         user: (createExerciseDto as any).user,

@@ -137,4 +137,6 @@ export class CreateExerciseDto {
   @IsNotEmpty()
   @Type(() => DataAnalysis)
   dataAnalysis: DataAnalysis;
+
+  user: User;
 }
