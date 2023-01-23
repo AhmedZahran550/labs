@@ -84,9 +84,8 @@ export class ExercisesController {
     return {
       ...obj,
       user: {
-        ...user,
+        id: user.id,
         displayName: user.displayName ?? name,
-        firstName: 'testing',
       },
     } as CreateExerciseDto;
   }

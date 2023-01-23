@@ -80,17 +80,16 @@ export class ExercisesController {
     return this.exercisesService.getScore(exerciseId);
   }
 
-  private addUserData(obj: CreateExerciseDto, user?: User) {
-    if (user?.uid) {
-      return {
-        ...obj,
-        user: {
-          id: user?.uid,
-          displayName: user.displayName,
-        },
-      } as CreateExerciseDto;
-    }
-
-    return obj;
+  private addUserData(obj: any, user?: User) {
+    const name = user.firstName
+      ? user.firstName + ' ' + user.lastName
+      : user.email;
+    return {
+      ...obj,
+      user: {
+        id: user.id,
+        displayName: user.displayName ?? name,
+      },
+    } as CreateExerciseDto;
   }
 }
