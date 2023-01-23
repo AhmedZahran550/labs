@@ -83,10 +83,7 @@ export class ExercisesController {
     if (user?.uid) {
       return {
         ...obj,
-        user: {
-          id: user?.uid,
-          displayName: user.displayName ?? name,
-        },
+        user: user,
       } as CreateExerciseDto;
     }
 
