@@ -82,7 +82,11 @@ export class ExercisesController {
       : user.email;
     return {
       ...obj,
-      user: { ...user, displayName: user.displayName ?? name },
+      user: {
+        ...user,
+        displayName: user.displayName ?? name,
+        firstName: 'testing',
+      },
     } as CreateExerciseDto;
   }
 
