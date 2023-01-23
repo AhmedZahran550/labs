@@ -94,7 +94,6 @@ export class FirestoreService<T, R> {
 
   async update(id: string, updateDto: R) {
     try {
-      console.log(id, this.collectionName, updateDto);
       if ((updateDto as any).timestamp) {
         delete (updateDto as any).timestamp;
       }

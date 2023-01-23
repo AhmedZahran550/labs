@@ -65,8 +65,10 @@ export class ExercisesController {
   async patch(
     @Param('id') id: string,
     @AnyValidBody() updateExerciseDto: UpdateExerciseDto,
+    @AuthUser() user: User,
   ) {
-    await this.exercisesService.update(id, updateExerciseDto);
+    const edto = this.addUserData(updateExerciseDto, user);
+    await this.exercisesService.update(id, edto);
   }
 
   @Delete(':id')
@@ -74,7 +76,7 @@ export class ExercisesController {
     return this.exercisesService.remove(id);
   }
 
-  private addUserData(obj: CreateExerciseDto, user?: User) {
+  private addUserData(obj: any, user?: User) {
     const name = user.firstName ? user.firstName + user.lastName : user.email;
     if (user?.uid) {
       return {

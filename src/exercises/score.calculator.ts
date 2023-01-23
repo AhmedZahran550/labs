@@ -51,7 +51,7 @@ export class ScoreCalculator {
   private getApplicationScore = () => {
     let score: ScoreItem;
     try {
-      const application = this.exercise.application;
+      const application = this.exercise?.application;
       const connectionResults = application?.connections?.map((c) =>
         c.trials === 0 ? 0 : 1,
       );
