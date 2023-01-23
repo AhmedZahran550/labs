@@ -59,11 +59,11 @@ export class ScoreCalculator {
       let connectionScore = 0;
       if (connectionErrors === 0) {
         connectionScore = 100;
-      } else if (connectionErrors < 2) {
+      } else if (connectionErrors < 3) {
         connectionScore = 90;
-      } else if (connectionErrors < 4) {
+      } else if (connectionErrors < 5) {
         connectionScore = 75;
-      } else if (connectionErrors < 6) {
+      } else if (connectionErrors < 7) {
         connectionScore = 50;
       }
 
