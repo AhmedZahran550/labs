@@ -53,6 +53,7 @@ export class ExercisesController {
     @AnyValidBody() createExerciseDto: CreateExerciseDto,
     @AuthUser() user: User,
   ) {
+    console.log('createWithId', JSON.stringify(user));
     return this.exercisesService.set(
       id,
       this.addUserData(createExerciseDto, user),
