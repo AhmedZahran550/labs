@@ -43,9 +43,9 @@ export class ExercisesService extends FirestoreService<
         createExerciseDto.courseId
       }:${(createExerciseDto as any)?.user?.id}`;
 
-      this.scoresService.set(scoreId, {
+      const scoreDto: CreateScoreDto = {
         ...calc,
-        user: (createExerciseDto as any).user,
+        user: createExerciseDto.user,
         course: {
           id: createExerciseDto.courseId,
         },
@@ -55,7 +55,8 @@ export class ExercisesService extends FirestoreService<
             (e) => e.id === createExerciseDto.experimentId,
           ).name,
         },
-      });
+      };
+      this.scoresService.set(scoreId, scoreDto);
     } catch (error) {
       console.error(error);
     }

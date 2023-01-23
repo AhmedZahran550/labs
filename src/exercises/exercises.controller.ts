@@ -34,17 +34,17 @@ export class ExercisesController {
     return this.exercisesService.findOne(id);
   }
 
-  @Post()
-  @Roles(Role.USER)
-  create(
-    @AnyValidBody() createExerciseDto: CreateExerciseDto,
-    @AuthUser() user: User,
-    @Headers('sessionId') sessionId: string,
-  ) {
-    return this.exercisesService.create(
-      this.addUserData(createExerciseDto, user),
-    );
-  }
+  // @Post()
+  // @Roles(Role.USER)
+  // create(
+  //   @AnyValidBody() createExerciseDto: CreateExerciseDto,
+  //   @AuthUser() user: User,
+  //   @Headers('sessionId') sessionId: string,
+  // ) {
+  //   return this.exercisesService.create(
+  //     this.addUserData(createExerciseDto, user),
+  //   );
+  // }
 
   @Post(':id')
   @Roles(Role.USER)
@@ -80,14 +80,10 @@ export class ExercisesController {
     const name = user.firstName
       ? user.firstName + ' ' + user.lastName
       : user.email;
-    if (user?.uid) {
-      return {
-        ...obj,
-        user: user,
-      } as CreateExerciseDto;
-    }
-
-    return obj;
+    return {
+      ...obj,
+      user: { ...user, displayName: user.displayName ?? name },
+    } as CreateExerciseDto;
   }
 
   @Get('/:id/score')
