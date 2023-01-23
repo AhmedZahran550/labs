@@ -61,6 +61,23 @@ export class ExercisesService extends FirestoreService<
     return newDto;
   }
 
+  async update(id: string, exerciseDto: Omit<UpdateExerciseDto, 'id'>) {
+    try {
+      const result = await super.update(id, exerciseDto);
+      const updatedDto = await super.findOne(id);
+      const calc = new ScoreCalculator(updatedDto) as unknown as CreateScoreDto;
+      const scoreId = `${updatedDto.experimentId}:${updatedDto.courseId}:${
+        (updatedDto as any)?.user?.id
+      }`;
+      this.scoresService.update(scoreId, {
+        ...calc,
+      });
+      return result;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
   async getScore(excerciseId: string) {
     const excercise = await this.findOne(excerciseId);
     const calculator = new ScoreCalculator(excercise);
