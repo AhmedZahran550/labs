@@ -77,7 +77,9 @@ export class ExercisesController {
   }
 
   private addUserData(obj: any, user?: User) {
-    const name = user.firstName ? user.firstName + user.lastName : user.email;
+    const name = user.firstName
+      ? user.firstName + ' ' + user.lastName
+      : user.email;
     if (user?.uid) {
       return {
         ...obj,

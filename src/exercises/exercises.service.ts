@@ -70,12 +70,7 @@ export class ExercisesService extends FirestoreService<
       const scoreId = `${updatedDto.experimentId}:${updatedDto.courseId}:${
         (updatedDto as any)?.user?.id
       }`;
-      const scoreDto = {
-        ...calc,
-      };
-      if (!updatedDto?.user?.displayName) {
-        scoreDto.user = updatedDto.user;
-      }
+      const scoreDto = calc;
       this.scoresService.update(scoreId, scoreDto);
       return result;
     } catch (error) {
