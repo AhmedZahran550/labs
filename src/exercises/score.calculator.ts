@@ -48,33 +48,73 @@ export class ScoreCalculator {
     this.dataAnalysis = this.getDataAnalysisScore();
     this.totalScore = this.getTotalScore();
   }
+
   private getApplicationScore = () => {
     let score: ScoreItem;
     try {
-      const application = this.exercise?.application;
-      const connectionResults = application?.connections?.map((c) =>
-        c.trials === 0 ? 0 : 1,
+      const connectionResults = this.exercise.application?.connections?.filter(
+        (c) => c.type?.toLowerCase() === 'reading',
       );
-      const connectionErrors = connectionResults?.reduce((a, b) => a + b, 0);
-      let connectionScore = 0;
-      if (connectionErrors === 0) {
-        connectionScore = 100;
-      } else if (connectionErrors < 3) {
-        connectionScore = 90;
-      } else if (connectionErrors < 5) {
-        connectionScore = 75;
-      } else if (connectionErrors < 7) {
-        connectionScore = 50;
+      let inputsScore = 0;
+
+      const readingErrors =
+        connectionResults?.filter((c) => c.trials > 0)?.length ?? 0;
+
+      let inputScore = 0;
+      for (const result of connectionResults) {
+        if (result.trials === 0) {
+          inputScore = 100;
+        } else if (result.trials == 1) {
+          inputScore = 70;
+        } else if (result.trials == 2) {
+          inputScore = 40;
+        } else {
+          inputScore = 0;
+        }
+        inputsScore += inputScore;
       }
+      const duration = 0;
 
-      const duration = application?.time
-        ? application?.time?.end - application?.time?.start
-        : 0;
-
-      const percentage = connectionScore < 0 ? 0 : connectionScore;
+      const percentage = inputsScore / connectionResults.length;
 
       score = {
-        questions: application?.connections.length,
+        questions: connectionResults?.length ?? 0,
+        errors: readingErrors,
+        percentage: percentage < 1 ? 0 : Math.floor(percentage),
+        duration,
+      };
+    } catch (error) {
+      console.error(error);
+      score = {
+        ...emptyScore,
+        questions: 0,
+      };
+    }
+    return score;
+  };
+
+  private getTechnicalSkillsScore = () => {
+    let score: ScoreItem;
+    try {
+      const connections = this.exercise?.application.connections?.filter(
+        (c) => c.type?.toLowerCase() !== 'reading',
+      );
+
+      const connectionErrors =
+        connections?.filter((c) => c.trials > 0)?.length ?? 0;
+
+      const duration = this.exercise.application?.time
+        ? this.exercise.application?.time?.end -
+          this.exercise.application?.time?.start
+        : 0;
+
+      const percentage =
+        ((((connections.length - connectionErrors) / connections.length) * 4) /
+          4) *
+        100; //Getting steps percentage
+
+      score = {
+        questions: connections.length,
         errors: connectionErrors,
         percentage: percentage < 1 ? 0 : Math.floor(percentage),
         duration,
@@ -88,43 +128,30 @@ export class ScoreCalculator {
     }
     return score;
   };
-  private getTechnicalSkillsScore = () => {
-    let score: ScoreItem;
-    try {
-      const technicalSkills = this.exercise.technicalSkills;
-      const components = technicalSkills?.components.filter(
-        (c) => !c.isCorrect,
-      );
-      const errors = components.length;
-      const percentage =
-        (100 - errors * 20) * 0.5 + this.application.percentage * 0.5;
-      const duration = technicalSkills.time.end - technicalSkills.time.start;
-      score = {
-        questions: technicalSkills.components.length,
-        percentage: percentage < 1 ? 0 : Math.floor(percentage),
-        errors,
-        duration,
-      };
-    } catch (error) {
-      return emptyScore;
-    }
-    return score;
-  };
-
+  ///////////////////////////////////////////////////////////////////////////////
   private getScientificThinkingScore = () => {
     let score: ScoreItem;
     try {
-      const scientificThinking = this.exercise.scientificThinking;
-      const scientificThinkingErrors = scientificThinking.questions.filter(
-        (c) => !c.isCorrect,
-      );
+      const preQuiz = this.exercise.scientificThinking.questions;
+      const components = this.exercise.technicalSkills.components;
 
-      const errors = scientificThinkingErrors.length;
-      const duration =
-        scientificThinking.time.end - scientificThinking.time.start;
-      const percentage = 100 - errors * 25;
+      const preQuizErrors = preQuiz.filter((c) => !c.isCorrect);
+      const preQuizErrorsCount =
+        preQuiz.filter((c) => !c.isCorrect)?.length ?? 0;
+
+      const wrongComponents = components.filter((c) => !c.isCorrect)?.length;
+      const rightComponentsCount = components.length - wrongComponents;
+
+      const errors = preQuizErrors.length + wrongComponents;
+
+      const duration = 0;
+
+      const percentage =
+        50 -
+        preQuizErrorsCount * 16.67 +
+        (rightComponentsCount / (rightComponentsCount + wrongComponents)) * 50;
       score = {
-        questions: scientificThinking.questions.length,
+        questions: preQuiz.length + components.length,
         percentage: percentage < 0 ? 0 : Math.floor(percentage),
         errors,
         duration,
@@ -134,13 +161,14 @@ export class ScoreCalculator {
     }
     return score;
   };
+  ///////////////////////////////////////////////////////////////////////////////
   private getDataAnalysisScore = () => {
     let score: ScoreItem;
     try {
       const dataAnalysis = this.exercise.dataAnalysis;
       const errors = dataAnalysis.questions.filter((c) => !c.isCorrect);
       const duration = dataAnalysis.time.end - dataAnalysis.time.start;
-      const percentage = 100 - errors.length * 33.3;
+      const percentage = 100 - errors.length * 33.3; //Getting postquiz percentage
       score = {
         questions: dataAnalysis.questions.length,
         percentage: percentage < 0 ? 0 : Math.floor(percentage),
@@ -152,7 +180,7 @@ export class ScoreCalculator {
     }
     return score;
   };
-
+  ///////////////////////////////////////////////////////////////////////////////
   private getTotalScore() {
     const questions =
       this.technicalSkills.questions +
@@ -192,7 +220,6 @@ export class ScoreCalculator {
       technicalSkills: this.technicalSkills,
       scientificThinking: this.scientificThinking,
       dataAnalysis: this.dataAnalysis,
-      // total: this.totalScore,
     };
   }
 }
