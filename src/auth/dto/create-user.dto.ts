@@ -65,6 +65,9 @@ export class CreateUserDto implements User {
   @IsEnum(Role, { each: true })
   roles: Role[];
 
+  @IsEnum(Gender)
+  gender: Gender;
+
   @ValidateNested({ each: true })
   @IsObject()
   @Type(() => UserCustomer)
