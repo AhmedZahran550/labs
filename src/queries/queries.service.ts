@@ -1,4 +1,5 @@
-import { APIOptions, FirestoreService } from '@common/firestore.service';
+import { APIOptions } from '@common/api.options';
+import { FirestoreService } from '@common/firestore.service';
 import { CACHE_MANAGER, Inject, Injectable } from '@nestjs/common';
 import { Cache } from 'cache-manager';
 import { CreateQueryDto } from './dto/create-query.dto';

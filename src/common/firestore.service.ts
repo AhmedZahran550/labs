@@ -4,32 +4,9 @@ import {
   CollectionReference,
   DocumentData,
   DocumentSnapshot,
-  WhereFilterOp,
 } from 'firebase-admin/firestore';
 import { firestore, Timestamp } from 'src/firebase';
-
-export interface Sort {
-  direction: 'asc' | 'desc';
-  field: string;
-}
-export interface Filter {
-  field: string;
-  value: any;
-  operation?: WhereFilterOp;
-}
-
-export interface APIOptions {
-  sort?: Sort[];
-  page?: number;
-  filters?: Filter[];
-  cache?: {
-    enabled: boolean;
-    ttlInMillis?: number; // 0 means no expiration
-    max?: number;
-
-    key?: string; // default to collection name
-  };
-}
+import { APIOptions } from './api.options';
 
 const DEFAULT_CACHE_TTL = 1000 * 60 * 5;
 

@@ -1,3 +1,4 @@
+import { APIOptions } from '@common/api.options';
 import { FirestoreService } from '@common/firestore.service';
 import { BigQuery } from '@google-cloud/bigquery';
 import { Injectable } from '@nestjs/common';
@@ -19,14 +20,12 @@ export class ReportsService extends FirestoreService<
     super(REPORTS);
   }
 
-  async findOne(id: string): Promise<CreateReportDto> {
+  async generateData(id: string, options: APIOptions) {
     const queryDoc = await this.queriesService.findOne(id);
+
     if (queryDoc) {
       console.log('before', queryDoc.sql);
-      let query = queryDoc.sql;
-      if (queryDoc.variables) {
-        query = this.build(queryDoc.sql, queryDoc.variables);
-      }
+      const query = this.buildQuery(queryDoc.sql, options);
       // console.log(query);
       const bigqueryClient = new BigQuery();
       const [rows] = await bigqueryClient.query({
@@ -36,13 +35,15 @@ export class ReportsService extends FirestoreService<
     }
   }
 
-  build(query: string, filters: QueryFilter[]) {
-    const filtersString: string[] = [];
-    filters.forEach((filter) => {
-      filtersString.push(
-        `JSON_VALUE(JSON_EXTRACT(DATA, '$.${filter.path}')) LIKE '${filter.value}'`,
+  buildQuery(query: string, options: APIOptions) {
+    let newQuery = query;
+    for (const filter of options?.filters) {
+      newQuery = newQuery.replace(
+        `{{${filter.field}}}`,
+        filter.value as string,
       );
-    });
-    return query.replace('{{variables}}', filtersString.join('AND'));
+    }
+    console.log(newQuery);
+    return newQuery;
   }
 }
