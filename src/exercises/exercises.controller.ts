@@ -86,6 +86,9 @@ export class ExercisesController {
       user: {
         id: user.id,
         displayName: user.displayName ?? name,
+        customer: {
+          id: user.customer?.id,
+        },
       },
     } as CreateExerciseDto;
   }
