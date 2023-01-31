@@ -6,12 +6,14 @@ import {
   Patch,
   Param,
   Delete,
+  HttpCode,
 } from '@nestjs/common';
 import { ScoresService } from './scores.service';
 import { CreateScoreDto } from './dto/create-score.dto';
 import { UpdateScoreDto } from './dto/update-score.dto';
 import { Roles } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
+import { CreateScoreActionsDto } from './dto/create-score-actions.dto';
 
 @Controller('scores')
 @Roles(Role.ADMIN)
@@ -22,6 +24,9 @@ export class ScoresController {
   create(@Body() createScoreDto: CreateScoreDto) {
     return this.scoresService.create(createScoreDto);
   }
+  @Post(':id/actions')
+  @HttpCode(200)
+  createActions(@Body() createScoreDto: CreateScoreActionsDto) {}
 
   @Get()
   findAll() {
