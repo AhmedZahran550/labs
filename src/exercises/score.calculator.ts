@@ -80,7 +80,7 @@ export class ScoreCalculator {
       score = {
         questions: connectionResults?.length ?? 0,
         errors: readingErrors,
-        percentage: percentage < 1 ? 0 : Math.floor(percentage),
+        percentage: this.roundPercentage(percentage),
         duration,
       };
     } catch (error) {
@@ -116,7 +116,7 @@ export class ScoreCalculator {
       score = {
         questions: connections.length,
         errors: connectionErrors,
-        percentage: percentage < 1 ? 0 : Math.floor(percentage),
+        percentage: this.roundPercentage(percentage),
         duration,
       };
     } catch (error) {
@@ -152,7 +152,7 @@ export class ScoreCalculator {
         (rightComponentsCount / (rightComponentsCount + wrongComponents)) * 50;
       score = {
         questions: preQuiz.length + components.length,
-        percentage: percentage < 0 ? 0 : Math.floor(percentage),
+        percentage: this.roundPercentage(percentage),
         errors,
         duration,
       };
@@ -169,9 +169,10 @@ export class ScoreCalculator {
       const errors = dataAnalysis.questions.filter((c) => !c.isCorrect);
       const duration = dataAnalysis.time.end - dataAnalysis.time.start;
       const percentage = 100 - errors.length * 33.3; //Getting postquiz percentage
+
       score = {
         questions: dataAnalysis.questions.length,
-        percentage: percentage < 0 ? 0 : Math.floor(percentage),
+        percentage: this.roundPercentage(percentage),
         errors: errors.length,
         duration,
       };
@@ -207,7 +208,7 @@ export class ScoreCalculator {
 
     const score: ScoreItem = {
       questions,
-      percentage,
+      percentage: this.roundPercentage(percentage),
       errors,
       duration,
     };
@@ -220,7 +221,21 @@ export class ScoreCalculator {
       technicalSkills: this.technicalSkills,
       scientificThinking: this.scientificThinking,
       dataAnalysis: this.dataAnalysis,
+      total: this.totalScore,
     };
+  }
+
+  roundPercentage(percentage: number) {
+    return percentage < 0
+      ? 0
+      : percentage > 100
+      ? 100
+      : this.round(percentage, 2);
+  }
+
+  round(num: number, decimalPlaces = 0) {
+    num = Math.round((num + 'e' + decimalPlaces) as unknown as number);
+    return Number(num + 'e' + -decimalPlaces);
   }
 }
 
