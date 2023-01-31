@@ -6,11 +6,16 @@ export interface Statistics {
 
 export interface ScoreSummary {
   questions: number;
+  percentage: number;
   errors: number;
   duration: number;
+  marks: number;
+  weight: number;
 }
 export interface ScoreItem extends ScoreSummary {
   percentage: number;
+  marks: number;
+  weight: number;
 }
 export interface Score {
   Summary: {
@@ -28,12 +33,32 @@ export interface Score {
   total: Statistics & ScoreSummary;
 }
 
-const emptyScore = {
+const emptyScore: ScoreSummary = {
   questions: 0,
   percentage: 0,
   errors: 0,
   duration: 0,
+  marks: 0,
+  weight: 0,
 };
+
+const RESULTS_WEIGHT = 2; //2 is weight of inputs
+//2 is weight of inputs
+const CONNECTIONS_WEIGHT = 4; //2 is weight of connections
+const PREQUIZ_WEIGHT = 3;
+const COMPONENTS_WEIGHT = 3;
+const POSTQUIZ_WEIGHT = 3;
+
+const TECHNICAL_SKILLS_WEIGHT = CONNECTIONS_WEIGHT;
+const APPLICATION_WEIGHT = RESULTS_WEIGHT;
+const SCIENTIFIC_THINKING_WEIGHT = PREQUIZ_WEIGHT + COMPONENTS_WEIGHT;
+const DATA_ANALYSIS_WEIGHT = POSTQUIZ_WEIGHT;
+
+const TOTAL_WEIGHT =
+  TECHNICAL_SKILLS_WEIGHT +
+  APPLICATION_WEIGHT +
+  SCIENTIFIC_THINKING_WEIGHT +
+  DATA_ANALYSIS_WEIGHT;
 export class ScoreCalculator {
   private application: ScoreItem;
   private technicalSkills: ScoreItem;
@@ -48,14 +73,14 @@ export class ScoreCalculator {
     this.dataAnalysis = this.getDataAnalysisScore();
     this.totalScore = this.getTotalScore();
   }
-
+  ///////////////////////////////////////////////////////////////////////////////
   private getApplicationScore = () => {
     let score: ScoreItem;
     try {
       const connectionResults = this.exercise.application?.connections?.filter(
         (c) => c.type?.toLowerCase() === 'reading',
       );
-      let inputsScore = 0;
+      let inputsScoreCount = 0;
 
       const readingErrors =
         connectionResults?.filter((c) => c.trials > 0)?.length ?? 0;
@@ -71,17 +96,22 @@ export class ScoreCalculator {
         } else {
           inputScore = 0;
         }
-        inputsScore += inputScore;
+        inputsScoreCount += inputScore;
       }
       const duration = 0;
 
-      const percentage = inputsScore / connectionResults.length;
+      //const percentage = inputsScore / connectionResults.length;
+      const marks =
+        ((inputsScoreCount / 100) * RESULTS_WEIGHT) / connectionResults.length;
+      const percentage = (marks / RESULTS_WEIGHT) * 100;
 
       score = {
         questions: connectionResults?.length ?? 0,
         errors: readingErrors,
         percentage: this.roundPercentage(percentage),
         duration,
+        marks,
+        weight: APPLICATION_WEIGHT,
       };
     } catch (error) {
       console.error(error);
@@ -92,7 +122,7 @@ export class ScoreCalculator {
     }
     return score;
   };
-
+  ///////////////////////////////////////////////////////////////////////////////
   private getTechnicalSkillsScore = () => {
     let score: ScoreItem;
     try {
@@ -108,16 +138,19 @@ export class ScoreCalculator {
           this.exercise.application?.time?.start
         : 0;
 
-      const percentage =
-        ((((connections.length - connectionErrors) / connections.length) * 4) /
-          4) *
-        100; //Getting steps percentage
+      const marks =
+        ((connections.length - connectionErrors) / connections.length) *
+        CONNECTIONS_WEIGHT;
+
+      const percentage = (marks / CONNECTIONS_WEIGHT) * 100;
 
       score = {
         questions: connections.length,
         errors: connectionErrors,
         percentage: this.roundPercentage(percentage),
         duration,
+        marks,
+        weight: TECHNICAL_SKILLS_WEIGHT,
       };
     } catch (error) {
       console.error(error);
@@ -145,16 +178,21 @@ export class ScoreCalculator {
       const errors = preQuizErrors.length + wrongComponents;
 
       const duration = 0;
+      const marks =
+        PREQUIZ_WEIGHT -
+        preQuizErrorsCount * 1 +
+        (rightComponentsCount / (rightComponentsCount + wrongComponents)) *
+          COMPONENTS_WEIGHT; //3 and 3 are weights for prequiz and components
 
-      const percentage =
-        50 -
-        preQuizErrorsCount * 16.67 +
-        (rightComponentsCount / (rightComponentsCount + wrongComponents)) * 50;
+      const percentage = (marks / SCIENTIFIC_THINKING_WEIGHT) * 100; //6 is total weight
+
       score = {
         questions: preQuiz.length + components.length,
         percentage: this.roundPercentage(percentage),
         errors,
         duration,
+        marks,
+        weight: SCIENTIFIC_THINKING_WEIGHT,
       };
     } catch (error) {
       return emptyScore;
@@ -168,13 +206,16 @@ export class ScoreCalculator {
       const dataAnalysis = this.exercise.dataAnalysis;
       const errors = dataAnalysis.questions.filter((c) => !c.isCorrect);
       const duration = dataAnalysis.time.end - dataAnalysis.time.start;
-      const percentage = 100 - errors.length * 33.3; //Getting postquiz percentage
-
+      //const percentage = 100 - errors.length * 33.3; //Getting postquiz percentage
+      const marks = POSTQUIZ_WEIGHT - errors.length; //3 is weight of postquiz
+      const percentage = (marks / POSTQUIZ_WEIGHT) * 100;
       score = {
         questions: dataAnalysis.questions.length,
         percentage: this.roundPercentage(percentage),
         errors: errors.length,
         duration,
+        marks,
+        weight: DATA_ANALYSIS_WEIGHT,
       };
     } catch (error) {
       return emptyScore;
@@ -190,11 +231,12 @@ export class ScoreCalculator {
       this.dataAnalysis.questions;
 
     const percentage =
-      (this.technicalSkills.percentage +
-        this.application.percentage +
+      (TECHNICAL_SKILLS_WEIGHT / TOTAL_WEIGHT) *
+        this.technicalSkills.percentage +
+      (APPLICATION_WEIGHT / TOTAL_WEIGHT) * this.application.percentage +
+      (SCIENTIFIC_THINKING_WEIGHT / TOTAL_WEIGHT) *
         this.scientificThinking.percentage +
-        this.dataAnalysis.percentage) /
-      4;
+      (DATA_ANALYSIS_WEIGHT / TOTAL_WEIGHT) * this.dataAnalysis.percentage;
     const errors =
       this.technicalSkills.errors +
       this.application.errors +
@@ -205,12 +247,19 @@ export class ScoreCalculator {
       this.application.duration +
       this.scientificThinking.duration +
       this.dataAnalysis.duration;
+    const marks =
+      this.technicalSkills.marks +
+      this.application.marks +
+      this.scientificThinking.marks +
+      this.dataAnalysis.marks;
 
     const score: ScoreItem = {
       questions,
       percentage: this.roundPercentage(percentage),
       errors,
       duration,
+      marks,
+      weight: TOTAL_WEIGHT,
     };
     return score;
   }
@@ -238,10 +287,3 @@ export class ScoreCalculator {
     return Number(num + 'e' + -decimalPlaces);
   }
 }
-
-// export {
-//   getApplicationScore,
-//   getTechnicalSkillsScore,
-//   getScientificThinkingScore,
-//   getDataAnalysisScore,
-// };
