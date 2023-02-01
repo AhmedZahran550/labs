@@ -24,9 +24,7 @@ export class ReportsService extends FirestoreService<
     const queryDoc = await this.queriesService.findOne(id);
 
     if (queryDoc) {
-      console.log('before', queryDoc.sql);
       const query = this.buildQuery(queryDoc.sql, options);
-      // console.log(query);
       const bigqueryClient = new BigQuery();
       const [rows] = await bigqueryClient.query({
         query,
@@ -38,12 +36,9 @@ export class ReportsService extends FirestoreService<
   buildQuery(query: string, options: APIOptions) {
     let newQuery = query;
     for (const filter of options?.filters) {
-      newQuery = newQuery.replace(
-        `{{${filter.field}}}`,
-        filter.value as string,
-      );
+      const regex = new RegExp(`{{${filter.field}}}`, 'g');
+      newQuery = newQuery.replace(regex, filter.value as string);
     }
-    console.log(newQuery);
     return newQuery;
   }
 }
