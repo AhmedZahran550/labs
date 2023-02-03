@@ -13,7 +13,10 @@ import { CreateScoreDto } from './dto/create-score.dto';
 import { UpdateScoreDto } from './dto/update-score.dto';
 import { Roles } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
-import { CreateScoreActionsDto } from './dto/create-score-actions.dto';
+import {
+  ActionType,
+  CreateScoreActionsDto,
+} from './dto/create-score-actions.dto';
 
 @Controller('scores')
 @Roles(Role.ADMIN)
@@ -26,7 +29,16 @@ export class ScoresController {
   }
   @Post(':id/actions')
   @HttpCode(200)
-  createActions(@Body() createScoreDto: CreateScoreActionsDto) {}
+  createActions(
+    @Param('id') id: string,
+    @Body() createScoreActionDto: CreateScoreActionsDto,
+  ) {
+    if (createScoreActionDto.action === ActionType.reset) {
+      return this.scoresService.reset(id);
+    } else if (createScoreActionDto.action === ActionType.reassign) {
+      return this.scoresService.reassign(id);
+    }
+  }
 
   @Get()
   findAll() {

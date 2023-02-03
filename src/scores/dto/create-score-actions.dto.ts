@@ -13,5 +13,5 @@ export class CreateScoreActionsDto {
   @IsEnum(ActionTypes, {
     message: `invalid value, allowed are [${ActionTypes}]`,
   })
-  action: typeof ActionType;
+  action: ActionType;
 }

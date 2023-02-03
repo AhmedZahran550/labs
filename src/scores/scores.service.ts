@@ -13,4 +13,11 @@ export class ScoresService extends FirestoreService<
   constructor() {
     super(SCORES);
   }
+
+  async reset(scoreId: string) {
+    await this.remove(scoreId);
+  }
+  async reassign(id: string) {
+    // throw new Error('Method not implemented.');
+  }
 }
