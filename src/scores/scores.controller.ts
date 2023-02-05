@@ -27,6 +27,8 @@ export class ScoresController {
   create(@Body() createScoreDto: CreateScoreDto) {
     return this.scoresService.create(createScoreDto);
   }
+
+  @Roles(Role.INSTRUCTOR)
   @Post(':id/actions')
   @HttpCode(200)
   createActions(
