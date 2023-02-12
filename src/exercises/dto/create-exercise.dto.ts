@@ -102,6 +102,14 @@ export class DataAnalysis {
   questions: Question[];
 }
 
+class MindUp {
+  opened: number;
+  total: number;
+}
+export class Extras {
+  mindUp: MindUp;
+}
+
 export class CreateExerciseDto {
   @IsOptional()
   @IsString()
@@ -137,6 +145,10 @@ export class CreateExerciseDto {
   @IsNotEmpty()
   @Type(() => DataAnalysis)
   dataAnalysis: DataAnalysis;
+
+  // @IsOptional()
+  // @Type(() => Extras)
+  extras?: Extras;
 
   user: User;
 }

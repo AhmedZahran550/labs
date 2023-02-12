@@ -4,25 +4,21 @@ export interface Statistics {
   percentage: number;
 }
 
-export interface ScoreSummary {
+export interface ScoreItem {
   questions: number;
   percentage: number;
-  errors: number;
-  duration: number;
+  errors?: number;
+  duration?: number;
   marks: number;
-  weight: number;
-}
-export interface ScoreItem extends ScoreSummary {
-  percentage: number;
-  marks: number;
-  weight: number;
+  weight?: number;
+  showBadge?: boolean;
 }
 export interface Score {
   Summary: {
-    preQuiz: ScoreSummary;
-    components: ScoreSummary;
-    connections: ScoreSummary;
-    postQuiz: ScoreSummary;
+    preQuiz: ScoreItem;
+    components: ScoreItem;
+    connections: ScoreItem;
+    postQuiz: ScoreItem;
   };
   statistics: {
     technicalSkills: Statistics;
@@ -30,10 +26,10 @@ export interface Score {
     scientificThinking: Statistics;
     dataAnalysis: Statistics;
   };
-  total: Statistics & ScoreSummary;
+  total: Statistics & ScoreItem;
 }
 
-const emptyScore: ScoreSummary = {
+const emptyScore: ScoreItem = {
   questions: 0,
   percentage: 0,
   errors: 0,
@@ -59,11 +55,14 @@ const TOTAL_WEIGHT =
   APPLICATION_WEIGHT +
   SCIENTIFIC_THINKING_WEIGHT +
   DATA_ANALYSIS_WEIGHT;
+
+const BADGE__PERCENTAGE = 100;
 export class ScoreCalculator {
   private application: ScoreItem;
   private technicalSkills: ScoreItem;
   private dataAnalysis: ScoreItem;
   private scientificThinking: ScoreItem;
+  private exploration: ScoreItem;
   private totalScore: ScoreItem;
 
   constructor(readonly exercise: CreateExerciseDto) {
@@ -71,6 +70,7 @@ export class ScoreCalculator {
     this.technicalSkills = this.getTechnicalSkillsScore();
     this.scientificThinking = this.getScientificThinkingScore();
     this.dataAnalysis = this.getDataAnalysisScore();
+    this.exploration = this.getExplorationScore();
     this.totalScore = this.getTotalScore();
   }
   ///////////////////////////////////////////////////////////////////////////////
@@ -112,6 +112,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: APPLICATION_WEIGHT,
+        showBadge: percentage === BADGE__PERCENTAGE,
       };
     } catch (error) {
       console.error(error);
@@ -151,6 +152,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: TECHNICAL_SKILLS_WEIGHT,
+        showBadge: percentage === BADGE__PERCENTAGE,
       };
     } catch (error) {
       console.error(error);
@@ -193,6 +195,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: SCIENTIFIC_THINKING_WEIGHT,
+        showBadge: percentage === BADGE__PERCENTAGE,
       };
     } catch (error) {
       return emptyScore;
@@ -216,11 +219,29 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: DATA_ANALYSIS_WEIGHT,
+        showBadge: percentage === BADGE__PERCENTAGE,
       };
     } catch (error) {
       return emptyScore;
     }
     return score;
+  };
+  ///////////////////////////////////////////////////////////////////////////////
+  private getExplorationScore = () => {
+    const mindUp = this.exercise.extras?.mindUp;
+    if (!mindUp) return;
+    const percentage = (mindUp.opened / mindUp.total) * 100;
+    try {
+      const score: ScoreItem = {
+        marks: mindUp.opened,
+        questions: mindUp.total,
+        percentage,
+        showBadge: percentage === BADGE__PERCENTAGE,
+      };
+      return score;
+    } catch (error) {
+      return emptyScore;
+    }
   };
   ///////////////////////////////////////////////////////////////////////////////
   private getTotalScore() {
@@ -270,6 +291,7 @@ export class ScoreCalculator {
       technicalSkills: this.technicalSkills,
       scientificThinking: this.scientificThinking,
       dataAnalysis: this.dataAnalysis,
+      exploration: this.exploration,
       total: this.totalScore,
     };
   }
