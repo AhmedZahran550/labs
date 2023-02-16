@@ -36,6 +36,9 @@ export class FirebaseAuthStrategy extends PassportStrategy(
         roles,
         ...firebaseUser.profile,
       };
+      if (firebaseUser.profile.customer) {
+        newUser.customer = firebaseUser.profile.customer;
+      }
       return newUser;
     } catch (error) {
       if (error.code && error.code === 'auth/id-token-expired') {
