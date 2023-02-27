@@ -25,13 +25,11 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
-  @Roles(Role.ADMIN)
   create(@Body() userDto: CreateUserDto) {
     return this.usersService.set(userDto);
   }
 
   @Put(':id')
-  @Roles(Role.ADMIN)
   set(@Param('id') id: string, @Body() userDto: CreateUserDto) {
     userDto.id = id;
     return this.usersService.set(userDto);
@@ -66,7 +64,6 @@ export class UsersController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(Role.ADMIN)
   remove(@Param('id') id: string) {
     return this.usersService.remove(id);
   }
