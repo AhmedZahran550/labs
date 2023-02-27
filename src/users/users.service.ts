@@ -92,6 +92,9 @@ export class UsersService {
     if (userDto.disabled !== undefined) {
       properties.disabled = userDto.disabled;
     }
+    if (userDto.password !== undefined) {
+      properties.password = userDto.password;
+    }
 
     if (Object.keys(properties).length > 0) {
       console.log('updating properties', properties);
