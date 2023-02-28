@@ -102,13 +102,16 @@ export class ScoreCalculator {
 
       //const percentage = inputsScore / connectionResults.length;
       const marks =
-        ((inputsScoreCount / 100) * RESULTS_WEIGHT) / connectionResults.length;
-      const percentage = (marks / RESULTS_WEIGHT) * 100;
+        inputsScoreCount > 0
+          ? ((inputsScoreCount / 100) * RESULTS_WEIGHT) /
+            connectionResults.length
+          : 0;
+      const percentage = this.roundPercentage((marks / RESULTS_WEIGHT) * 100);
 
       score = {
         questions: connectionResults?.length ?? 0,
         errors: readingErrors,
-        percentage: this.roundPercentage(percentage),
+        percentage,
         duration,
         marks,
         weight: APPLICATION_WEIGHT,
