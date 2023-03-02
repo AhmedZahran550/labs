@@ -78,6 +78,18 @@ export class Connection {
   @IsNumber()
   trials: number;
 }
+
+export class ExcerciseItem {
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => Duration)
+  time: Duration;
+
+  @ValidateNested()
+  @IsArray()
+  @Type(() => Question)
+  questions: Question[];
+}
 export class Application {
   @ValidateNested()
   @IsNotEmpty()
@@ -145,6 +157,47 @@ export class CreateExerciseDto {
   @IsNotEmpty()
   @Type(() => DataAnalysis)
   dataAnalysis: DataAnalysis;
+
+  // new excercise structure
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  Components: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  stepCluster: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  preQuiz: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  postQuiz: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  backgroundInfo: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  hypothesis: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  measurement: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  research: ExcerciseItem;
 
   // @IsOptional()
   // @Type(() => Extras)
