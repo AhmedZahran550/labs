@@ -30,21 +30,10 @@ export class ExercisesController {
 
   @Get(':id')
   @UseNotFoundInterceptor()
+  @Roles(Role.INSTRUCTOR)
   findOne(@Param('id') id: string) {
     return this.exercisesService.findOne(id);
   }
-
-  // @Post()
-  // @Roles(Role.USER)
-  // create(
-  //   @AnyValidBody() createExerciseDto: CreateExerciseDto,
-  //   @AuthUser() user: User,
-  //   @Headers('sessionId') sessionId: string,
-  // ) {
-  //   return this.exercisesService.create(
-  //     this.addUserData(createExerciseDto, user),
-  //   );
-  // }
 
   @Post(':id')
   @Roles(Role.USER)
