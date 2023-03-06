@@ -13,21 +13,6 @@ export interface ScoreItem {
   weight?: number;
   showBadge?: boolean;
 }
-export interface Score {
-  Summary: {
-    preQuiz: ScoreItem;
-    components: ScoreItem;
-    connections: ScoreItem;
-    postQuiz: ScoreItem;
-  };
-  statistics: {
-    technicalSkills: Statistics;
-    application: Statistics;
-    scientificThinking: Statistics;
-    dataAnalysis: Statistics;
-  };
-  total: Statistics & ScoreItem;
-}
 
 const emptyScore: ScoreItem = {
   questions: 0,
@@ -44,11 +29,18 @@ const CONNECTIONS_WEIGHT = 4; //2 is weight of connections
 const PREQUIZ_WEIGHT = 3;
 const COMPONENTS_WEIGHT = 3;
 const POSTQUIZ_WEIGHT = 3;
+const BACKGROUNDINFO_WEIGHT = 3;
+const RESEARCH_WEIGHT = 1;
 
 const TECHNICAL_SKILLS_WEIGHT = CONNECTIONS_WEIGHT;
 const APPLICATION_WEIGHT = RESULTS_WEIGHT;
 const SCIENTIFIC_THINKING_WEIGHT = PREQUIZ_WEIGHT + COMPONENTS_WEIGHT;
 const DATA_ANALYSIS_WEIGHT = POSTQUIZ_WEIGHT;
+const INQUIRY_WEIGHT = BACKGROUNDINFO_WEIGHT + RESEARCH_WEIGHT + PREQUIZ_WEIGHT;
+const PLAN_WEIGHT = 7;
+const HANDLING_WEIGHT = 5;
+const REASONING_WEIGHT = 1;
+const DATA_PROCESSING_WEIGHT = 6;
 
 const TOTAL_WEIGHT =
   TECHNICAL_SKILLS_WEIGHT +
@@ -63,6 +55,12 @@ export class ScoreCalculator {
   private dataAnalysis: ScoreItem;
   private scientificThinking: ScoreItem;
   private exploration: ScoreItem;
+  private inquiry: ScoreItem;
+  private plan: ScoreItem;
+  private handling: ScoreItem;
+  private dataProcessing: ScoreItem;
+  private reasoning: ScoreItem;
+  private transfer: ScoreItem;
   private totalScore: ScoreItem;
 
   constructor(readonly exercise: CreateExerciseDto) {
@@ -72,6 +70,12 @@ export class ScoreCalculator {
     this.dataAnalysis = this.getDataAnalysisScore();
     this.exploration = this.getExplorationScore();
     this.totalScore = this.getTotalScore();
+    this.inquiry = this.getInquiryScore();
+    this.plan = this.getPlanScore();
+    this.handling = this.getHandlingScore();
+    this.dataProcessing = this.getDataProcessingScore();
+    this.reasoning = this.getReasoningScore();
+    this.transfer = this.getTransferScore();
   }
   ///////////////////////////////////////////////////////////////////////////////
   private getApplicationScore = () => {
@@ -126,7 +130,7 @@ export class ScoreCalculator {
     }
     return score;
   };
-  ///////////////////////////////////////////////////////////////////////////////
+
   private getTechnicalSkillsScore = () => {
     let score: ScoreItem;
     try {
@@ -166,7 +170,7 @@ export class ScoreCalculator {
     }
     return score;
   };
-  ///////////////////////////////////////////////////////////////////////////////
+
   private getScientificThinkingScore = () => {
     let score: ScoreItem;
     try {
@@ -247,6 +251,243 @@ export class ScoreCalculator {
     }
   };
   ///////////////////////////////////////////////////////////////////////////////
+  private getInquiryScore = () => {
+    let score: ScoreItem;
+    try {
+      const backgroundInfo = this.exercise.backgroundInfo;
+      const research = this.exercise.research;
+      const preQuiz = this.exercise.preQuiz.questions; //Getting Pre-quiz Questions
+
+      const preQuizMarks =
+        preQuiz.filter((c) => c.isCorrect === true)?.length ?? 0;
+
+      let BIFrqMark = 0;
+      const backgroundInfoQuestion = backgroundInfo.questions.filter(
+        (c) => c.type === 'frq',
+      );
+      if (
+        backgroundInfoQuestion &&
+        backgroundInfoQuestion.length > 0 &&
+        backgroundInfoQuestion[0].mark
+      ) {
+        BIFrqMark = backgroundInfoQuestion[0].mark;
+      }
+
+      const BIMarks =
+        (backgroundInfo.questions.filter(
+          (c) => c.isCorrect === true && c.type !== 'frq',
+        )?.length ?? 0) + BIFrqMark;
+
+      let rqFrqMark = 0;
+      const RQFRQQuestion = research.questions.filter((c) => c.type === 'frq');
+      if (RQFRQQuestion && RQFRQQuestion.length > 0 && RQFRQQuestion[0].mark) {
+        rqFrqMark = RQFRQQuestion[0].mark;
+      }
+
+      const duration = 0;
+      const marks = preQuizMarks + BIMarks + rqFrqMark; //Each BI question has one mark, Each prequiz has one mark and research question has one mark
+
+      const percentage = (marks / INQUIRY_WEIGHT) * 100; //percentage of BI from inquiry
+      score = {
+        questions:
+          preQuiz.length +
+          backgroundInfo.questions.length +
+          research.questions.length,
+        percentage: this.roundPercentage(percentage),
+        errors: INQUIRY_WEIGHT - marks,
+        duration,
+        marks,
+        weight: INQUIRY_WEIGHT,
+        showBadge: percentage === BADGE__PERCENTAGE,
+      };
+      return score;
+    } catch (error) {
+      console.error(error);
+      return emptyScore;
+    }
+    return score;
+  };
+  ///////////////////////////////////////////////////////////////////////////////
+  private getPlanScore = () => {
+    let score: ScoreItem;
+    try {
+      const measurement = this.exercise.measurement;
+      const stepCluster = this.exercise.stepCluster;
+      const components = this.exercise.components; //Getting Components
+
+      const componentsCorrectAnswers =
+        components.questions.filter((c) => c.isCorrect === true)?.length ?? 0;
+      const componentsMark =
+        (componentsCorrectAnswers / components.questions.length) * 3;
+
+      const QQQMark =
+        measurement.questions.filter((c) => c.isCorrect === true)?.length ?? 0;
+
+      const SCQMark =
+        ((stepCluster.questions.filter((c) => c.isCorrect === true)?.length ??
+          0) /
+          stepCluster.questions.length) *
+        3;
+
+      const duration = 0;
+      const marks = componentsMark + QQQMark + SCQMark; // Components have 3 marks, qq has 1 and Step cluster has 3 marks
+
+      const percentage = (marks / PLAN_WEIGHT) * 100; //percentage of BI from inquiry
+
+      score = {
+        questions:
+          components.questions.length +
+          stepCluster.questions.length +
+          measurement.questions.length,
+        percentage: this.roundPercentage(percentage),
+        errors: PLAN_WEIGHT - marks,
+        duration,
+        marks,
+        weight: PLAN_WEIGHT,
+        showBadge: percentage === BADGE__PERCENTAGE,
+      };
+    } catch (error) {
+      return emptyScore;
+    }
+    return score;
+  };
+  ///////////////////////////////////////////////////////////////////////////////
+  private getHandlingScore = () => {
+    let score: ScoreItem;
+    try {
+      const userInput = this.exercise.userInputs;
+
+      const userInputCorrectAnswers =
+        userInput.questions.filter((c) => c.isCorrect === true)?.length ?? 0;
+
+      const userInputMark =
+        (userInputCorrectAnswers / userInput.questions.length) * 3;
+
+      const marks = userInputMark + 2; //2 is for the time
+
+      const percentage = (marks / HANDLING_WEIGHT) * 100;
+
+      score = {
+        questions: userInput.questions.length,
+        percentage: this.roundPercentage(percentage),
+        errors: HANDLING_WEIGHT - marks,
+        duration: 0, // TODO
+        marks,
+        weight: HANDLING_WEIGHT,
+        showBadge: percentage === BADGE__PERCENTAGE,
+      };
+    } catch (error) {
+      return emptyScore;
+    }
+    return score;
+  };
+  ///////////////////////////////////////////////////////////////////////////////
+  private getDataProcessingScore = () => {
+    let score: ScoreItem;
+    try {
+      const graphType = this.exercise.graphType;
+      const equation = this.exercise.equation;
+      const graphAnalaysis = this.exercise.graphAnalysis;
+
+      const GTQMark =
+        graphType.questions.filter((c) => c.isCorrect === true)?.length ?? 0; //Graph Type
+
+      const equationCorrectAnswers =
+        equation.questions.filter((c) => c.isCorrect === true)?.length ?? 0;
+      const EQMark = (equationCorrectAnswers / equation.questions.length) * 2; //Equation
+
+      let gaFrqMark = 0;
+      const GAFRQQuestion = graphAnalaysis.questions.filter(
+        (c) => c.type === 'frq',
+      );
+
+      if (GAFRQQuestion && GAFRQQuestion.length > 0 && GAFRQQuestion[0].mark) {
+        gaFrqMark = GAFRQQuestion[0].mark;
+      }
+      console.log({ GTQMark, EQMark, gaFrqMark });
+      const duration = 0;
+      const marks = GTQMark + EQMark + gaFrqMark; // Components have 3 marks, qq has 1 and Step cluster has 3 marks
+
+      const percentage = (marks / DATA_PROCESSING_WEIGHT) * 100; //percentage of BI from inquiry
+
+      score = {
+        questions:
+          graphType.questions.length +
+          equation.questions.length +
+          graphAnalaysis.questions.length,
+        percentage: this.roundPercentage(percentage),
+        errors: DATA_PROCESSING_WEIGHT - marks,
+        duration,
+        marks,
+        weight: DATA_PROCESSING_WEIGHT,
+        showBadge: percentage === BADGE__PERCENTAGE,
+      };
+    } catch (error) {
+      console.error(error);
+      return emptyScore;
+    }
+    return score;
+  };
+  ///////////////////////////////////////////////////////////////////////////////
+  private getReasoningScore = () => {
+    let score: ScoreItem;
+    try {
+      const hypothesis = this.exercise.hypothesis;
+
+      let hqFrqMark = 0;
+      const HQFRQQuestion = hypothesis.questions.filter(
+        (c) => c.type === 'frq',
+      );
+      if (HQFRQQuestion && HQFRQQuestion.length > 0 && HQFRQQuestion[0].mark) {
+        hqFrqMark = HQFRQQuestion[0].mark;
+      }
+
+      const duration = 0;
+      const marks = hqFrqMark; //HQ has one mark
+
+      const percentage = (marks / REASONING_WEIGHT) * 100; //percentage of HQ from Reasoning
+
+      score = {
+        questions: hypothesis.questions.length,
+        percentage: this.roundPercentage(percentage),
+        errors: 1 - marks,
+        duration,
+        marks,
+        weight: REASONING_WEIGHT,
+        showBadge: percentage === BADGE__PERCENTAGE,
+      };
+    } catch (error) {
+      return emptyScore;
+    }
+    return score;
+  };
+  ///////////////////////////////////////////////////////////////////////////////
+  private getTransferScore = () => {
+    let score: ScoreItem;
+    try {
+      const post = this.exercise.postQuiz;
+      const marks =
+        ((post.questions.filter((c) => c.isCorrect === true)?.length ?? 0) /
+          POSTQUIZ_WEIGHT) *
+        3;
+      const duration = post.time.end - post.time.start;
+      const percentage = (marks / POSTQUIZ_WEIGHT) * 100;
+      score = {
+        questions: post.questions.length,
+        percentage: this.roundPercentage(percentage),
+        errors: POSTQUIZ_WEIGHT - marks,
+        duration,
+        marks,
+        weight: POSTQUIZ_WEIGHT,
+        showBadge: percentage === BADGE__PERCENTAGE,
+      };
+    } catch (error) {
+      return emptyScore;
+    }
+    return score;
+  };
+  ///////////////////////////////////////////////////////////////////////////////
+
   private getTotalScore() {
     const questions =
       this.technicalSkills.questions +
@@ -289,14 +530,21 @@ export class ScoreCalculator {
   }
 
   get score() {
-    return {
-      application: this.application,
+    const score: any = {
       technicalSkills: this.technicalSkills,
       scientificThinking: this.scientificThinking,
       dataAnalysis: this.dataAnalysis,
       exploration: this.exploration,
       total: this.totalScore,
     };
+    !!this.inquiry && (score.inquiry = this.inquiry);
+    !!this.plan && (score.plan = this.plan);
+    !!this.handling && (score.handling = this.handling);
+    !!this.dataProcessing && (score.dataProcessing = this.dataProcessing);
+    !!this.reasoning && (score.reasoning = this.reasoning);
+    !!this.transfer && (score.transfer = this.transfer);
+
+    return score;
   }
 
   roundPercentage(percentage: number) {

@@ -29,6 +29,14 @@ export class Question {
   @IsNotEmpty()
   @IsBoolean()
   isCorrect: boolean; // TODO remove later after validating score from BE
+
+  @IsNumber()
+  @IsOptional()
+  mark: number;
+
+  @IsString()
+  @IsOptional()
+  type: string;
 }
 
 export class Component {
@@ -67,10 +75,6 @@ export class Connection {
   @IsString()
   @IsOptional()
   type: string;
-
-  @IsString()
-  @IsOptional()
-  Type: string;
 
   @IsArray()
   values: string[];
@@ -162,7 +166,7 @@ export class CreateExerciseDto {
   @ValidateNested()
   @IsOptional()
   @Type(() => ExcerciseItem)
-  Components: ExcerciseItem;
+  components: ExcerciseItem;
 
   @ValidateNested()
   @IsOptional()
@@ -198,6 +202,26 @@ export class CreateExerciseDto {
   @IsOptional()
   @Type(() => ExcerciseItem)
   research: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  userInputs: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  graphType: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  graphAnalysis: ExcerciseItem;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => ExcerciseItem)
+  equation: ExcerciseItem;
 
   // @IsOptional()
   // @Type(() => Extras)
