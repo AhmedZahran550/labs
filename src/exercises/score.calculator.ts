@@ -1,4 +1,3 @@
-import { AchievementsCalculator } from './achievements.calculator';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 
 export interface Statistics {
@@ -13,6 +12,7 @@ export interface ScoreItem {
   marks: number;
   weight?: number;
   showBadge?: boolean;
+  achievements?: Record<string, number>;
 }
 
 const emptyScore: ScoreItem = {
@@ -300,6 +300,10 @@ export class ScoreCalculator {
         marks,
         weight: INQUIRY_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
+        achievements: {
+          studyPhenomenon: BIMarks,
+          explainResearch: preQuizMarks + rqFrqMark,
+        },
       };
       return score;
     } catch (error) {
@@ -346,6 +350,11 @@ export class ScoreCalculator {
         marks,
         weight: PLAN_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
+        achievements: {
+          proposeMethodology: QQQMark,
+          selectMaterial: componentsMark,
+          outlineSteps: SCQMark,
+        },
       };
     } catch (error) {
       return emptyScore;
@@ -376,6 +385,10 @@ export class ScoreCalculator {
         marks,
         weight: HANDLING_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
+        achievements: {
+          time: 2,
+          accuracy: userInputMark,
+        },
       };
     } catch (error) {
       return emptyScore;
@@ -422,6 +435,10 @@ export class ScoreCalculator {
         marks,
         weight: DATA_PROCESSING_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
+        achievements: {
+          suitableVisualize: GTQMark,
+          graphAnalyse: gaFrqMark,
+        },
       };
     } catch (error) {
       console.error(error);
@@ -456,6 +473,9 @@ export class ScoreCalculator {
         marks,
         weight: REASONING_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
+        achievements: {
+          evaluateHypothesis: hqFrqMark,
+        },
       };
     } catch (error) {
       return emptyScore;
@@ -481,6 +501,9 @@ export class ScoreCalculator {
         marks,
         weight: POSTQUIZ_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
+        achievements: {
+          assesStudent: marks,
+        },
       };
     } catch (error) {
       return emptyScore;
@@ -544,7 +567,11 @@ export class ScoreCalculator {
     !!this.dataProcessing && (score.dataProcessing = this.dataProcessing);
     !!this.reasoning && (score.reasoning = this.reasoning);
     !!this.transfer && (score.transfer = this.transfer);
-    score.achievements = AchievementsCalculator.achievements;
+
+    const criterias: any = getAchivementsCriterias(score);
+    score.achievements = {
+      criterias,
+    };
     return score;
   }
 
@@ -560,4 +587,85 @@ export class ScoreCalculator {
     num = Math.round((num + 'e' + decimalPlaces) as unknown as number);
     return Number(num + 'e' + -decimalPlaces);
   }
+}
+
+// debe
+function getAchivementsCriterias(score: any) {
+  const criterias: any = [];
+
+  criterias.push({
+    id: 'inquiry',
+    subCriterias: [
+      {
+        id: 'studyPhenomenon',
+        mark: 3,
+      },
+      {
+        id: 'explainResearch',
+        mark: 4,
+      },
+    ],
+  });
+  criterias.push({
+    id: 'plan',
+    subCriterias: [
+      {
+        id: 'proposeMethodology',
+        mark: 1,
+      },
+      {
+        id: 'selectMaterial',
+        mark: 2,
+      },
+      {
+        id: 'outlineSteps',
+        mark: 2,
+      },
+    ],
+  });
+  criterias.push({
+    id: 'handling',
+    subCriterias: [
+      {
+        id: 'time',
+        mark: 1,
+      },
+      {
+        id: 'accuracy',
+        mark: 1,
+      },
+    ],
+  });
+  criterias.push({
+    id: 'dataProcessing',
+    subCriterias: [
+      {
+        id: 'suitableVisualize',
+        mark: 1,
+      },
+      {
+        id: 'graphAnalysis',
+        mark: 3,
+      },
+    ],
+  });
+  criterias.push({
+    id: 'reasoning',
+    subCriterias: [
+      {
+        id: 'evaluateHypothesis',
+        mark: 1,
+      },
+    ],
+  });
+  criterias.push({
+    id: 'trasnfer',
+    subCriterias: [
+      {
+        id: 'assesStudent',
+        mark: 2,
+      },
+    ],
+  });
+  return criterias;
 }
