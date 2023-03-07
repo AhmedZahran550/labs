@@ -1,3 +1,4 @@
+import { AchievementsCalculator } from './achievements.calculator';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 
 export interface Statistics {
@@ -543,7 +544,7 @@ export class ScoreCalculator {
     !!this.dataProcessing && (score.dataProcessing = this.dataProcessing);
     !!this.reasoning && (score.reasoning = this.reasoning);
     !!this.transfer && (score.transfer = this.transfer);
-
+    score.achievements = AchievementsCalculator.achievements;
     return score;
   }
 
