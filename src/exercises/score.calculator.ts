@@ -572,6 +572,9 @@ export class ScoreCalculator {
     score.achievements = {
       criterias,
     };
+    score.rank = {
+      title: 'Junior Scientist',
+    };
     return score;
   }
 

@@ -3,7 +3,10 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -39,6 +42,18 @@ export class StepsController {
   add(@Param('id') id: string, @Body() step: Step) {
     return this.stepsService.add(id, step);
   }
+
+  @Patch(':stepId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async update(
+    @Param('id') id: string,
+    @Param('stepId') stepId: string,
+    @Body() updateStepDto: Step,
+  ) {
+    console.log({ id, stepId, updateStepDto });
+    await this.stepsService.update(id, stepId, updateStepDto);
+  }
+
   @Delete(':stepId')
   delete(@Param('id') id: string, @Param('stepId') stepId: string) {
     return this.stepsService.delete(id, stepId);

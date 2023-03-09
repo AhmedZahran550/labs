@@ -36,9 +36,10 @@ export class StepsService {
   async update(expirementId: string, stepId: string, step: Partial<Step>) {
     try {
       const stepsRef = this.getStepsCollection(expirementId);
-      stepsRef.add(step);
+      await stepsRef.doc(stepId).update(step);
     } catch (error) {
       console.error(error);
+      throw error;
     }
   }
 
