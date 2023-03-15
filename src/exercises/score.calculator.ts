@@ -74,27 +74,30 @@ export class ScoreCalculator {
   private reasoning: ScoreItem;
   private transfer: ScoreItem;
   private totalScore: ScoreItem;
+  private appVersion: string;
 
   constructor(readonly exercise: CreateExerciseDto) {
-    this.application = this.getApplicationScore();
-    this.technicalSkills = this.getTechnicalSkillsScore();
-    this.scientificThinking = this.getScientificThinkingScore();
-    this.dataAnalysis = this.getDataAnalysisScore();
-    this.exploration = this.getExplorationScore();
-    this.inquiry = this.getInquiryScore();
-    this.plan = this.getPlanScore();
-    this.handling = this.getHandlingScore();
-    this.dataProcessing = this.getDataProcessingScore();
-    this.reasoning = this.getReasoningScore();
-    this.transfer = this.getTransferScore();
+    this.appVersion = !!exercise.backgroundInfo ? 'v2' : 'v1';
+
+    if (this.appVersion === 'v1') {
+      this.application = this.getApplicationScore();
+      this.technicalSkills = this.getTechnicalSkillsScore();
+      this.scientificThinking = this.getScientificThinkingScore();
+      this.dataAnalysis = this.getDataAnalysisScore();
+      this.exploration = this.getExplorationScore();
+    } else {
+      this.inquiry = this.getInquiryScore();
+      this.plan = this.getPlanScore();
+      this.handling = this.getHandlingScore();
+      this.dataProcessing = this.getDataProcessingScore();
+      this.reasoning = this.getReasoningScore();
+      this.transfer = this.getTransferScore();
+    }
 
     // should be last
     this.totalScore = this.getTotalScore();
   }
 
-  get appVersion() {
-    return this.inquiry?.questions > 0 ? 'v2' : 'v1';
-  }
   ///////////////////////////////////////////////////////////////////////////////
   private getApplicationScore = () => {
     let score: ScoreItem;
@@ -421,11 +424,11 @@ export class ScoreCalculator {
       const graphAnalaysis = this.exercise.graphAnalysis;
 
       const GTQMark =
-        graphType.questions.filter((c) => c.isCorrect === true)?.length ?? 0; //Graph Type
+        graphType?.questions?.filter((c) => c.isCorrect === true)?.length ?? 0; //Graph Type
 
       const equationCorrectAnswers =
-        equation.questions.filter((c) => c.isCorrect === true)?.length ?? 0;
-      const EQMark = (equationCorrectAnswers / equation.questions.length) * 2; //Equation
+        equation?.questions?.filter((c) => c.isCorrect === true)?.length ?? 0;
+      const EQMark = (equationCorrectAnswers / equation?.questions.length) * 2; //Equation
 
       let gaFrqMark = 0;
       const GAFRQQuestion = graphAnalaysis?.questions?.filter(
@@ -435,7 +438,6 @@ export class ScoreCalculator {
       if (GAFRQQuestion && GAFRQQuestion.length > 0 && GAFRQQuestion[0].mark) {
         gaFrqMark = GAFRQQuestion[0].mark;
       }
-      console.log({ GTQMark, EQMark, gaFrqMark });
       const duration = 0;
       const marks = GTQMark + EQMark + gaFrqMark; // Components have 3 marks, qq has 1 and Step cluster has 3 marks
 
