@@ -370,8 +370,8 @@ export class ScoreCalculator {
         showBadge: percentage === BADGE__PERCENTAGE,
         achievements: {
           proposeMethodology: QQQMark,
-          selectMaterial: componentsMark,
-          outlineSteps: SCQMark,
+          selectMaterial: Math.round(componentsMark),
+          outlineSteps: Math.round(SCQMark),
         },
       };
     } catch (error) {
@@ -405,7 +405,7 @@ export class ScoreCalculator {
         showBadge: percentage === BADGE__PERCENTAGE,
         achievements: {
           time: 2,
-          accuracy: userInputMark,
+          accuracy: Math.round(userInputMark),
         },
       };
     } catch (error) {
