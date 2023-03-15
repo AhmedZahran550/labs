@@ -667,13 +667,14 @@ export class ScoreCalculator {
 function getAchivementsCriterias(score: any) {
   const criterias: any = [];
 
-  console.log('score.inquiry', score.inquiry);
   const inquiryAchievements = score.inquiry.achievements;
   const planAchievements = score.plan.achievements;
   const handlingAchievements = score.handling.achievements;
   const dataProcessingAchievements = score.dataProcessing.achievements;
   const reasoningAchievements = score.reasoning.achievements;
   const transferAchievements = score.transfer.achievements;
+
+  console.log('score.inquiry', score);
   criterias.push({
     id: 'inquiry',
     subCriterias: [
@@ -692,15 +693,15 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'proposeMethodology',
-        mark: planAchievements.proposeMethodology,
+        mark: planAchievements?.proposeMethodology ?? 0,
       },
       {
         id: 'selectMaterial',
-        mark: planAchievements.selectMaterial,
+        mark: planAchievements?.selectMaterial ?? 0,
       },
       {
         id: 'outlineSteps',
-        mark: planAchievements.outlineSteps,
+        mark: planAchievements?.outlineSteps ?? 0,
       },
     ],
   });
@@ -753,8 +754,8 @@ function getAchivementsCriterias(score: any) {
 
 enum Rank {
   'JUNIOR' = 'Junior scientist',
-  'SENIOR' = 'senior scientist',
+  'SENIOR' = 'Senior scientist',
   'SOPHOMORE' = 'Sophomore scientist',
   'FRESHMAN' = 'Freshman scientist',
-  'PROFESSOR' = 'professor scientist',
+  'PROFESSOR' = 'Professor scientist',
 }
