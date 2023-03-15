@@ -680,11 +680,11 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'studyPhenomenon',
-        mark: inquiryAchievements.studyPhenomenon,
+        mark: inquiryAchievements?.studyPhenomenon ?? 0,
       },
       {
         id: 'explainResearch',
-        mark: inquiryAchievements.explainResearch,
+        mark: inquiryAchievements?.explainResearch ?? 0,
       },
     ],
   });
@@ -710,11 +710,11 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'time',
-        mark: handlingAchievements.time,
+        mark: handlingAchievements?.time ?? 0,
       },
       {
         id: 'accuracy',
-        mark: handlingAchievements.accuracy,
+        mark: handlingAchievements?.accuracy ?? 0,
       },
     ],
   });
@@ -723,11 +723,11 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'suitableVisualize',
-        mark: dataProcessingAchievements.suitableVisualize,
+        mark: dataProcessingAchievements?.suitableVisualize ?? 0,
       },
       {
         id: 'graphAnalysis',
-        mark: dataProcessingAchievements.graphAnalysis,
+        mark: dataProcessingAchievements?.graphAnalysis ?? 0,
       },
     ],
   });
@@ -736,7 +736,7 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'evaluateHypothesis',
-        mark: reasoningAchievements.evaluateHypothesis,
+        mark: reasoningAchievements?.evaluateHypothesis ?? 0,
       },
     ],
   });
@@ -745,7 +745,7 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'assesStudent',
-        mark: transferAchievements.assesStudent,
+        mark: transferAchievements?.assesStudent ?? 0,
       },
     ],
   });
