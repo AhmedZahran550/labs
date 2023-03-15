@@ -14,11 +14,16 @@ export class LoggingInterceptor implements NestInterceptor {
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const resp = context.switchToHttp().getResponse();
+    const { url, method, headers, body } = context.switchToHttp().getRequest();
     const now = Date.now();
     return next
       .handle()
       .pipe(
-        tap(() => this.logger.log(`${Date.now() - now}ms ${resp.statusCode}`)),
+        tap(() =>
+          this.logger.log(
+            `${Date.now() - now}ms ${resp.statusCode} ${JSON.stringify(body)}`,
+          ),
+        ),
       );
   }
 }
