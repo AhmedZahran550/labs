@@ -74,30 +74,28 @@ export class ScoreCalculator {
   private reasoning: ScoreItem;
   private transfer: ScoreItem;
   private totalScore: ScoreItem;
-  private appVersion: string;
 
   constructor(readonly exercise: CreateExerciseDto) {
-    this.appVersion = !!exercise.backgroundInfo ? 'v2' : 'v1';
+    this.application = this.getApplicationScore();
+    this.technicalSkills = this.getTechnicalSkillsScore();
+    this.scientificThinking = this.getScientificThinkingScore();
+    this.dataAnalysis = this.getDataAnalysisScore();
+    this.exploration = this.getExplorationScore();
 
-    if (this.appVersion === 'v1') {
-      this.application = this.getApplicationScore();
-      this.technicalSkills = this.getTechnicalSkillsScore();
-      this.scientificThinking = this.getScientificThinkingScore();
-      this.dataAnalysis = this.getDataAnalysisScore();
-      this.exploration = this.getExplorationScore();
-    } else {
-      this.inquiry = this.getInquiryScore();
-      this.plan = this.getPlanScore();
-      this.handling = this.getHandlingScore();
-      this.dataProcessing = this.getDataProcessingScore();
-      this.reasoning = this.getReasoningScore();
-      this.transfer = this.getTransferScore();
-    }
+    this.inquiry = this.getInquiryScore();
+    this.plan = this.getPlanScore();
+    this.handling = this.getHandlingScore();
+    this.dataProcessing = this.getDataProcessingScore();
+    this.reasoning = this.getReasoningScore();
+    this.transfer = this.getTransferScore();
 
     // should be last
     this.totalScore = this.getTotalScore();
   }
 
+  get appVersion() {
+    return this.inquiry?.questions > 0 ? 'v2' : 'v1';
+  }
   ///////////////////////////////////////////////////////////////////////////////
   private getApplicationScore = () => {
     let score: ScoreItem;
