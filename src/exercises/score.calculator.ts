@@ -37,17 +37,28 @@ const TECHNICAL_SKILLS_WEIGHT = CONNECTIONS_WEIGHT;
 const APPLICATION_WEIGHT = RESULTS_WEIGHT;
 const SCIENTIFIC_THINKING_WEIGHT = PREQUIZ_WEIGHT + COMPONENTS_WEIGHT;
 const DATA_ANALYSIS_WEIGHT = POSTQUIZ_WEIGHT;
-const INQUIRY_WEIGHT = BACKGROUNDINFO_WEIGHT + RESEARCH_WEIGHT + PREQUIZ_WEIGHT;
-const PLAN_WEIGHT = 7;
-const HANDLING_WEIGHT = 5;
-const REASONING_WEIGHT = 1;
-const DATA_PROCESSING_WEIGHT = 6;
 
 const TOTAL_WEIGHT =
   TECHNICAL_SKILLS_WEIGHT +
   APPLICATION_WEIGHT +
   SCIENTIFIC_THINKING_WEIGHT +
   DATA_ANALYSIS_WEIGHT;
+
+// 5Es
+const INQUIRY_WEIGHT = BACKGROUNDINFO_WEIGHT + RESEARCH_WEIGHT + PREQUIZ_WEIGHT;
+const PLAN_WEIGHT = 7;
+const HANDLING_WEIGHT = 5;
+const REASONING_WEIGHT = 1;
+const DATA_PROCESSING_WEIGHT = 6;
+const TRANSFER_WEIGHT = POSTQUIZ_WEIGHT;
+
+const TOTAL_5Es_WEIGHT =
+  INQUIRY_WEIGHT +
+  PLAN_WEIGHT +
+  HANDLING_WEIGHT +
+  REASONING_WEIGHT +
+  DATA_PROCESSING_WEIGHT +
+  TRANSFER_WEIGHT;
 
 const BADGE__PERCENTAGE = 100;
 export class ScoreCalculator {
@@ -70,13 +81,19 @@ export class ScoreCalculator {
     this.scientificThinking = this.getScientificThinkingScore();
     this.dataAnalysis = this.getDataAnalysisScore();
     this.exploration = this.getExplorationScore();
-    this.totalScore = this.getTotalScore();
     this.inquiry = this.getInquiryScore();
     this.plan = this.getPlanScore();
     this.handling = this.getHandlingScore();
     this.dataProcessing = this.getDataProcessingScore();
     this.reasoning = this.getReasoningScore();
     this.transfer = this.getTransferScore();
+
+    // should be last
+    this.totalScore = this.getTotalScore();
+  }
+
+  get appVersion() {
+    return this.inquiry?.questions > 0 ? 'v2' : 'v1';
   }
   ///////////////////////////////////////////////////////////////////////////////
   private getApplicationScore = () => {
@@ -411,7 +428,7 @@ export class ScoreCalculator {
       const EQMark = (equationCorrectAnswers / equation.questions.length) * 2; //Equation
 
       let gaFrqMark = 0;
-      const GAFRQQuestion = graphAnalaysis.questions.filter(
+      const GAFRQQuestion = graphAnalaysis?.questions?.filter(
         (c) => c.type === 'frq',
       );
 
@@ -428,7 +445,7 @@ export class ScoreCalculator {
         questions:
           graphType.questions.length +
           equation.questions.length +
-          graphAnalaysis.questions.length,
+          (graphAnalaysis?.questions?.length ?? 1),
         percentage: this.roundPercentage(percentage),
         errors: DATA_PROCESSING_WEIGHT - marks,
         duration,
@@ -513,6 +530,10 @@ export class ScoreCalculator {
   ///////////////////////////////////////////////////////////////////////////////
 
   private getTotalScore() {
+    console.log('version: ', this.appVersion);
+    if (this.appVersion === 'v2') {
+      return this.get5EsTotalScore();
+    }
     const questions =
       this.technicalSkills.questions +
       this.application.questions +
@@ -552,6 +573,48 @@ export class ScoreCalculator {
     };
     return score;
   }
+  private get5EsTotalScore() {
+    const questions =
+      this.inquiry?.questions +
+      this.handling?.questions +
+      this.plan?.questions +
+      this.reasoning?.questions +
+      this.dataProcessing?.questions +
+      this.transfer?.questions;
+
+    const marks =
+      this.inquiry.marks +
+      this.handling.marks +
+      this.plan.marks +
+      this.reasoning.marks +
+      this.dataProcessing.marks +
+      this.transfer.marks;
+    const percentage = (marks / TOTAL_5Es_WEIGHT) * 100;
+    const errors =
+      this.inquiry.errors +
+      this.handling.errors +
+      this.plan.errors +
+      this.reasoning.errors +
+      this.dataProcessing.errors +
+      this.transfer.errors;
+    const duration =
+      this.inquiry.duration +
+      this.handling.duration +
+      this.reasoning.duration +
+      this.plan.duration +
+      this.dataProcessing.duration +
+      this.transfer.duration;
+
+    const score: ScoreItem = {
+      questions,
+      percentage: this.roundPercentage(percentage),
+      errors,
+      duration,
+      marks,
+      weight: TOTAL_5Es_WEIGHT,
+    };
+    return score;
+  }
 
   get score() {
     const score: any = {
@@ -568,12 +631,20 @@ export class ScoreCalculator {
     !!this.reasoning && (score.reasoning = this.reasoning);
     !!this.transfer && (score.transfer = this.transfer);
 
+    if (this.totalScore.percentage >= 80) {
+      score.rank = Rank.PROFESSOR;
+    } else if (this.totalScore.percentage >= 60) {
+      score.rank = Rank.SENIOR;
+    } else if (this.totalScore.percentage >= 40) {
+      score.rank = Rank.JUNIOR;
+    } else if (this.totalScore.percentage >= 20) {
+      score.rank = Rank.SOPHOMORE;
+    } else {
+      score.rank = Rank.FRESHMAN;
+    }
     const criterias: any = getAchivementsCriterias(score);
     score.achievements = {
       criterias,
-    };
-    score.rank = {
-      title: 'Junior Scientist',
     };
     return score;
   }
@@ -596,16 +667,23 @@ export class ScoreCalculator {
 function getAchivementsCriterias(score: any) {
   const criterias: any = [];
 
+  console.log('score.inquiry', score.inquiry);
+  const inquiryAchievements = score.inquiry.achievements;
+  const planAchievements = score.plan.achievements;
+  const handlingAchievements = score.handling.achievements;
+  const dataProcessingAchievements = score.dataProcessing.achievements;
+  const reasoningAchievements = score.reasoning.achievements;
+  const transferAchievements = score.transfer.achievements;
   criterias.push({
     id: 'inquiry',
     subCriterias: [
       {
         id: 'studyPhenomenon',
-        mark: 3,
+        mark: inquiryAchievements.studyPhenomenon,
       },
       {
         id: 'explainResearch',
-        mark: 4,
+        mark: inquiryAchievements.explainResearch,
       },
     ],
   });
@@ -614,15 +692,15 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'proposeMethodology',
-        mark: 1,
+        mark: planAchievements.proposeMethodology,
       },
       {
         id: 'selectMaterial',
-        mark: 2,
+        mark: planAchievements.selectMaterial,
       },
       {
         id: 'outlineSteps',
-        mark: 2,
+        mark: planAchievements.outlineSteps,
       },
     ],
   });
@@ -631,11 +709,11 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'time',
-        mark: 1,
+        mark: handlingAchievements.time,
       },
       {
         id: 'accuracy',
-        mark: 1,
+        mark: handlingAchievements.accuracy,
       },
     ],
   });
@@ -644,11 +722,11 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'suitableVisualize',
-        mark: 1,
+        mark: dataProcessingAchievements.suitableVisualize,
       },
       {
         id: 'graphAnalysis',
-        mark: 3,
+        mark: dataProcessingAchievements.graphAnalysis,
       },
     ],
   });
@@ -657,7 +735,7 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'evaluateHypothesis',
-        mark: 1,
+        mark: reasoningAchievements.evaluateHypothesis,
       },
     ],
   });
@@ -666,9 +744,17 @@ function getAchivementsCriterias(score: any) {
     subCriterias: [
       {
         id: 'assesStudent',
-        mark: 2,
+        mark: transferAchievements.assesStudent,
       },
     ],
   });
   return criterias;
+}
+
+enum Rank {
+  'JUNIOR' = 'Junior scientist',
+  'SENIOR' = 'senior scientist',
+  'SOPHOMORE' = 'Sophomore scientist',
+  'FRESHMAN' = 'Freshman scientist',
+  'PROFESSOR' = 'professor scientist',
 }
