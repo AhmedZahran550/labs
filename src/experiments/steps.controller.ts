@@ -50,7 +50,6 @@ export class StepsController {
     @Param('stepId') stepId: string,
     @Body() updateStepDto: Step,
   ) {
-    console.log({ id, stepId, updateStepDto });
     await this.stepsService.update(id, stepId, updateStepDto);
   }
 

@@ -29,7 +29,6 @@ export class AuthService extends FirestoreService<
   }
 
   async authenticateWithLTI1(lti1Dto: LTI1Dto) {
-    console.log(lti1Dto);
     const token = await auth.createCustomToken('1', {
       roles: [Role.LEARNER, Role.USER],
       profile: {

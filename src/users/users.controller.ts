@@ -38,7 +38,6 @@ export class UsersController {
   @Patch(':id')
   patch(@Param('id') userId: string, @Body() userDto: UpdateUserDto) {
     userDto.id = userId;
-    console.log('userDto', userDto);
     return this.usersService.update(userId, userDto);
   }
 

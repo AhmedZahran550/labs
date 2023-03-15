@@ -36,10 +36,6 @@ export class ExercisesService extends FirestoreService<
   }
 
   async set(id: string, createExerciseDto: Omit<CreateExerciseDto, 'id'>) {
-    console.log(
-      'setting createExerciseDto',
-      JSON.stringify(createExerciseDto.user),
-    );
     const newDto = await super.set(id, createExerciseDto);
     try {
       const calc = new ScoreCalculator(newDto) as unknown as CreateScoreDto;

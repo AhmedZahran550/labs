@@ -27,7 +27,6 @@ export class ClientsController {
   @Get(':id')
   @Roles(Role.USER, Role.LEARNER)
   findOne(@Param('id') id: string) {
-    console.log('testing');
     return this.clientsService.findOne(id);
   }
 

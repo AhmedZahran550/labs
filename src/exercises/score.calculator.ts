@@ -530,7 +530,6 @@ export class ScoreCalculator {
   ///////////////////////////////////////////////////////////////////////////////
 
   private getTotalScore() {
-    console.log('version: ', this.appVersion);
     if (this.appVersion === 'v2') {
       return this.get5EsTotalScore();
     }
@@ -674,7 +673,6 @@ function getAchivementsCriterias(score: any) {
   const reasoningAchievements = score.reasoning.achievements;
   const transferAchievements = score.transfer.achievements;
 
-  console.log('score.inquiry', score);
   criterias.push({
     id: 'inquiry',
     subCriterias: [

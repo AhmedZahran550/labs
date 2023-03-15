@@ -35,7 +35,6 @@ describe('Cats', () => {
   // });
 
   it(`/GET user by id`, async () => {
-    console.log({ accessToken });
     const res = await request(app.getHttpServer())
       .get('/users')
       .set('Authorization', `Bearer ` + accessToken)

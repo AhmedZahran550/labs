@@ -45,7 +45,6 @@ export class AuthESEService extends FirestoreService<
       const customers = await this.customersService.findAll({
         filters: [{ field: 'parentId', value: 'ese' }],
       });
-      console.log(customers);
       if (customers.length === 0) {
         throw new BadRequestException('Invalid customer id');
       }
@@ -169,7 +168,6 @@ export class AuthESEService extends FirestoreService<
         { field: 'vCode', value: vCode },
       ],
     });
-    console.log(customers);
     if (!!customers && customers.length > 0) {
       return customers[0];
     }

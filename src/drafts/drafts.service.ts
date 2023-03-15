@@ -28,12 +28,6 @@ export class DraftsService extends FirestoreService<
     };
     // TODO convert to transaction
     const api = new FirestoreService(currentDraft.document.collectionName);
-    console.log({
-      document: currentDraft.document,
-      data: currentDraft.data,
-      draftId: currentDraft.id,
-      update: newDraft,
-    });
     await api.update(currentDraft.document.id, currentDraft.data);
     await this.update(currentDraft.id, newDraft);
   }

@@ -27,7 +27,6 @@ export class FirestoreService<T, R> {
         options.cache.key ?? this.collectionName,
       );
       if (cachedItems) {
-        console.log('getting data from cache');
         return cachedItems as T[];
       }
     }

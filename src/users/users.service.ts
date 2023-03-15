@@ -97,12 +97,10 @@ export class UsersService {
     }
 
     if (Object.keys(properties).length > 0) {
-      console.log('updating properties', properties);
       await auth.updateUser(id, properties);
     }
     const authUser = await auth.getUser(id);
     const customClaims = authUser.customClaims;
-    console.log('customClaims', customClaims);
     const profile = {
       ...customClaims.profile,
     };
@@ -116,7 +114,6 @@ export class UsersService {
       profile,
     });
 
-    console.log(userDto);
     delete (userDto as any).timestamp;
     const newDto = JSON.parse(JSON.stringify(userDto));
     await this.collection.doc(id).update(newDto);

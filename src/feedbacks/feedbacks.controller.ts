@@ -44,7 +44,6 @@ export class FeedbacksController {
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    console.log('remove');
     return this.feedbacksService.remove(id);
   }
 }
