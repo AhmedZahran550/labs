@@ -17,6 +17,7 @@ import {
   ActionType,
   CreateScoreActionsDto,
 } from './dto/create-score-actions.dto';
+import { CreateScoreMarksDto } from './dto/create-score-marks-dto';
 
 @Controller('scores')
 @Roles(Role.ADMIN)
@@ -60,5 +61,15 @@ export class ScoresController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.scoresService.remove(id);
+  }
+
+  @Roles(Role.INSTRUCTOR)
+  @Post(':id/marks')
+  @HttpCode(200)
+  updateMarks(
+    @Param('id') id: string,
+    @Body() scoreMarksDto: CreateScoreMarksDto,
+  ) {
+    return this.scoresService.updateMarks(scoreMarksDto);
   }
 }
