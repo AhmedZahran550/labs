@@ -31,7 +31,7 @@ export class CreateScoreMarksDto {
   @IsArray()
   @IsNotEmpty()
   @Type(() => ScoreQuestion)
-  excercise: ScoreQuestion[];
+  research: ScoreQuestion[];
 
   @ValidateNested({ each: true })
   @IsArray()
