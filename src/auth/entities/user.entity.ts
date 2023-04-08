@@ -1,4 +1,5 @@
 import { Role } from 'src/auth/auth.model';
+import { Policy } from '../policies.types';
 
 export enum Gender {
   male = 'male',
@@ -9,7 +10,7 @@ export class UserCustomer {
   id: string;
   name?: string;
 }
-export interface User {
+export class User {
   id: string;
   uid?: string;
   password: string;
@@ -23,5 +24,8 @@ export interface User {
   customer: UserCustomer;
   disabled: boolean;
   expireAt: number;
-  get displayName();
+  get displayName() {
+    return this.firstName + ' ' + this.lastName;
+  }
+  policies: Policy[];
 }

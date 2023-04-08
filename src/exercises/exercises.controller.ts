@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
-import { User } from '../users/entities/user.entity';
+import { User } from '../auth/entities/user.entity';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ExercisesService } from './exercises.service';

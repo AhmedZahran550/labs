@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { firestore as Firestore } from 'firebase-admin';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
-import { User } from '../../users/entities/user.entity';
+import { User } from '../../auth/entities/user.entity';
 import { firestore } from '../../firebase';
 import { Page, PageDto } from './page.dto';
 

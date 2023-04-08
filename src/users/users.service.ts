@@ -14,7 +14,7 @@ export class UsersService {
 
   async findAll(pageDto: PageDto) {
     try {
-      const dbUsers = await this.collection.get();
+      const dbUsers = await this.collection.limit(100).get();
       return dbUsers.docs.map(this.mapper);
     } catch (error) {
       console.error(error);
@@ -57,10 +57,12 @@ export class UsersService {
       };
 
       !!createUserDto.expireAt && (profile.expireAt = createUserDto.expireAt);
-      await auth.setCustomUserClaims(record.uid, {
+      const claims: any = {
         roles: createUserDto.roles,
         profile,
-      });
+      };
+      !!createUserDto.policies && (claims.policies = createUserDto.policies);
+      await auth.setCustomUserClaims(record.uid, claims);
       const timestamp = Timestamp.now();
       const userDoc = {
         id: record.uid,
@@ -104,6 +106,7 @@ export class UsersService {
     const profile = {
       ...customClaims.profile,
     };
+    !!userDto.policies && (customClaims.policies = userDto.policies);
     !!userDto.roles && (customClaims.roles = userDto.roles);
     !!userDto.customer && (profile.customer = userDto.customer);
     !!userDto.expireAt && (profile.expireAt = userDto.expireAt);

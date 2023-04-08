@@ -1,7 +1,7 @@
 import { Body, Controller, Headers, Post } from '@nestjs/common';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
-import { User } from '../users/entities/user.entity';
+import { User } from '../auth/entities/user.entity';
 import { AnalyticsService } from './analytics.service';
 import { CreateAnalyticsDto } from './dto/create-analytics.dto';
 

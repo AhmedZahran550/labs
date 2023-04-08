@@ -14,7 +14,7 @@ import { UpdateExerciseDto } from 'src/exercises/dto/update-exercise.dto';
 import { ExercisesService } from 'src/exercises/exercises.service';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
-import { User } from '../users/entities/user.entity';
+import { User } from '../auth/entities/user.entity';
 
 @Controller('courses/:courseId/exercises')
 @Roles(Role.ADMIN)

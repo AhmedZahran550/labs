@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
 import { AuthUser, Roles } from 'src/auth/decorator';
-import { User } from 'src/users/entities/user.entity';
+import { User } from 'src/auth/entities/user.entity';
 import { DraftsService } from './drafts.service';
 import { CreateDraftDto } from './dto/create-draft.dto';
 import { UpdateDraftDto } from './dto/update-draft.dto';

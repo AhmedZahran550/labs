@@ -13,8 +13,9 @@ import {
   Matches,
   ValidateNested,
 } from 'class-validator';
-import { User } from 'src/users/entities/user.entity';
+import { User } from 'src/auth/entities/user.entity';
 import { Role } from '../auth.model';
+import { Policy } from '../policies.types';
 
 export enum Gender {
   male = 'male',
@@ -26,7 +27,7 @@ export class UserCustomer {
   @Length(4, 50)
   id: string;
 }
-export class CreateUserDto implements User {
+export class CreateUserDto {
   @IsOptional()
   @IsString()
   id: string;
@@ -80,6 +81,10 @@ export class CreateUserDto implements User {
   @IsOptional()
   @IsNumber()
   expireAt: number;
+
+  @IsOptional()
+  @IsNumber()
+  policies: Policy[];
 
   get displayName() {
     return this.firstName + ' ' + this.lastName;

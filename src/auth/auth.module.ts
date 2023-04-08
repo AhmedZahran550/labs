@@ -10,8 +10,11 @@ import { AuthService } from './auth.service';
 import { FirebaseAuthStrategy } from './firebase-auth.strategy';
 import { FirebaseAuthGuard } from './guard';
 import { RolesGuard } from './guard/roles.guard';
+import { PoliciesGuard } from './guard/policies.guard';
+import { CaslAbilityFactory } from './casl-ability.factory';
 
 @Module({
+  exports: [CaslAbilityFactory],
   imports: [
     UsersModule,
     CustomersModule,
@@ -21,6 +24,7 @@ import { RolesGuard } from './guard/roles.guard';
   controllers: [AuthController],
   providers: [
     FirebaseAuthStrategy,
+    CaslAbilityFactory,
     {
       provide: APP_GUARD,
       useExisting: FirebaseAuthGuard,
@@ -30,7 +34,12 @@ import { RolesGuard } from './guard/roles.guard';
       provide: APP_GUARD,
       useExisting: RolesGuard,
     },
+    {
+      provide: APP_GUARD,
+      useExisting: PoliciesGuard,
+    },
     RolesGuard,
+    PoliciesGuard,
     AuthService,
     AuthESEService,
   ],

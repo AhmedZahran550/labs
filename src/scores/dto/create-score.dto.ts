@@ -2,7 +2,7 @@ import { Type } from 'class-transformer';
 import { IsNotEmpty, IsNumber, ValidateNested } from 'class-validator';
 import { Course } from 'src/courses/entities/course.entity';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
-import { User } from 'src/users/entities/user.entity';
+import { User } from 'src/auth/entities/user.entity';
 
 export class ScoreSummary {
   @IsNumber()
