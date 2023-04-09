@@ -4,7 +4,7 @@ import { DocumentSnapshot } from 'firebase-admin/firestore';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { mapError } from '../common/firebaseErrors';
 import { PageDto } from '../common/paging/page.dto';
-import { auth, firestore, Timestamp } from '../firebase';
+import { Timestamp, auth, firestore } from '../firebase';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 const USERS = 'users';
@@ -25,9 +25,13 @@ export class UsersService {
   async findOne(id: string) {
     try {
       const userDoc = await this.collection.doc(id).get();
-      return this.mapper(userDoc);
+      if (userDoc.exists) {
+        const user = this.mapper(userDoc);
+        return user;
+      }
     } catch (error) {
-      console.error(error);
+      // console.error(error);
+      throw error;
     }
   }
 

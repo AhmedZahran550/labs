@@ -2,6 +2,7 @@ import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { IS_PUBLIC_KEY } from 'src/auth/decorator';
+import { mockUser } from './mock.auth.strategy';
 
 export class MockAuthGuard extends AuthGuard('firebase-auth') {
   constructor(private reflector: Reflector) {
@@ -12,6 +13,7 @@ export class MockAuthGuard extends AuthGuard('firebase-auth') {
     //   context.getHandler(),
     //   context.getClass(),
     // ]);
+    context.switchToHttp().getRequest().user = mockUser;
     return true;
     // return super.canActivate(context);
   }

@@ -14,18 +14,19 @@ export const PORT = process.env.PORT ?? 3000;
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix(GLOBAL_PREFIX);
+
   registerGlobals(app);
   if (
     process.env.NODE_ENV === 'production' ||
     process.env.NODE_ENV === 'staging' ||
     process.env.NODE_ENV === 'develop'
   ) {
+    app.use(helmet());
     await app.listen(PORT);
   }
 }
 
 export function registerGlobals(app: INestApplication) {
-  app.use(helmet());
   if (process.env.CORS_ALLOW_LIST) {
     app.enableCors({
       origin: process.env.CORS_ALLOW_LIST.split(','),

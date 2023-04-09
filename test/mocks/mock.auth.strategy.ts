@@ -1,16 +1,25 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import { Strategy } from 'passport-firebase-jwt';
+import { ExtractJwt, Strategy } from 'passport-firebase-jwt';
 @Injectable()
 export class MockAuthStrategy extends PassportStrategy(
   Strategy,
   'firebase-auth',
 ) {
   constructor() {
-    super();
-    console.log('constructor');
+    super({
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+    });
   }
   async validate(token: string) {
-    return { id: '123' };
+    return mockUser;
   }
 }
+
+export const mockUser = {
+  id: '1',
+  customer: {
+    id: '1',
+  },
+  roles: ['admin', 'instructor', 'learner'],
+};
