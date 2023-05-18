@@ -13,13 +13,25 @@ import {
   Matches,
   ValidateNested,
 } from 'class-validator';
-import { User } from 'src/auth/entities/user.entity';
 import { Role } from '../auth.model';
-import { Policy } from '../policies.types';
+import { Policy, PolicyAction, Subject } from '../policies.types';
 
 export enum Gender {
   male = 'male',
   female = 'female',
+}
+
+class UserPolicy implements Policy {
+  @IsArray()
+  @IsEnum(Subject, { each: true })
+  subjects: Subject[];
+
+  @IsEnum(PolicyAction)
+  action: PolicyAction;
+
+  @IsString()
+  @IsOptional()
+  type?: 'allow' | 'deny';
 }
 
 export class UserCustomer {
@@ -82,9 +94,10 @@ export class CreateUserDto {
   @IsNumber()
   expireAt: number;
 
+  @ValidateNested({ each: true })
   @IsOptional()
-  @IsNumber()
-  policies: Policy[];
+  @Type(() => UserPolicy)
+  policies: UserPolicy[];
 
   get displayName() {
     return this.firstName + ' ' + this.lastName;

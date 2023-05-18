@@ -13,8 +13,8 @@ import { IsNotEmptyPayload } from '@decorators/notEmpty.decorator';
 import { CustomersService } from './customers.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
-import { Policies } from 'src/auth/decorator/policies.decorator';
-import { PolicyAction } from 'src/auth/policies.types';
+// import { Policies } from 'src/auth/decorator/policies.decorator';
+// import { PolicyAction, Subject } from 'src/auth/policies.types';
 
 @Controller('customers')
 @Roles(Role.ADMIN)
@@ -32,6 +32,7 @@ export class CustomersController {
   }
 
   @Get(':id')
+  // @Policies({ action: PolicyAction.Get, subject: Subject.customer })
   findOne(@Param('id') id: string) {
     return this.customersService.findOne(id);
   }

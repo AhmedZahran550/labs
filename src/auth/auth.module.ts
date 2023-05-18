@@ -5,13 +5,12 @@ import { CoursesModule } from 'src/courses/courses.module';
 import { CustomersModule } from 'src/customers/customers.module';
 import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
-import { AuthESEService } from './auth.ese.service';
 import { AuthService } from './auth.service';
+import { CaslAbilityFactory } from './casl-ability.factory';
 import { FirebaseAuthStrategy } from './firebase-auth.strategy';
 import { FirebaseAuthGuard } from './guard';
-import { RolesGuard } from './guard/roles.guard';
 import { PoliciesGuard } from './guard/policies.guard';
-import { CaslAbilityFactory } from './casl-ability.factory';
+import { RolesGuard } from './guard/roles.guard';
 
 @Module({
   exports: [CaslAbilityFactory],
@@ -41,7 +40,6 @@ import { CaslAbilityFactory } from './casl-ability.factory';
     RolesGuard,
     PoliciesGuard,
     AuthService,
-    AuthESEService,
   ],
 })
 export class AuthModule {}

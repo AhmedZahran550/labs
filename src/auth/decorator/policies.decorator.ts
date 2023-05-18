@@ -1,7 +1,6 @@
 import { SetMetadata } from '@nestjs/common';
 import {
   AppAbility,
-  Policy,
   PolicyAction,
   PolicyHandler,
   Subject,

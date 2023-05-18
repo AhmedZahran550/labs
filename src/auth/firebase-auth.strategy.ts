@@ -30,10 +30,12 @@ export class FirebaseAuthStrategy extends PassportStrategy(
 
       // if(firebaseUser.)
       const roles: string[] = firebaseUser?.roles ?? [];
+      const policies: string[] = firebaseUser?.policies ?? [];
       const newUser = {
         ...firebaseUser,
         id: firebaseUser.uid,
         roles,
+        policies,
         ...firebaseUser.profile,
       };
       if (firebaseUser.profile.customer) {
