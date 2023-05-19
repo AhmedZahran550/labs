@@ -41,7 +41,9 @@ export class ExercisesController {
     @Param('id') id: string,
     @AnyValidBody() createExerciseDto: CreateExerciseDto,
     @AuthUser() user: User,
+    @Headers('sessionId') sessionId: string,
   ) {
+    createExerciseDto.sessionId = sessionId;
     return this.exercisesService.set(
       id,
       this.addUserData(createExerciseDto, user),

@@ -31,7 +31,7 @@ class AppData {
 export class CreateAnalyticsDto {
   @IsString()
   @IsIn(types)
-  type: typeof types[number];
+  type: (typeof types)[number];
 
   @IsString()
   name: string;

@@ -57,7 +57,10 @@ export class ExercisesService extends FirestoreService<
           name,
         },
       };
-      this.scoresService.set(scoreId, scoreDto);
+      this.scoresService.set(scoreId, {
+        ...scoreDto,
+        sessionId: createExerciseDto.sessionId,
+      } as CreateScoreDto);
     } catch (error) {
       console.error(error);
     }

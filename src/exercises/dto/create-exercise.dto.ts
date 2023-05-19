@@ -228,4 +228,6 @@ export class CreateExerciseDto {
   extras?: Extras;
 
   user: User;
+
+  sessionId: string;
 }
