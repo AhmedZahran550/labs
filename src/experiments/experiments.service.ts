@@ -1,16 +1,14 @@
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import {
   BadRequestException,
-  CacheInterceptor,
-  CACHE_MANAGER,
   Inject,
   Injectable,
   NotFoundException,
-  UseInterceptors,
 } from '@nestjs/common';
 import { Cache } from 'cache-manager';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
-import { CustomersService } from 'src/customers/customers.service';
 import { User } from 'src/auth/entities/user.entity';
+import { CustomersService } from 'src/customers/customers.service';
 import { ApiUtil } from '../common/apiUtil';
 import { mapError } from '../common/firebaseErrors';
 import { firestore } from '../firebase';
@@ -46,7 +44,6 @@ const capacitors: Capacitor[] = [
 const EXPERIEMENTS = 'experiments';
 const EXPERIMENTS_CACHE_KEY = 'experiments';
 @Injectable()
-@UseInterceptors(CacheInterceptor)
 export class ExperimentsService {
   collection = firestore.collection(EXPERIEMENTS);
 

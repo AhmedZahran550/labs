@@ -1,7 +1,6 @@
 import { EmailService } from '@common/email.service';
 import { FirestoreService } from '@common/firestore.service';
-import { CACHE_MANAGER, Inject, Injectable } from '@nestjs/common';
-import { Cache } from 'cache-manager';
+import { Inject, Injectable } from '@nestjs/common';
 import { CoursesService } from 'src/courses/courses.service';
 import { CustomersService } from 'src/customers/customers.service';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
@@ -9,7 +8,8 @@ import { LTI1Dto } from '../auth/dto';
 import { auth } from '../firebase';
 import { Role } from './auth.model';
 import { CreateUserDto } from './dto/create-user.dto';
-
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Cache } from 'cache-manager';
 const USERS = 'users';
 
 const USERS_CACHE_KEY = 'users';

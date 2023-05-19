@@ -12,7 +12,6 @@ const DEFAULT_CACHE_TTL = 1000 * 60 * 5;
 
 export class FirestoreService<T, R> {
   collection: CollectionReference<DocumentData>;
-  // private readonly cacheManager: Cache;
 
   constructor(
     public readonly collectionName: string,
