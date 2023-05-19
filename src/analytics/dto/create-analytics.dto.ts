@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsArray,
   IsEnum,
   IsIn,
   IsNotEmpty,
@@ -51,4 +52,11 @@ export class CreateAnalyticsDto {
   userId: string;
 
   sessionId: string;
+}
+
+export class CreateAnalyticsDtoList {
+  @ValidateNested({ each: true })
+  @IsArray()
+  @Type(() => CreateAnalyticsDto)
+  items: CreateAnalyticsDto[];
 }

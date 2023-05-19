@@ -3,7 +3,10 @@ import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { User } from '../auth/entities/user.entity';
 import { AnalyticsService } from './analytics.service';
-import { CreateAnalyticsDto } from './dto/create-analytics.dto';
+import {
+  CreateAnalyticsDto,
+  CreateAnalyticsDtoList,
+} from './dto/create-analytics.dto';
 
 @Controller('analytics')
 @Roles(Role.USER)
@@ -19,5 +22,33 @@ export class AnalyticsController {
     createAnalyticsDto.userId = (user as any).uid;
     createAnalyticsDto.sessionId = sessionId;
     return this.analyticsService.create(createAnalyticsDto);
+  }
+
+  @Post('/batch')
+  createBatch(
+    @Body() createAnalyticsDtoList: CreateAnalyticsDtoList,
+    @AuthUser() user: User,
+    @Headers('sessionId') sessionId: string,
+  ) {
+    try {
+      const dtoList = createAnalyticsDtoList.items.map((dto) =>
+        this.addMetadata(dto, user, sessionId),
+      );
+      return this.analyticsService.batchCreate(
+        JSON.parse(JSON.stringify(dtoList)),
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  private addMetadata(
+    createAnalyticsDto: CreateAnalyticsDto,
+    user: User,
+    sessionId: string,
+  ) {
+    createAnalyticsDto.userId = (user as any).uid;
+    createAnalyticsDto.sessionId = sessionId;
+    return createAnalyticsDto;
   }
 }

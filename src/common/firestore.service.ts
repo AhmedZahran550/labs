@@ -22,7 +22,7 @@ export class FirestoreService<T, R> {
   }
 
   async findAll(options?: APIOptions) {
-    if (options?.cache && options.cache?.enabled) {
+    if (!!options?.cache?.enabled) {
       const cachedItems = await this.cacheManager.get(
         options.cache.key ?? this.collectionName,
       );
@@ -52,19 +52,23 @@ export class FirestoreService<T, R> {
     if (doc.exists) return this.mapper(doc);
   }
 
-  async create(createDto: Omit<T, 'id'>) {
+  async create(createDto: Omit<T, 'id'>, options?: APIOptions) {
     const serializedObj = JSON.parse(JSON.stringify(createDto));
     const timestamp = Timestamp.now();
     const doc = await this.collection.add({ ...serializedObj, timestamp });
-    !!this.cacheManager && (await this.cacheManager.del(this.collectionName));
+    !!this.cacheManager &&
+      !!options?.cache?.enabled &&
+      (await this.cacheManager.del(this.collectionName));
     return { ...createDto, id: doc.id } as T;
   }
 
-  async set(id: string, createDto: T) {
+  async set(id: string, createDto: T, options?: APIOptions) {
     const timestamp = Timestamp.now();
     const serializedObj = JSON.parse(JSON.stringify(createDto));
     await this.collection.doc(id).set({ ...serializedObj, timestamp });
-    !!this.cacheManager && (await this.cacheManager?.del(this.collectionName));
+    !!this.cacheManager &&
+      !!options?.cache?.enabled &&
+      (await this.cacheManager?.del(this.collectionName));
     return { ...createDto, id };
   }
 
@@ -102,6 +106,21 @@ export class FirestoreService<T, R> {
         );
       }
     return obj as T;
+  }
+
+  async batchCreate(dtoList: T[]) {
+    // Get a new write batch
+    try {
+      const batch = firestore.batch();
+      console.log('batchCreate', dtoList);
+      const timestamp = Timestamp.now();
+      for (const dto of dtoList) {
+        batch.create(this.collection.doc(), { ...dto, timestamp });
+      }
+      await batch.commit();
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   private getCollection(options?: APIOptions) {
