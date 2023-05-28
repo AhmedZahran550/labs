@@ -13,7 +13,7 @@ export class SurveysService extends FirestoreService<
   constructor() {
     super(SURVEYS);
   }
-  async addAnswers(id: string, answersDto: CreateAnswersDto) {
-    await this.update(id, answersDto);
-  }
+  // async addAnswers(id: string, answersDto: CreateAnswersDto) {
+  //   await this.set(id, answersDto);
+  // }
 }

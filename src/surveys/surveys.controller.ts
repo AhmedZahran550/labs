@@ -47,6 +47,6 @@ export class SurveysController {
   @Post(':id/answers')
   @Roles(Role.USER)
   addAnswers(@Param('id') id: string, @Body() answersDto: CreateAnswersDto) {
-    return this.surveysService.addAnswers(id, answersDto);
+    return this.surveysService.set(id, answersDto);
   }
 }
