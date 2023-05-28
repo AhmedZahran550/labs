@@ -35,6 +35,10 @@ export class Experiment {
     ];
   };
 
+  survey: {
+    id: string;
+  };
+
   metadata: {
     inputValidation?: [
       {

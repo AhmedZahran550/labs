@@ -17,6 +17,7 @@ import { CreateExperimentDto } from './dto/create-experiment.dto';
 import { UpdateExperimentDto } from './dto/update-experiment.dto';
 import { Experiment } from './entities/experiment.entity';
 import { StepsService } from './steps.service';
+import { v4 as uuid } from 'uuid';
 
 export interface VariableItem {
   id: string;
@@ -86,8 +87,8 @@ export class ExperimentsService {
     const expDoc = await this.collection.doc(id).get();
     if (expDoc.exists) {
       let exp = this.mapper(expDoc);
-      const steps = await this.stepsService.findAll(id);
-      exp.steps = steps;
+      // const steps = await this.stepsService.findAll(id);
+      // exp.steps = steps;
       const customerId = user.customer?.id;
       if (user && customerId) {
         try {
@@ -184,6 +185,10 @@ export class ExperimentsService {
       },
     }));
     exp.componentsKeys = components;
+    if (exp.survey) {
+      const uid = uuid();
+      exp.survey.id = uid;
+    }
     delete (exp as any).metadata;
     return exp;
 
