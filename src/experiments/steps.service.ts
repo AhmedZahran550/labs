@@ -89,6 +89,7 @@ export class StepsService {
         delete step.summaryAr;
         delete step.summaryEn;
         delete step.narration;
+        delete step.summary;
         delete step.details;
         step = {
           ...step,
