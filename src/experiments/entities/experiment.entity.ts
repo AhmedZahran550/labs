@@ -99,6 +99,19 @@ export class Experiment {
   ads: {
     scenes: AdScene[];
   };
+
+  accessibility?: {
+    enabled: boolean;
+    tobii?: {
+      enabled: boolean;
+    };
+    voiceCommand?: {
+      enabled: boolean;
+    };
+  };
+  codingSkills?: boolean;
+
+  programming?: any;
 }
 
 export interface AdScene {

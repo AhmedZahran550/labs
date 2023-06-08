@@ -70,4 +70,9 @@ export class CreateCustomerDto {
   experiment: Partial<Experiment>;
 
   vCode: string;
+
+  customerConfiguration?: {
+    accessibility?: Experiment['accessibility'];
+    codingSkills?: Experiment['codingSkills'];
+  };
 }

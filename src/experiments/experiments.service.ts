@@ -8,7 +8,9 @@ import {
 import { Cache } from 'cache-manager';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
 import { User } from 'src/auth/entities/user.entity';
+import { CoursesService } from 'src/courses/courses.service';
 import { CustomersService } from 'src/customers/customers.service';
+import { v4 as uuid } from 'uuid';
 import { ApiUtil } from '../common/apiUtil';
 import { mapError } from '../common/firebaseErrors';
 import { firestore } from '../firebase';
@@ -16,8 +18,6 @@ import { ApiOptionsDto } from './dto/api-options.dto';
 import { CreateExperimentDto } from './dto/create-experiment.dto';
 import { UpdateExperimentDto } from './dto/update-experiment.dto';
 import { Experiment } from './entities/experiment.entity';
-import { StepsService } from './steps.service';
-import { v4 as uuid } from 'uuid';
 
 export interface VariableItem {
   id: string;
@@ -49,7 +49,7 @@ export class ExperimentsService {
   collection = firestore.collection(EXPERIEMENTS);
 
   constructor(
-    private readonly stepsService: StepsService,
+    // private readonly coursesService: CoursesService,
     private readonly customersService: CustomersService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
@@ -86,30 +86,20 @@ export class ExperimentsService {
   async findOne(id: string, options?: ApiOptionsDto, user?: User) {
     const expDoc = await this.collection.doc(id).get();
     if (expDoc.exists) {
-      let exp = this.mapper(expDoc);
-      // const steps = await this.stepsService.findAll(id);
-      // exp.steps = steps;
-      const customerId = user.customer?.id;
-      if (user && customerId) {
-        try {
-          const customer = await this.customersService.findOne(customerId);
-          if (customer?.ads) {
-            (exp as any).ads = customer.ads;
-          }
-          if (customer?.experiment) {
-            exp = {
-              ...exp,
-              ...customer.experiment,
-            };
-          }
-        } catch (error) {}
-      }
+      const exp = this.mapper(expDoc);
+
+      const updatedExp = await this.updateExpWithOptions(exp, user);
+
       if (options?.fields) {
-        return ApiUtil.filterFields<Experiment>(exp, options?.fields);
+        return ApiUtil.filterFields<Experiment>(updatedExp, options?.fields);
       }
 
       return exp;
     }
+  }
+  private async updateExpWithOptions(exp: Experiment, user: User) {
+    const updatedExp = await this.updateExpWithCustOptions(exp, user);
+    return await this.updateExpWithCourseOptions(updatedExp, user);
   }
 
   async update(id: string, updateExperimentDto: UpdateExperimentDto) {
@@ -269,5 +259,53 @@ export class ExperimentsService {
       newText = newText.replace(regex, item.to);
     }
     return newText;
+  }
+
+  private async updateExpWithCustOptions(exp: Experiment, user: User) {
+    const custId = user.customer?.id;
+    console.log({ custId });
+    if (user && custId) {
+      try {
+        let updatedExp = { ...exp };
+        const customer = await this.customersService.findOne(custId);
+        if (customer?.ads) {
+          (updatedExp as any).ads = customer.ads;
+        }
+        if (customer?.experiment) {
+          updatedExp = {
+            ...exp,
+            ...customer.experiment,
+          };
+        }
+        if (customer.customerConfiguration?.accessibility) {
+          const acc = customer.customerConfiguration?.accessibility;
+          if (!acc.enabled) {
+            delete (updatedExp as any).accessibility;
+          } else {
+            updatedExp.accessibility = acc;
+          }
+        }
+        if (customer.customerConfiguration?.codingSkills === false) {
+          delete updatedExp.programming;
+        }
+        return updatedExp;
+      } catch (error) {
+        return exp;
+      }
+    }
+  }
+
+  private async updateExpWithCourseOptions(exp: Experiment, user: User) {
+    const custId = user.customer?.id;
+    console.log({ custId });
+    if (user && custId) {
+      try {
+        const updatedExp = { ...exp };
+
+        return updatedExp;
+      } catch (error) {
+        return exp;
+      }
+    }
   }
 }
