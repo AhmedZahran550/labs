@@ -152,6 +152,12 @@ export interface Step {
   // name: string;
   summaryEn: string;
   summaryAr: string;
+  summary?: {
+    text: {
+      en: string;
+      ar: string;
+    };
+  };
   modes: {
     test: any;
   };
