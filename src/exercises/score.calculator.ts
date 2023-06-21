@@ -271,9 +271,14 @@ export class ScoreCalculator {
   };
   ///////////////////////////////////////////////////////////////////////////////
   private getInquiryScore = () => {
-    let score: ScoreItem;
+    let score: ScoreItem = emptyScore;
+
     try {
+      if (!this.exercise.research) {
+        return score;
+      }
       const backgroundInfo = this.exercise.backgroundInfo;
+
       const research = this.exercise.research;
       const preQuiz = this.exercise.preQuiz.questions; //Getting Pre-quiz Questions
 
@@ -415,8 +420,12 @@ export class ScoreCalculator {
   };
   ///////////////////////////////////////////////////////////////////////////////
   private getDataProcessingScore = () => {
-    let score: ScoreItem;
+    let score: ScoreItem = emptyScore;
+
     try {
+      if (!this.exercise.graphType) {
+        return score;
+      }
       const graphType = this.exercise.graphType;
       const equation = this.exercise.equation;
       const graphAnalaysis = this.exercise.graphAnalysis;
@@ -617,6 +626,7 @@ export class ScoreCalculator {
 
   get score() {
     const score: any = {
+      application: this.application,
       technicalSkills: this.technicalSkills,
       scientificThinking: this.scientificThinking,
       dataAnalysis: this.dataAnalysis,
