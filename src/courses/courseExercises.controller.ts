@@ -20,7 +20,7 @@ import { CoursesService } from './courses.service';
 @Controller('courses/:courseId/exercises')
 @Roles(Role.ADMIN)
 export class ExercisesController {
-  constructor(private readonly exercisesService: ExercisesService , private readonly _CoursesService:CoursesService) {}
+  constructor(private readonly exercisesService: ExercisesService) {}
 
   // @Get(':exerciseId')
   // @UseNotFoundInterceptor()
@@ -74,12 +74,11 @@ export class ExercisesController {
   @Get('/:exerciseId/score')
   @UseNotFoundInterceptor()
   @Roles(Role.USER)
- async getScore(
+  getScore(
     @Param('courseId') courseId: string,
     @Param('exerciseId') exerciseId: string,
   ) {
-    const weights =(await this._CoursesService.findOne(courseId)).weights
-    return this.exercisesService.getScore(exerciseId,weights);
+    return this.exercisesService.getScore(exerciseId,courseId);
   }
 
   private addUserData(obj: any, user?: User) {
