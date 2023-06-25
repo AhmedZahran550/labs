@@ -10,8 +10,11 @@ import {
 import { ComponentsService } from './components.service';
 import { CreateComponentDto } from './dto/create-component.dto';
 import { UpdateComponentDto } from './dto/update-component.dto';
+import { Roles } from 'src/auth/decorator';
+import { Role } from 'src/auth/auth.model';
 
 @Controller('components')
+@Roles(Role.ADMIN)
 export class ComponentsController {
   constructor(private readonly componentsService: ComponentsService) {}
 
@@ -21,11 +24,13 @@ export class ComponentsController {
   }
 
   @Get()
+  @Roles(Role.USER)
   findAll() {
     return this.componentsService.findAll();
   }
 
   @Get(':id')
+  @Roles(Role.USER)
   findOne(@Param('id') id: string) {
     return this.componentsService.findOne(id);
   }
