@@ -1,7 +1,7 @@
 import { AllExceptionsFilter } from '@filters/exception.filter';
 import { LoggingInterceptor } from '@interceptors/logger.interceptor';
 import { LoggerMiddleware } from '@middlewares/logger.middleware';
-import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
+// import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import { CacheModule } from '@nestjs/cache-manager';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -20,7 +20,7 @@ import { UsersModule } from './users/users.module';
 
 import { DraftsModule } from './drafts/drafts.module';
 import { FeedbacksModule } from './feedbacks/feedbacks.module';
-import { MailerModule } from '@nestjs-modules/mailer';
+// import { MailerModule } from '@nestjs-modules/mailer';
 import { ScoresModule } from './scores/scores.module';
 import { ReportsModule } from './reports/reports.module';
 import { QueriesModule } from './queries/queries.module';
@@ -45,16 +45,16 @@ import { QueriesModule } from './queries/queries.module';
     SurveysModule,
     FeedbacksModule,
     DraftsModule,
-    MailerModule.forRoot({
-      transport: process.env.SMTP_TRANSPORT,
-      template: {
-        dir: __dirname + '/templates',
-        adapter: new HandlebarsAdapter(),
-        options: {
-          strict: true,
-        },
-      },
-    }),
+    // MailerModule.forRoot({
+    //   transport: process.env.SMTP_TRANSPORT,
+    //   template: {
+    //     dir: __dirname + '/templates',
+    //     adapter: new HandlebarsAdapter(),
+    //     options: {
+    //       strict: true,
+    //     },
+    //   },
+    // }),
     ScoresModule,
     ReportsModule,
     QueriesModule,

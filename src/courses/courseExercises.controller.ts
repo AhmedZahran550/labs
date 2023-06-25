@@ -15,11 +15,12 @@ import { ExercisesService } from 'src/exercises/exercises.service';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { User } from '../auth/entities/user.entity';
+import { CoursesService } from './courses.service';
 
 @Controller('courses/:courseId/exercises')
 @Roles(Role.ADMIN)
 export class ExercisesController {
-  constructor(private readonly exercisesService: ExercisesService) {}
+  constructor(private readonly exercisesService: ExercisesService , private readonly _CoursesService:CoursesService) {}
 
   // @Get(':exerciseId')
   // @UseNotFoundInterceptor()
@@ -73,11 +74,12 @@ export class ExercisesController {
   @Get('/:exerciseId/score')
   @UseNotFoundInterceptor()
   @Roles(Role.USER)
-  getScore(
+ async getScore(
     @Param('courseId') courseId: string,
     @Param('exerciseId') exerciseId: string,
   ) {
-    return this.exercisesService.getScore(exerciseId);
+    const weights =(await this._CoursesService.findOne(courseId)).weights
+    return this.exercisesService.getScore(exerciseId,weights);
   }
 
   private addUserData(obj: any, user?: User) {

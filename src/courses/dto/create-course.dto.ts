@@ -35,4 +35,9 @@ export class CreateCourseDto {
   @IsObject()
   @Type(() => CourseUser)
   user: CourseUser;
+
+  @IsOptional()
+  @IsObject()
+  weights: object ;
+
 }

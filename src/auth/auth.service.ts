@@ -1,4 +1,4 @@
-import { EmailService } from '@common/email.service';
+// import { EmailService } from '@common/email.service';
 import { FirestoreService } from '@common/firestore.service';
 import { Inject, Injectable } from '@nestjs/common';
 import { CoursesService } from 'src/courses/courses.service';
@@ -22,7 +22,7 @@ export class AuthService extends FirestoreService<
   constructor(
     @Inject(CACHE_MANAGER) cacheManager: Cache,
     private coursesService: CoursesService,
-    private emailService: EmailService,
+    // private emailService: EmailService,
     private customersService: CustomersService,
   ) {
     super(USERS, cacheManager);
