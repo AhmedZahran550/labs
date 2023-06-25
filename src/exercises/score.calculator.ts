@@ -1,3 +1,4 @@
+import { Weights } from '../courses/dto/create-course.dto';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 
 export interface Statistics {
@@ -24,8 +25,6 @@ const emptyScore: ScoreItem = {
   weight: 0,
 };
 
-
-
 const BADGE__PERCENTAGE = 100;
 export class ScoreCalculator {
   private application: ScoreItem;
@@ -49,53 +48,55 @@ export class ScoreCalculator {
     BACKGROUNDINFO_WEIGHT: 3,
     RESEARCH_WEIGHT: 1,
   };
-  private TECHNICAL_SKILLS_WEIGHT ;
-  private APPLICATION_WEIGHT ;
-  private SCIENTIFIC_THINKING_WEIGHT ;
-  private DATA_ANALYSIS_WEIGHT ;
-  private TOTAL_WEIGHT ;
-  private INQUIRY_WEIGHT ;
+  private TECHNICAL_SKILLS_WEIGHT;
+  private APPLICATION_WEIGHT;
+  private SCIENTIFIC_THINKING_WEIGHT;
+  private DATA_ANALYSIS_WEIGHT;
+  private TOTAL_WEIGHT;
+  private INQUIRY_WEIGHT;
   private PLAN_WEIGHT;
-  private HANDLING_WEIGHT ;
-  private REASONING_WEIGHT ;
-  private DATA_PROCESSING_WEIGHT ;
-  private TRANSFER_WEIGHT ;
+  private HANDLING_WEIGHT;
+  private REASONING_WEIGHT;
+  private DATA_PROCESSING_WEIGHT;
+  private TRANSFER_WEIGHT;
   private TOTAL_5Es_WEIGHT;
 
-  constructor(readonly exercise: CreateExerciseDto, readonly weights?: any) {
+  constructor(
+    readonly exercise: CreateExerciseDto,
+    readonly weights?: Weights,
+  ) {
     if (weights) {
-    this.WEIGHTS.RESULTS_WEIGHT = 10;
-    // this.WEIGHTS.CONNECTIONS_WEIGHT=
-    this.WEIGHTS.PREQUIZ_WEIGHT = weights.prequiz ;
-    this.WEIGHTS.COMPONENTS_WEIGHT= weights.components;
-    this.WEIGHTS.POSTQUIZ_WEIGHT = weights.postquiz;
-    // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
-    // this.WEIGHTS.RESEARCH_WEIGHT = 
-    
+      this.WEIGHTS.RESULTS_WEIGHT = weights.inputs;
+      this.WEIGHTS.CONNECTIONS_WEIGHT = weights.steps;
+      this.WEIGHTS.PREQUIZ_WEIGHT = weights.prequiz;
+      this.WEIGHTS.COMPONENTS_WEIGHT = weights.components;
+      this.WEIGHTS.POSTQUIZ_WEIGHT = weights.postquiz;
+      // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
+      // this.WEIGHTS.RESEARCH_WEIGHT =
     }
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
     this.APPLICATION_WEIGHT = this.WEIGHTS.RESULTS_WEIGHT;
     this.SCIENTIFIC_THINKING_WEIGHT =
       this.WEIGHTS.PREQUIZ_WEIGHT + this.WEIGHTS.COMPONENTS_WEIGHT;
     this.DATA_ANALYSIS_WEIGHT = this.WEIGHTS.POSTQUIZ_WEIGHT;
-  
+
     this.TOTAL_WEIGHT =
       this.TECHNICAL_SKILLS_WEIGHT +
       this.APPLICATION_WEIGHT +
       this.SCIENTIFIC_THINKING_WEIGHT +
       this.DATA_ANALYSIS_WEIGHT;
-  
+
     this.INQUIRY_WEIGHT =
       this.WEIGHTS.BACKGROUNDINFO_WEIGHT +
       this.WEIGHTS.RESEARCH_WEIGHT +
       this.WEIGHTS.PREQUIZ_WEIGHT;
-  
+
     this.PLAN_WEIGHT = 7;
     this.HANDLING_WEIGHT = 5;
     this.REASONING_WEIGHT = 1;
     this.DATA_PROCESSING_WEIGHT = 6;
     this.TRANSFER_WEIGHT = this.WEIGHTS.POSTQUIZ_WEIGHT;
-  
+
     this.TOTAL_5Es_WEIGHT =
       this.INQUIRY_WEIGHT +
       this.PLAN_WEIGHT +
@@ -103,8 +104,6 @@ export class ScoreCalculator {
       this.REASONING_WEIGHT +
       this.DATA_PROCESSING_WEIGHT +
       this.TRANSFER_WEIGHT;
-     
-
 
     this.application = this.getApplicationScore();
     this.technicalSkills = this.getTechnicalSkillsScore();
@@ -574,10 +573,12 @@ export class ScoreCalculator {
     const percentage =
       (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
         this.technicalSkills.percentage +
-      (this.APPLICATION_WEIGHT / this.TOTAL_WEIGHT) * this.application.percentage +
+      (this.APPLICATION_WEIGHT / this.TOTAL_WEIGHT) *
+        this.application.percentage +
       (this.SCIENTIFIC_THINKING_WEIGHT / this.TOTAL_WEIGHT) *
         this.scientificThinking.percentage +
-      (this.DATA_ANALYSIS_WEIGHT / this.TOTAL_WEIGHT) * this.dataAnalysis.percentage;
+      (this.DATA_ANALYSIS_WEIGHT / this.TOTAL_WEIGHT) *
+        this.dataAnalysis.percentage;
     const errors =
       this.technicalSkills.errors +
       this.application.errors +

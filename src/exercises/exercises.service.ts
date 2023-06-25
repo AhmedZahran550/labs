@@ -18,7 +18,7 @@ export class ExercisesService extends FirestoreService<
   constructor(
     private readonly scoresService: ScoresService,
     private readonly experimentsService: ExperimentsService,
-    private readonly _CoursesService:CoursesService
+    private readonly _CoursesService: CoursesService,
   ) {
     super(EXERCISESES);
   }
@@ -85,10 +85,10 @@ export class ExercisesService extends FirestoreService<
     }
   }
 
-  async getScore(excerciseId: string ,courseId?:string) {
-    const weights =(await this._CoursesService.findOne(courseId)).weights
+  async getScore(excerciseId: string, courseId?: string) {
+    const weights = (await this._CoursesService.findOne(courseId))?.weights;
     const excercise = await this.findOne(excerciseId);
-    const calculator = new ScoreCalculator(excercise , weights );
+    const calculator = new ScoreCalculator(excercise, weights);
     return calculator.score;
   }
 }

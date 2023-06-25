@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsNumber,
   IsObject,
   IsOptional,
   IsString,
@@ -18,6 +19,18 @@ export class CourseExperiment {
 export class CourseUser {
   @IsString()
   id: string;
+}
+export class Weights {
+  @IsNumber()
+  steps: string;
+  @IsNumber()
+  prequiz: string;
+  @IsNumber()
+  postquiz: string;
+  @IsNumber()
+  inputs: string;
+  @IsNumber()
+  components: string;
 }
 export class CreateCourseDto {
   @IsOptional()
@@ -37,7 +50,6 @@ export class CreateCourseDto {
   user: CourseUser;
 
   @IsOptional()
-  @IsObject()
-  weights: object ;
-
+  @Type(() => Weights)
+  weights: Weights;
 }
