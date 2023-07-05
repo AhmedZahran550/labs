@@ -1,5 +1,5 @@
 import { FirestoreService } from '@common/firestore.service';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { ExperimentsService } from 'src/experiments/experiments.service';
 import { CreateScoreDto } from 'src/scores/dto/create-score.dto';
@@ -16,6 +16,8 @@ export class ExercisesService extends FirestoreService<
 > {
   constructor(
     private readonly scoresService: ScoresService,
+
+    @Inject(forwardRef(() => ExperimentsService))
     private readonly experimentsService: ExperimentsService,
   ) {
     super(EXERCISESES);

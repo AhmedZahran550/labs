@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  forwardRef,
 } from '@nestjs/common';
 import { Cache } from 'cache-manager';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
@@ -49,7 +50,8 @@ export class ExperimentsService {
   collection = firestore.collection(EXPERIEMENTS);
 
   constructor(
-    // private readonly coursesService: CoursesService,
+    @Inject(forwardRef(() => CoursesService))
+    private readonly coursesService: CoursesService,
     private readonly customersService: CustomersService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
@@ -88,18 +90,21 @@ export class ExperimentsService {
     if (expDoc.exists) {
       const exp = this.mapper(expDoc);
 
-      const updatedExp = await this.updateExpWithOptions(exp, user);
+      let updatedExp = await this.updateExpWithCustOptions(exp, user);
+      updatedExp = await this.updateExpWithCourseOptions(
+        updatedExp,
+        options.courseId,
+      );
 
       if (options?.fields) {
-        return ApiUtil.filterFields<Experiment>(updatedExp, options?.fields);
+        updatedExp = ApiUtil.filterFields<Experiment>(
+          updatedExp,
+          options?.fields,
+        ) as Experiment;
       }
 
-      return exp;
+      return updatedExp;
     }
-  }
-  private async updateExpWithOptions(exp: Experiment, user: User) {
-    const updatedExp = await this.updateExpWithCustOptions(exp, user);
-    return await this.updateExpWithCourseOptions(updatedExp, user);
   }
 
   async update(id: string, updateExperimentDto: UpdateExperimentDto) {
@@ -263,7 +268,6 @@ export class ExperimentsService {
 
   private async updateExpWithCustOptions(exp: Experiment, user: User) {
     const custId = user.customer?.id;
-    console.log({ custId });
     if (user && custId) {
       try {
         let updatedExp = { ...exp };
@@ -295,13 +299,15 @@ export class ExperimentsService {
     }
   }
 
-  private async updateExpWithCourseOptions(exp: Experiment, user: User) {
-    const custId = user.customer?.id;
-    console.log({ custId });
-    if (user && custId) {
+  private async updateExpWithCourseOptions(exp: Experiment, courseId: string) {
+    if (courseId) {
       try {
+        const course = await this.coursesService.findOne(courseId);
+        console.log(course);
         const updatedExp = { ...exp };
-
+        if (!course.experimentOptions?.programming?.enabled === true) {
+          delete updatedExp.programming;
+        }
         return updatedExp;
       } catch (error) {
         return exp;

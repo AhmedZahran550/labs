@@ -35,4 +35,10 @@ export class CreateCourseDto {
   @IsObject()
   @Type(() => CourseUser)
   user: CourseUser;
+
+  experimentOptions: {
+    programming: {
+      enabled: boolean;
+    };
+  };
 }
