@@ -312,10 +312,17 @@ export class ExperimentsService {
 
     try {
       const course = await this.coursesService.findOne(courseId);
-      console.log(course);
       const updatedExp = { ...exp };
-      if (!course.experimentOptions?.programming?.enabled === true) {
+      if (
+        !(
+          exp?.programming?.enabled === true &&
+          course.experimentOptions?.programming?.enabled === true
+        )
+      ) {
+        console.log('deleteing prog');
         delete updatedExp.programming;
+      } else if (!!course.experimentOptions.programming) {
+        updatedExp.programming.type = course.experimentOptions.programming.type;
       }
       return updatedExp;
     } catch (error) {
