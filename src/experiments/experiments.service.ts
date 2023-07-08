@@ -19,6 +19,7 @@ import { ApiOptionsDto } from './dto/api-options.dto';
 import { CreateExperimentDto } from './dto/create-experiment.dto';
 import { UpdateExperimentDto } from './dto/update-experiment.dto';
 import { Experiment } from './entities/experiment.entity';
+import { ExperimentMerger } from './experiment.merger';
 
 export interface VariableItem {
   id: string;
@@ -312,18 +313,8 @@ export class ExperimentsService {
 
     try {
       const course = await this.coursesService.findOne(courseId);
-      const updatedExp = { ...exp };
-      if (
-        !(
-          exp?.programming?.enabled === true &&
-          course.experimentOptions?.programming?.enabled === true
-        )
-      ) {
-        console.log('deleteing prog');
-        delete updatedExp.programming;
-      } else if (!!course.experimentOptions.programming) {
-        updatedExp.programming.type = course.experimentOptions.programming.type;
-      }
+      const expMerger = new ExperimentMerger(exp);
+      const updatedExp = expMerger.course(course).build();
       return updatedExp;
     } catch (error) {
       return exp;
