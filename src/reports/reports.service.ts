@@ -26,7 +26,6 @@ export class ReportsService extends FirestoreService<
 
       if (queryDoc) {
         const query = this.buildQuery(queryDoc.sql, options);
-        console.log(query);
         const bigqueryClient = new BigQuery();
         const [rows] = await bigqueryClient.query({
           query,

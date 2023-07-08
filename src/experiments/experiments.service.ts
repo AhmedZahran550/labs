@@ -88,10 +88,8 @@ export class ExperimentsService {
 
   async findOne(id: string, options?: ApiOptionsDto, user?: User) {
     try {
-      console.log('find one');
       const expDoc = await this.collection.doc(id).get();
       if (expDoc.exists) {
-        console.log('exists');
         const exp = this.mapper(expDoc);
 
         let updatedExp = await this.updateExpWithCustOptions(exp, user);
@@ -106,7 +104,6 @@ export class ExperimentsService {
             options?.fields,
           ) as Experiment;
         }
-        console.log(updatedExp);
         return updatedExp;
       }
     } catch (error) {
@@ -299,7 +296,6 @@ export class ExperimentsService {
       if (customer.customerConfiguration?.codingSkills === false) {
         delete updatedExp.programming;
       }
-      console.log(updatedExp);
       return updatedExp;
     } catch (error) {
       return exp;
