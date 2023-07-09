@@ -25,6 +25,9 @@ export class ExperimentMerger {
       ) {
         delete updatedExp.programming;
       } else if (!!this._course.experimentOptions.programming) {
+        updatedExp.programming = {
+          ...this.exp.programming,
+        };
         updatedExp.programming.type =
           this._course.experimentOptions.programming.type;
       }
