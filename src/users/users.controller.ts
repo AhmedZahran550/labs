@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
@@ -14,10 +15,11 @@ import {
 } from '@nestjs/common';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { Role } from '../auth/auth.model';
-import { Roles } from '../auth/decorator';
+import { AuthUser, Roles } from '../auth/decorator';
 import { PageDto } from '../common/paging/page.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
+import { User } from 'src/auth/entities/user.entity';
 
 @Controller('users')
 @Roles(Role.ADMIN)
@@ -36,8 +38,10 @@ export class UsersController {
   }
 
   @Patch(':id')
-  patch(@Param('id') userId: string, @Body() userDto: UpdateUserDto) {
+  @Roles(Role.LMS_ADMIN, Role.INSTRUCTOR, Role.LEARNER)
+  patch(@Param('id') userId: string, @Body() userDto: UpdateUserDto,@AuthUser() user: User,) {
     userDto.id = userId;
+    !user.roles.includes(Role.ADMIN) && this.checkAccess(user,userDto);
     return this.usersService.update(userId, userDto);
   }
 
@@ -65,5 +69,11 @@ export class UsersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id') id: string) {
     return this.usersService.remove(id);
+  }
+
+  checkAccess( user: User, userDto?: UpdateUserDto) {
+    if (user.id !== userDto.id ) {
+      throw new ForbiddenException('Access denied');
+    }
   }
 }
