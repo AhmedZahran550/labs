@@ -91,6 +91,10 @@ export class CreateUserDto {
   disabled: boolean;
 
   @IsOptional()
+  @IsBoolean()
+  showPrivacyApproval: boolean = true;
+
+  @IsOptional()
   @IsNumber()
   expireAt: number;
 
