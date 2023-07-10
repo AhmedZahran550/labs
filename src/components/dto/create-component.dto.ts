@@ -36,14 +36,14 @@ export class DictionaryDetailsDto {
   @IsArray()
   @IsOptional()
   @Type(() => ImageDto)
-  Image: ImageDto[];
+  images: ImageDto[];
 }
 
 export class DictionaryDto {
   @ValidateNested({ each: true })
   @IsObject()
   @Type(() => ImageDto)
-  Image: ImageDto;
+  image: ImageDto;
 
   @ValidateNested({ each: true })
   @IsArray()
@@ -61,7 +61,7 @@ export class CreateComponentDto {
   @ValidateNested({ each: true })
   @IsObject()
   @Type(() => ImageDto)
-  Image: ImageDto;
+  image: ImageDto;
 
   @ValidateNested({ each: true })
   @IsObject()

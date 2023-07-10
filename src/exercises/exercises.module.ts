@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { ExercisesService } from './exercises.service';
 import { ExercisesController } from './exercises.controller';
 import { ScoresModule } from 'src/scores/scores.module';
@@ -8,6 +8,6 @@ import { ExperimentsModule } from 'src/experiments/experiments.module';
   controllers: [ExercisesController],
   providers: [ExercisesService],
   exports: [ExercisesService],
-  imports: [ScoresModule, ExperimentsModule],
+  imports: [ScoresModule, forwardRef(() => ExperimentsModule)],
 })
 export class ExercisesModule {}

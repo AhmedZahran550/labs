@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  forwardRef,
 } from '@nestjs/common';
 import { Cache } from 'cache-manager';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
@@ -18,6 +19,7 @@ import { ApiOptionsDto } from './dto/api-options.dto';
 import { CreateExperimentDto } from './dto/create-experiment.dto';
 import { UpdateExperimentDto } from './dto/update-experiment.dto';
 import { Experiment } from './entities/experiment.entity';
+import { ExperimentMerger } from './experiment.merger';
 
 export interface VariableItem {
   id: string;
@@ -49,7 +51,8 @@ export class ExperimentsService {
   collection = firestore.collection(EXPERIEMENTS);
 
   constructor(
-    // private readonly coursesService: CoursesService,
+    @Inject(forwardRef(() => CoursesService))
+    private readonly coursesService: CoursesService,
     private readonly customersService: CustomersService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
@@ -84,22 +87,29 @@ export class ExperimentsService {
   }
 
   async findOne(id: string, options?: ApiOptionsDto, user?: User) {
-    const expDoc = await this.collection.doc(id).get();
-    if (expDoc.exists) {
-      const exp = this.mapper(expDoc);
+    try {
+      const expDoc = await this.collection.doc(id).get();
+      if (expDoc.exists) {
+        const exp = this.mapper(expDoc);
 
-      const updatedExp = await this.updateExpWithOptions(exp, user);
+        let updatedExp = await this.updateExpWithCustOptions(exp, user);
+        updatedExp = await this.updateExpWithCourseOptions(
+          updatedExp,
+          options.courseId,
+        );
 
-      if (options?.fields) {
-        return ApiUtil.filterFields<Experiment>(updatedExp, options?.fields);
+        if (options?.fields) {
+          updatedExp = ApiUtil.filterFields<Experiment>(
+            updatedExp,
+            options?.fields,
+          ) as Experiment;
+        }
+        return updatedExp;
       }
-
-      return exp;
+    } catch (error) {
+      console.error(error);
+      throw error;
     }
-  }
-  private async updateExpWithOptions(exp: Experiment, user: User) {
-    const updatedExp = await this.updateExpWithCustOptions(exp, user);
-    return await this.updateExpWithCourseOptions(updatedExp, user);
   }
 
   async update(id: string, updateExperimentDto: UpdateExperimentDto) {
@@ -263,49 +273,47 @@ export class ExperimentsService {
 
   private async updateExpWithCustOptions(exp: Experiment, user: User) {
     const custId = user.customer?.id;
-    console.log({ custId });
-    if (user && custId) {
-      try {
-        let updatedExp = { ...exp };
-        const customer = await this.customersService.findOne(custId);
-        if (customer?.ads) {
-          (updatedExp as any).ads = customer.ads;
-        }
-        if (customer?.experiment) {
-          updatedExp = {
-            ...exp,
-            ...customer.experiment,
-          };
-        }
-        if (customer.customerConfiguration?.accessibility) {
-          const acc = customer.customerConfiguration?.accessibility;
-          if (!acc.enabled) {
-            delete (updatedExp as any).accessibility;
-          } else {
-            updatedExp.accessibility = acc;
-          }
-        }
-        if (customer.customerConfiguration?.codingSkills === false) {
-          delete updatedExp.programming;
-        }
-        return updatedExp;
-      } catch (error) {
-        return exp;
+    try {
+      let updatedExp = { ...exp };
+      const customer = await this.customersService.findOne(custId);
+      if (customer?.ads) {
+        (updatedExp as any).ads = customer.ads;
       }
+      if (customer?.experiment) {
+        updatedExp = {
+          ...exp,
+          ...customer.experiment,
+        };
+      }
+      if (customer.customerConfiguration?.accessibility) {
+        const acc = customer.customerConfiguration?.accessibility;
+        if (!acc.enabled) {
+          delete (updatedExp as any).accessibility;
+        } else {
+          updatedExp.accessibility = acc;
+        }
+      }
+      if (customer.customerConfiguration?.codingSkills === false) {
+        delete updatedExp.programming;
+      }
+      return updatedExp;
+    } catch (error) {
+      return exp;
     }
   }
 
-  private async updateExpWithCourseOptions(exp: Experiment, user: User) {
-    const custId = user.customer?.id;
-    console.log({ custId });
-    if (user && custId) {
-      try {
-        const updatedExp = { ...exp };
+  private async updateExpWithCourseOptions(exp: Experiment, courseId: string) {
+    if (!courseId) {
+      return exp;
+    }
 
-        return updatedExp;
-      } catch (error) {
-        return exp;
-      }
+    try {
+      const course = await this.coursesService.findOne(courseId);
+      const expMerger = new ExperimentMerger(exp);
+      const updatedExp = expMerger.course(course).build();
+      return updatedExp;
+    } catch (error) {
+      return exp;
     }
   }
 }

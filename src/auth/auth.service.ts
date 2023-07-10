@@ -1,6 +1,6 @@
 import { EmailService } from '@common/email.service';
 import { FirestoreService } from '@common/firestore.service';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { CoursesService } from 'src/courses/courses.service';
 import { CustomersService } from 'src/customers/customers.service';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
@@ -21,6 +21,8 @@ export class AuthService extends FirestoreService<
 > {
   constructor(
     @Inject(CACHE_MANAGER) cacheManager: Cache,
+
+    @Inject(forwardRef(() => CoursesService))
     private coursesService: CoursesService,
     private emailService: EmailService,
     private customersService: CustomersService,

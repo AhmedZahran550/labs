@@ -114,6 +114,12 @@ export class Experiment {
   programming?: any;
 }
 
+export enum ProgrammingType {
+  FRQ = 'frq',
+  SMCQ = 'smcq',
+  SCRATCH = 'scratch',
+}
+
 export interface AdScene {
   speed: number;
   afterStep: number;

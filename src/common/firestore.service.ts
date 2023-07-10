@@ -111,7 +111,6 @@ export class FirestoreService<T, R> {
     // Get a new write batch
     try {
       const batch = firestore.batch();
-      console.log('batchCreate', dtoList);
       const timestamp = Timestamp.now();
       for (const dto of dtoList) {
         batch.create(this.collection.doc(), { ...dto, timestamp });

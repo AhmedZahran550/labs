@@ -21,15 +21,20 @@ export class ReportsService extends FirestoreService<
   }
 
   async generateData(id: string, options: APIOptions) {
-    const queryDoc = await this.queriesService.findOne(id);
+    try {
+      const queryDoc = await this.queriesService.findOne(id);
 
-    if (queryDoc) {
-      const query = this.buildQuery(queryDoc.sql, options);
-      const bigqueryClient = new BigQuery();
-      const [rows] = await bigqueryClient.query({
-        query,
-      });
-      return rows;
+      if (queryDoc) {
+        const query = this.buildQuery(queryDoc.sql, options);
+        const bigqueryClient = new BigQuery();
+        const [rows] = await bigqueryClient.query({
+          query,
+        });
+        return rows;
+      }
+    } catch (error) {
+      console.error(error);
+      throw error;
     }
   }
 
