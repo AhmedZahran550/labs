@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { PassportModule } from '@nestjs/passport';
 import { CoursesModule } from 'src/courses/courses.module';
@@ -17,7 +17,7 @@ import { RolesGuard } from './guard/roles.guard';
   imports: [
     UsersModule,
     CustomersModule,
-    CoursesModule,
+    forwardRef(() => CoursesModule),
     PassportModule.register({ defaultStrategy: 'firebase-auth' }),
   ],
   controllers: [AuthController],

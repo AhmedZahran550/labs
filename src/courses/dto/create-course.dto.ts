@@ -7,6 +7,7 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
+import { ProgrammingType } from 'src/experiments/entities/experiment.entity';
 
 export class CourseExperiment {
   @IsString()
@@ -49,7 +50,16 @@ export class CreateCourseDto {
   @Type(() => CourseUser)
   user: CourseUser;
 
+
   @IsOptional()
   @Type(() => Weights)
   weights: Weights;
+
+  experimentOptions: {
+    programming: {
+      enabled: boolean;
+      type: ProgrammingType;
+    };
+  };
+
 }

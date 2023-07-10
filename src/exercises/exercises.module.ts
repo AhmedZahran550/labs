@@ -9,6 +9,6 @@ import { CoursesModule } from 'src/courses/courses.module';
   controllers: [ExercisesController],
   providers: [ExercisesService],
   exports: [ExercisesService],
-  imports: [ScoresModule, ExperimentsModule,forwardRef(()=>CoursesModule)],
+  imports: [ScoresModule, forwardRef(() => ExperimentsModule),forwardRef(()=>CoursesModule)],
 })
 export class ExercisesModule {}
