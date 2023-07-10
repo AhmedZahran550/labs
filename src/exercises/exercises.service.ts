@@ -7,6 +7,7 @@ import { ScoresService } from 'src/scores/scores.service';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ScoreCalculator } from './score.calculator';
+import { CoursesService } from 'src/courses/courses.service';
 
 export const EXERCISESES = 'exercises';
 @Injectable()
@@ -19,6 +20,7 @@ export class ExercisesService extends FirestoreService<
 
     @Inject(forwardRef(() => ExperimentsService))
     private readonly experimentsService: ExperimentsService,
+    private readonly _CoursesService: CoursesService,
   ) {
     super(EXERCISESES);
   }
@@ -85,9 +87,10 @@ export class ExercisesService extends FirestoreService<
     }
   }
 
-  async getScore(excerciseId: string) {
+  async getScore(excerciseId: string, courseId?: string) {
+    const weights = (await this._CoursesService.findOne(courseId))?.weights;
     const excercise = await this.findOne(excerciseId);
-    const calculator = new ScoreCalculator(excercise);
+    const calculator = new ScoreCalculator(excercise, weights);
     return calculator.score;
   }
 }

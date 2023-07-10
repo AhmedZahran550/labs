@@ -15,6 +15,7 @@ import { ExercisesService } from 'src/exercises/exercises.service';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { User } from '../auth/entities/user.entity';
+import { CoursesService } from './courses.service';
 
 @Controller('courses/:courseId/exercises')
 @Roles(Role.ADMIN)
@@ -77,7 +78,7 @@ export class ExercisesController {
     @Param('courseId') courseId: string,
     @Param('exerciseId') exerciseId: string,
   ) {
-    return this.exercisesService.getScore(exerciseId);
+    return this.exercisesService.getScore(exerciseId, courseId);
   }
 
   private addUserData(obj: any, user?: User) {

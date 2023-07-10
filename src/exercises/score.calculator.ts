@@ -1,3 +1,4 @@
+import { Weights } from '../courses/dto/create-course.dto';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 
 export interface Statistics {
@@ -24,42 +25,6 @@ const emptyScore: ScoreItem = {
   weight: 0,
 };
 
-const RESULTS_WEIGHT = 2; //2 is weight of inputs
-//2 is weight of inputs
-const CONNECTIONS_WEIGHT = 4; //2 is weight of connections
-const PREQUIZ_WEIGHT = 3;
-const COMPONENTS_WEIGHT = 3;
-const POSTQUIZ_WEIGHT = 3;
-const BACKGROUNDINFO_WEIGHT = 3;
-const RESEARCH_WEIGHT = 1;
-
-const TECHNICAL_SKILLS_WEIGHT = CONNECTIONS_WEIGHT;
-const APPLICATION_WEIGHT = RESULTS_WEIGHT;
-const SCIENTIFIC_THINKING_WEIGHT = PREQUIZ_WEIGHT + COMPONENTS_WEIGHT;
-const DATA_ANALYSIS_WEIGHT = POSTQUIZ_WEIGHT;
-
-const TOTAL_WEIGHT =
-  TECHNICAL_SKILLS_WEIGHT +
-  APPLICATION_WEIGHT +
-  SCIENTIFIC_THINKING_WEIGHT +
-  DATA_ANALYSIS_WEIGHT;
-
-// 5Es
-const INQUIRY_WEIGHT = BACKGROUNDINFO_WEIGHT + RESEARCH_WEIGHT + PREQUIZ_WEIGHT;
-const PLAN_WEIGHT = 7;
-const HANDLING_WEIGHT = 5;
-const REASONING_WEIGHT = 1;
-const DATA_PROCESSING_WEIGHT = 6;
-const TRANSFER_WEIGHT = POSTQUIZ_WEIGHT;
-
-const TOTAL_5Es_WEIGHT =
-  INQUIRY_WEIGHT +
-  PLAN_WEIGHT +
-  HANDLING_WEIGHT +
-  REASONING_WEIGHT +
-  DATA_PROCESSING_WEIGHT +
-  TRANSFER_WEIGHT;
-
 const BADGE__PERCENTAGE = 100;
 export class ScoreCalculator {
   private application: ScoreItem;
@@ -74,8 +39,72 @@ export class ScoreCalculator {
   private reasoning: ScoreItem;
   private transfer: ScoreItem;
   private totalScore: ScoreItem;
+  private WEIGHTS: any = {
+    RESULTS_WEIGHT: 2, //2 is weight of inputs
+    CONNECTIONS_WEIGHT: 4, //2 is weight of connections
+    PREQUIZ_WEIGHT: 3,
+    COMPONENTS_WEIGHT: 3,
+    POSTQUIZ_WEIGHT: 3,
+    BACKGROUNDINFO_WEIGHT: 3,
+    RESEARCH_WEIGHT: 1,
+  };
+  private TECHNICAL_SKILLS_WEIGHT;
+  private APPLICATION_WEIGHT;
+  private SCIENTIFIC_THINKING_WEIGHT;
+  private DATA_ANALYSIS_WEIGHT;
+  private TOTAL_WEIGHT;
+  private INQUIRY_WEIGHT;
+  private PLAN_WEIGHT;
+  private HANDLING_WEIGHT;
+  private REASONING_WEIGHT;
+  private DATA_PROCESSING_WEIGHT;
+  private TRANSFER_WEIGHT;
+  private TOTAL_5Es_WEIGHT;
 
-  constructor(readonly exercise: CreateExerciseDto) {
+  constructor(
+    readonly exercise: CreateExerciseDto,
+    readonly weights?: Weights,
+  ) {
+    if (weights) {
+      this.WEIGHTS.RESULTS_WEIGHT = weights.inputs;
+      this.WEIGHTS.CONNECTIONS_WEIGHT = weights.steps;
+      this.WEIGHTS.PREQUIZ_WEIGHT = weights.prequiz;
+      this.WEIGHTS.COMPONENTS_WEIGHT = weights.components;
+      this.WEIGHTS.POSTQUIZ_WEIGHT = weights.postquiz;
+      // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
+      // this.WEIGHTS.RESEARCH_WEIGHT =
+    }
+    this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
+    this.APPLICATION_WEIGHT = this.WEIGHTS.RESULTS_WEIGHT;
+    this.SCIENTIFIC_THINKING_WEIGHT =
+      this.WEIGHTS.PREQUIZ_WEIGHT + this.WEIGHTS.COMPONENTS_WEIGHT;
+    this.DATA_ANALYSIS_WEIGHT = this.WEIGHTS.POSTQUIZ_WEIGHT;
+
+    this.TOTAL_WEIGHT =
+      this.TECHNICAL_SKILLS_WEIGHT +
+      this.APPLICATION_WEIGHT +
+      this.SCIENTIFIC_THINKING_WEIGHT +
+      this.DATA_ANALYSIS_WEIGHT;
+
+    this.INQUIRY_WEIGHT =
+      this.WEIGHTS.BACKGROUNDINFO_WEIGHT +
+      this.WEIGHTS.RESEARCH_WEIGHT +
+      this.WEIGHTS.PREQUIZ_WEIGHT;
+
+    this.PLAN_WEIGHT = 7;
+    this.HANDLING_WEIGHT = 5;
+    this.REASONING_WEIGHT = 1;
+    this.DATA_PROCESSING_WEIGHT = 6;
+    this.TRANSFER_WEIGHT = this.WEIGHTS.POSTQUIZ_WEIGHT;
+
+    this.TOTAL_5Es_WEIGHT =
+      this.INQUIRY_WEIGHT +
+      this.PLAN_WEIGHT +
+      this.HANDLING_WEIGHT +
+      this.REASONING_WEIGHT +
+      this.DATA_PROCESSING_WEIGHT +
+      this.TRANSFER_WEIGHT;
+
     this.application = this.getApplicationScore();
     this.technicalSkills = this.getTechnicalSkillsScore();
     this.scientificThinking = this.getScientificThinkingScore();
@@ -126,10 +155,12 @@ export class ScoreCalculator {
       //const percentage = inputsScore / connectionResults.length;
       const marks =
         inputsScoreCount > 0
-          ? ((inputsScoreCount / 100) * RESULTS_WEIGHT) /
+          ? ((inputsScoreCount / 100) * this.WEIGHTS.RESULTS_WEIGHT) /
             connectionResults.length
           : 0;
-      const percentage = this.roundPercentage((marks / RESULTS_WEIGHT) * 100);
+      const percentage = this.roundPercentage(
+        (marks / this.WEIGHTS.RESULTS_WEIGHT) * 100,
+      );
 
       score = {
         questions: connectionResults?.length ?? 0,
@@ -137,7 +168,7 @@ export class ScoreCalculator {
         percentage,
         duration,
         marks,
-        weight: APPLICATION_WEIGHT,
+        weight: this.APPLICATION_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
       };
     } catch (error) {
@@ -167,9 +198,9 @@ export class ScoreCalculator {
 
       const marks =
         ((connections.length - connectionErrors) / connections.length) *
-        CONNECTIONS_WEIGHT;
+        this.WEIGHTS.CONNECTIONS_WEIGHT;
 
-      const percentage = (marks / CONNECTIONS_WEIGHT) * 100;
+      const percentage = (marks / this.WEIGHTS.CONNECTIONS_WEIGHT) * 100;
 
       score = {
         questions: connections.length,
@@ -177,7 +208,7 @@ export class ScoreCalculator {
         percentage: this.roundPercentage(percentage),
         duration,
         marks,
-        weight: TECHNICAL_SKILLS_WEIGHT,
+        weight: this.TECHNICAL_SKILLS_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
       };
     } catch (error) {
@@ -207,12 +238,12 @@ export class ScoreCalculator {
 
       const duration = 0;
       const marks =
-        PREQUIZ_WEIGHT -
+        this.WEIGHTS.PREQUIZ_WEIGHT -
         preQuizErrorsCount * 1 +
         (rightComponentsCount / (rightComponentsCount + wrongComponents)) *
-          COMPONENTS_WEIGHT; //3 and 3 are weights for prequiz and components
+          this.WEIGHTS.COMPONENTS_WEIGHT; //3 and 3 are this.weights for prequiz and components
 
-      const percentage = (marks / SCIENTIFIC_THINKING_WEIGHT) * 100; //6 is total weight
+      const percentage = (marks / this.SCIENTIFIC_THINKING_WEIGHT) * 100; //6 is total weight
 
       score = {
         questions: preQuiz.length + components.length,
@@ -220,7 +251,7 @@ export class ScoreCalculator {
         errors,
         duration,
         marks,
-        weight: SCIENTIFIC_THINKING_WEIGHT,
+        weight: this.SCIENTIFIC_THINKING_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
       };
     } catch (error) {
@@ -236,15 +267,15 @@ export class ScoreCalculator {
       const errors = dataAnalysis.questions.filter((c) => !c.isCorrect);
       const duration = dataAnalysis.time.end - dataAnalysis.time.start;
       //const percentage = 100 - errors.length * 33.3; //Getting postquiz percentage
-      const marks = POSTQUIZ_WEIGHT - errors.length; //3 is weight of postquiz
-      const percentage = (marks / POSTQUIZ_WEIGHT) * 100;
+      const marks = this.WEIGHTS.POSTQUIZ_WEIGHT - errors.length; //3 is weight of postquiz
+      const percentage = (marks / this.WEIGHTS.POSTQUIZ_WEIGHT) * 100;
       score = {
         questions: dataAnalysis.questions.length,
         percentage: this.roundPercentage(percentage),
         errors: errors.length,
         duration,
         marks,
-        weight: DATA_ANALYSIS_WEIGHT,
+        weight: this.DATA_ANALYSIS_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
       };
     } catch (error) {
@@ -311,17 +342,17 @@ export class ScoreCalculator {
       const duration = 0;
       const marks = preQuizMarks + BIMarks + rqFrqMark; //Each BI question has one mark, Each prequiz has one mark and research question has one mark
 
-      const percentage = (marks / INQUIRY_WEIGHT) * 100; //percentage of BI from inquiry
+      const percentage = (marks / this.INQUIRY_WEIGHT) * 100; //percentage of BI from inquiry
       score = {
         questions:
           preQuiz.length +
           backgroundInfo.questions.length +
           research.questions.length,
         percentage: this.roundPercentage(percentage),
-        errors: INQUIRY_WEIGHT - marks,
+        errors: this.INQUIRY_WEIGHT - marks,
         duration,
         marks,
-        weight: INQUIRY_WEIGHT,
+        weight: this.INQUIRY_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
         achievements: {
           studyPhenomenon: BIMarks,
@@ -360,7 +391,7 @@ export class ScoreCalculator {
       const duration = 0;
       const marks = componentsMark + QQQMark + SCQMark; // Components have 3 marks, qq has 1 and Step cluster has 3 marks
 
-      const percentage = (marks / PLAN_WEIGHT) * 100; //percentage of BI from inquiry
+      const percentage = (marks / this.PLAN_WEIGHT) * 100; //percentage of BI from inquiry
 
       score = {
         questions:
@@ -368,10 +399,10 @@ export class ScoreCalculator {
           stepCluster.questions.length +
           measurement.questions.length,
         percentage: this.roundPercentage(percentage),
-        errors: PLAN_WEIGHT - marks,
+        errors: this.PLAN_WEIGHT - marks,
         duration,
         marks,
-        weight: PLAN_WEIGHT,
+        weight: this.PLAN_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
         achievements: {
           proposeMethodology: QQQMark,
@@ -398,15 +429,15 @@ export class ScoreCalculator {
 
       const marks = userInputMark + 2; //2 is for the time
 
-      const percentage = (marks / HANDLING_WEIGHT) * 100;
+      const percentage = (marks / this.HANDLING_WEIGHT) * 100;
 
       score = {
         questions: userInput.questions.length,
         percentage: this.roundPercentage(percentage),
-        errors: HANDLING_WEIGHT - marks,
+        errors: this.HANDLING_WEIGHT - marks,
         duration: 0, // TODO
         marks,
-        weight: HANDLING_WEIGHT,
+        weight: this.HANDLING_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
         achievements: {
           time: 2,
@@ -448,7 +479,7 @@ export class ScoreCalculator {
       const duration = 0;
       const marks = GTQMark + EQMark + gaFrqMark; // Components have 3 marks, qq has 1 and Step cluster has 3 marks
 
-      const percentage = (marks / DATA_PROCESSING_WEIGHT) * 100; //percentage of BI from inquiry
+      const percentage = (marks / this.DATA_PROCESSING_WEIGHT) * 100; //percentage of BI from inquiry
 
       score = {
         questions:
@@ -456,10 +487,10 @@ export class ScoreCalculator {
           equation.questions.length +
           (graphAnalaysis?.questions?.length ?? 1),
         percentage: this.roundPercentage(percentage),
-        errors: DATA_PROCESSING_WEIGHT - marks,
+        errors: this.DATA_PROCESSING_WEIGHT - marks,
         duration,
         marks,
-        weight: DATA_PROCESSING_WEIGHT,
+        weight: this.DATA_PROCESSING_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
         achievements: {
           suitableVisualize: GTQMark,
@@ -489,7 +520,7 @@ export class ScoreCalculator {
       const duration = 0;
       const marks = hqFrqMark; //HQ has one mark
 
-      const percentage = (marks / REASONING_WEIGHT) * 100; //percentage of HQ from Reasoning
+      const percentage = (marks / this.REASONING_WEIGHT) * 100; //percentage of HQ from Reasoning
 
       score = {
         questions: hypothesis.questions.length,
@@ -497,7 +528,7 @@ export class ScoreCalculator {
         errors: 1 - marks,
         duration,
         marks,
-        weight: REASONING_WEIGHT,
+        weight: this.REASONING_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
         achievements: {
           evaluateHypothesis: hqFrqMark,
@@ -515,17 +546,17 @@ export class ScoreCalculator {
       const post = this.exercise.postQuiz;
       const marks =
         ((post.questions.filter((c) => c.isCorrect === true)?.length ?? 0) /
-          POSTQUIZ_WEIGHT) *
+          this.WEIGHTS.POSTQUIZ_WEIGHT) *
         3;
       const duration = post.time.end - post.time.start;
-      const percentage = (marks / POSTQUIZ_WEIGHT) * 100;
+      const percentage = (marks / this.WEIGHTS.POSTQUIZ_WEIGHT) * 100;
       score = {
         questions: post.questions.length,
         percentage: this.roundPercentage(percentage),
-        errors: POSTQUIZ_WEIGHT - marks,
+        errors: this.WEIGHTS.POSTQUIZ_WEIGHT - marks,
         duration,
         marks,
-        weight: POSTQUIZ_WEIGHT,
+        weight: this.WEIGHTS.POSTQUIZ_WEIGHT,
         showBadge: percentage === BADGE__PERCENTAGE,
         achievements: {
           assesStudent: marks,
@@ -549,12 +580,14 @@ export class ScoreCalculator {
       this.dataAnalysis.questions;
 
     const percentage =
-      (TECHNICAL_SKILLS_WEIGHT / TOTAL_WEIGHT) *
+      (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
         this.technicalSkills.percentage +
-      (APPLICATION_WEIGHT / TOTAL_WEIGHT) * this.application.percentage +
-      (SCIENTIFIC_THINKING_WEIGHT / TOTAL_WEIGHT) *
+      (this.APPLICATION_WEIGHT / this.TOTAL_WEIGHT) *
+        this.application.percentage +
+      (this.SCIENTIFIC_THINKING_WEIGHT / this.TOTAL_WEIGHT) *
         this.scientificThinking.percentage +
-      (DATA_ANALYSIS_WEIGHT / TOTAL_WEIGHT) * this.dataAnalysis.percentage;
+      (this.DATA_ANALYSIS_WEIGHT / this.TOTAL_WEIGHT) *
+        this.dataAnalysis.percentage;
     const errors =
       this.technicalSkills.errors +
       this.application.errors +
@@ -577,7 +610,7 @@ export class ScoreCalculator {
       errors,
       duration,
       marks,
-      weight: TOTAL_WEIGHT,
+      weight: this.TOTAL_WEIGHT,
     };
     return score;
   }
@@ -597,7 +630,7 @@ export class ScoreCalculator {
       this.reasoning.marks +
       this.dataProcessing.marks +
       this.transfer.marks;
-    const percentage = (marks / TOTAL_5Es_WEIGHT) * 100;
+    const percentage = (marks / this.TOTAL_5Es_WEIGHT) * 100;
     const errors =
       this.inquiry.errors +
       this.handling.errors +
@@ -619,7 +652,7 @@ export class ScoreCalculator {
       errors,
       duration,
       marks,
-      weight: TOTAL_5Es_WEIGHT,
+      weight: this.TOTAL_5Es_WEIGHT,
     };
     return score;
   }
