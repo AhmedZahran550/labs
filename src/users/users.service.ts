@@ -55,7 +55,7 @@ export class UsersService {
         createdAt: Date.now(),
         firstName: createUserDto.firstName,
         lastName: createUserDto.lastName,
-        showPrivacyApproval:createUserDto.showPrivacyApproval,
+        showPrivacyApproval: createUserDto.showPrivacyApproval,
         customer: {
           id: createUserDto.customer.id,
         },
@@ -117,7 +117,12 @@ export class UsersService {
     !!userDto.expireAt && (profile.expireAt = userDto.expireAt);
     !!userDto.firstName && (profile.firstName = userDto.firstName);
     !!userDto.lastName && (profile.lastName = userDto.lastName);
-    profile.showPrivacyApproval = userDto.showPrivacyApproval;
+    if (
+      !(userDto?.showPrivacyApproval ?? true) ||
+      userDto?.showPrivacyApproval
+    ) {
+      profile.showPrivacyApproval = userDto.showPrivacyApproval;
+    }
     await auth.setCustomUserClaims(id, {
       ...customClaims,
       profile,
@@ -126,7 +131,7 @@ export class UsersService {
     delete (userDto as any).timestamp;
     const newDto = JSON.parse(JSON.stringify(userDto));
     await this.collection.doc(id).update(newDto);
-    return newDto ;
+    return newDto;
   }
 
   async remove(id: string) {

@@ -3,10 +3,10 @@ import {
   Body,
   Controller,
   Delete,
-  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
+  ForbiddenException,
   Param,
   Patch,
   Post,
@@ -38,8 +38,14 @@ export class UsersController {
   }
 
   @Patch(':id')
+  patch(@Param('id') userId: string, @Body() userDto: UpdateUserDto) {
+    userDto.id = userId;
+    return this.usersService.update(userId, userDto);
+  }
+ 
+  @Patch(':id/profile')
   @Roles(Role.LMS_ADMIN, Role.INSTRUCTOR, Role.LEARNER)
-  patch(@Param('id') userId: string, @Body() userDto: UpdateUserDto,@AuthUser() user: User,) {
+  update(@Param('id') userId: string, @Body() userDto: UpdateUserDto,@AuthUser() user:User) {
     userDto.id = userId;
     !user.roles.includes(Role.ADMIN) && this.checkAccess(user,userDto);
     return this.usersService.update(userId, userDto);
