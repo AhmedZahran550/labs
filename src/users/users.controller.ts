@@ -44,11 +44,22 @@ export class UsersController {
   }
  
   @Patch(':id/profile')
-  @Roles(Role.LMS_ADMIN, Role.INSTRUCTOR, Role.LEARNER)
+  @Roles(Role.USER)
   update(@Param('id') userId: string, @Body() userDto: UpdateUserDto,@AuthUser() user:User) {
     userDto.id = userId;
-    !user.roles.includes(Role.ADMIN) && this.checkAccess(user,userDto);
+    this.checkAccess(user,userId);
     return this.usersService.update(userId, userDto);
+  }
+
+  @Delete(":id/profile")
+  @Roles(Role.LEARNER)
+  @HttpCode(HttpStatus.ACCEPTED)
+  deleteAccount(
+    @Param("id") userId: string,
+    @AuthUser() user: User,
+  ) {
+    this.checkAccess(user,userId);
+    return this.usersService.deleteAccount(userId);
   }
 
   @Get()
@@ -77,8 +88,8 @@ export class UsersController {
     return this.usersService.remove(id);
   }
 
-  checkAccess( user: User, userDto?: UpdateUserDto) {
-    if (user.id !== userDto.id ) {
+  checkAccess( user: User, userId?: string) {
+    if (user.id !== userId) {
       throw new ForbiddenException('Access denied');
     }
   }
