@@ -89,6 +89,14 @@ export class UsersService {
     }
   }
 
+  async deleteAccount(id: string) {
+    const properties: CreateRequest = {};
+    properties.disabled = true;
+    await auth.updateUser(id, properties);
+   const updatedUser = await this.collection.doc(id).update({disabled:true});
+    return {message:"done"};
+  }
+
   async update(id: string, userDto: UpdateUserDto) {
     const properties: CreateRequest = {};
     !!userDto.email && (properties.email = userDto.email);
