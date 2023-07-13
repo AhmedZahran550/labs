@@ -60,7 +60,6 @@ export class UsersController {
   ) {
     this.checkAccess(user,userId);
     return this.usersService.deleteAccount(userId);
-      // disable user
   }
 
   @Get()

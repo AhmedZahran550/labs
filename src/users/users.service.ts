@@ -93,7 +93,7 @@ export class UsersService {
     const properties: CreateRequest = {};
     properties.disabled = true;
     await auth.updateUser(id, properties);
-   const updatedUser = await this.collection.doc(id).update({disabled:true});
+    await this.collection.doc(id).update({disabled:true});
     return {message:"done"};
   }
 
