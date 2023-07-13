@@ -78,7 +78,7 @@ export class ExercisesController {
     @Param('courseId') courseId: string,
     @Param('exerciseId') exerciseId: string,
   ) {
-    return this.exercisesService.getScore(exerciseId, courseId);
+    return this.exercisesService.getScore(exerciseId);
   }
 
   private addUserData(obj: any, user?: User) {
