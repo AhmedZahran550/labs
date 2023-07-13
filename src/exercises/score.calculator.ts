@@ -72,12 +72,12 @@ export class ScoreCalculator {
       this.WEIGHTS.COMPONENTS_WEIGHT = weights.components;
       this.WEIGHTS.POSTQUIZ_WEIGHT = weights.postquiz;
       // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
-      // this.WEIGHTS.RESEARCH_WEIGHT =
+      // this.WEIGHTS.RESEARCH_WEIGHT =     
     }
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
     this.APPLICATION_WEIGHT = this.WEIGHTS.RESULTS_WEIGHT;
     this.SCIENTIFIC_THINKING_WEIGHT =
-      this.WEIGHTS.PREQUIZ_WEIGHT + this.WEIGHTS.COMPONENTS_WEIGHT;
+    this.WEIGHTS.PREQUIZ_WEIGHT + this.WEIGHTS.COMPONENTS_WEIGHT;
     this.DATA_ANALYSIS_WEIGHT = this.WEIGHTS.POSTQUIZ_WEIGHT;
 
     this.TOTAL_WEIGHT =
@@ -127,6 +127,12 @@ export class ScoreCalculator {
   }
   ///////////////////////////////////////////////////////////////////////////////
   private getApplicationScore = () => {
+    if (!this.WEIGHTS.RESULTS_WEIGHT) {
+      return  {
+        ...emptyScore,
+        questions: 0,
+      };
+    }
     let score: ScoreItem;
     try {
       const connectionResults = this.exercise.application?.connections?.filter(
@@ -182,6 +188,12 @@ export class ScoreCalculator {
   };
 
   private getTechnicalSkillsScore = () => {
+    if (!this.WEIGHTS.CONNECTIONS_WEIGHT) {
+      return  {
+        ...emptyScore,
+        questions: 0,
+      };
+    }
     let score: ScoreItem;
     try {
       const connections = this.exercise?.application.connections?.filter(
@@ -222,6 +234,12 @@ export class ScoreCalculator {
   };
 
   private getScientificThinkingScore = () => {
+    if (!this.WEIGHTS.COMPONENTS_WEIGHT ||  !this.WEIGHTS.PREQUIZ_WEIGHT) {
+      return  {
+        ...emptyScore,
+        questions: 0,
+      };
+    }
     let score: ScoreItem;
     try {
       const preQuiz = this.exercise.scientificThinking.questions;
@@ -261,6 +279,12 @@ export class ScoreCalculator {
   };
   ///////////////////////////////////////////////////////////////////////////////
   private getDataAnalysisScore = () => {
+    if (!this.WEIGHTS.POSTQUIZ_WEIGHT) {
+      return  {
+        ...emptyScore,
+        questions: 0,
+      };
+    }
     let score: ScoreItem;
     try {
       const dataAnalysis = this.exercise.dataAnalysis;
