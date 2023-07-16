@@ -42,23 +42,24 @@ export class UsersController {
     userDto.id = userId;
     return this.usersService.update(userId, userDto);
   }
- 
+
   @Patch(':id/profile')
   @Roles(Role.USER)
-  update(@Param('id') userId: string, @Body() userDto: UpdateUserDto,@AuthUser() user:User) {
+  update(
+    @Param('id') userId: string,
+    @Body() userDto: UpdateUserDto,
+    @AuthUser() user: User,
+  ) {
     userDto.id = userId;
-    this.checkAccess(user,userId);
+    this.checkAccess(user, userId);
     return this.usersService.update(userId, userDto);
   }
 
-  @Delete(":id/profile")
-  @Roles(Role.LEARNER)
+  @Delete(':id/profile')
+  @Roles(Role.LEARNER, Role.ADMIN)
   @HttpCode(HttpStatus.ACCEPTED)
-  deleteAccount(
-    @Param("id") userId: string,
-    @AuthUser() user: User,
-  ) {
-    this.checkAccess(user,userId);
+  deleteAccount(@Param('id') userId: string, @AuthUser() user: User) {
+    !user.roles.includes(Role.ADMIN) && this.checkAccess(user, userId);
     return this.usersService.deleteAccount(userId);
   }
 
@@ -88,7 +89,7 @@ export class UsersController {
     return this.usersService.remove(id);
   }
 
-  checkAccess( user: User, userId?: string) {
+  checkAccess(user: User, userId?: string) {
     if (user.id !== userId) {
       throw new ForbiddenException('Access denied');
     }
