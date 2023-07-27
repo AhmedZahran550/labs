@@ -16,7 +16,7 @@ export class CaslAbilityFactory {
       PureAbility<[PolicyAction, Subjects]>
     >(PureAbility as AbilityClass<AppAbility>);
 
-    if (false && user.roles?.includes(Role.ADMIN)) {
+    if (user.roles?.includes(Role.ADMIN)) {
       can(PolicyAction.Manage, 'all');
     } else if (user.roles?.includes(Role.LMS_ADMIN)) {
       cannot(PolicyAction.Manage, Subject.user, {
@@ -27,9 +27,9 @@ export class CaslAbilityFactory {
     if (user.policies) {
       for (const policy of user.policies) {
         if (policy.type === 'deny') {
-          cannot(policy.action, policy.subjects);
+          cannot(policy.action, policy.subject);
         } else {
-          can(policy.action, policy.subjects);
+          can(policy.action, policy.subject);
         }
       }
     }
