@@ -27,9 +27,9 @@ class UserPolicy implements Policy {
   subject: Subject;
 
 
-  @IsArray()
+  @IsString()
   @IsEnum(PolicyAction, { each: true })
-  actions: PolicyAction[];
+  action: PolicyAction;
 
   @IsString()
   @IsOptional()

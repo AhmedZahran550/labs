@@ -13,7 +13,7 @@ export type AppAbility = PureAbility<[PolicyAction, Subjects]>;
 
 export interface Policy {
   subject: Subject;
-  actions: PolicyAction[];
+  action: PolicyAction;
   type?: 'allow' | 'deny';
 }
 
