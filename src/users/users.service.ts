@@ -78,8 +78,9 @@ export class UsersService {
           id: createUserDto.customer.id,
         },
       };
+      !!createUserDto.policies && (userDoc.policies = JSON.parse(JSON.stringify(createUserDto.policies)));
       delete userDoc.password;
-      await this.collection.doc(record.uid).set(userDoc);
+      await this.collection.doc(record.uid).set({userDoc});
       return userDoc;
     } catch (error) {
       if (error.code?.includes('auth/')) {
