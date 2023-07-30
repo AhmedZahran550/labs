@@ -29,7 +29,7 @@ class UserPolicy implements Policy {
 
   @IsString()
   @IsEnum(PolicyAction, { each: true })
-  action: PolicyAction;
+  actions: PolicyAction[];
 
   @IsString()
   @IsOptional()

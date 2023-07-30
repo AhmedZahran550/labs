@@ -27,9 +27,9 @@ export class CaslAbilityFactory {
     if (user.policies) {
       for (const policy of user.policies) {
         if (policy.type === 'deny') {
-          cannot(policy.action, policy.subject);
+          policy.actions.forEach((action) => cannot(action, policy.subject));
         } else {
-          can(policy.action, policy.subject);
+          policy.actions.forEach((action) => can(action, policy.subject));
         }
       }
     }
