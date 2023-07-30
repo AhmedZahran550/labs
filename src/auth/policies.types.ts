@@ -5,13 +5,14 @@ export enum Subject {
   experiment = 'experiment',
   customer = 'customer',
   user = 'user',
+  reports = 'reports',
 }
 
 export type Subjects = InferSubjects<typeof User | Subject> | 'all';
 export type AppAbility = PureAbility<[PolicyAction, Subjects]>;
 
 export interface Policy {
-  subjects: Subject[];
+  subject: Subject;
   action: PolicyAction;
   type?: 'allow' | 'deny';
 }

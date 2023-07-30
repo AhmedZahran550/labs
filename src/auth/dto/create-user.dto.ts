@@ -22,11 +22,13 @@ export enum Gender {
 }
 
 class UserPolicy implements Policy {
-  @IsArray()
+  @IsString()
   @IsEnum(Subject, { each: true })
-  subjects: Subject[];
+  subject: Subject;
 
-  @IsEnum(PolicyAction)
+
+  @IsString()
+  @IsEnum(PolicyAction, { each: true })
   action: PolicyAction;
 
   @IsString()
@@ -101,6 +103,7 @@ export class CreateUserDto {
   @ValidateNested({ each: true })
   @IsOptional()
   @Type(() => UserPolicy)
+  @IsArray()
   policies: UserPolicy[];
 
   get displayName() {
