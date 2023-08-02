@@ -25,7 +25,11 @@ export class ReportsService extends FirestoreService<
       const queryDoc = await this.queriesService.findOne(id);
 
       if (queryDoc) {
-        const query = this.buildQuery(queryDoc.sql, options);
+        const regex = new RegExp(`'{{WHERE}}'`, 'g');
+        const newQuery = options.perCustomer
+          ? queryDoc.sql.replace(regex, queryDoc.where)
+          : queryDoc.sql.replace(regex, '');
+        const query = this.buildQuery(newQuery, options);
         const bigqueryClient = new BigQuery();
         const [rows] = await bigqueryClient.query({
           query,

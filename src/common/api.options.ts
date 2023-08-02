@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsArray, IsOptional } from 'class-validator';
+import { IsArray, IsBoolean, IsOptional } from 'class-validator';
 
 export type FilterOp = '<' | '<=' | '==' | '!=' | '>=' | '>';
 //   | 'array-contains'
@@ -20,6 +20,14 @@ export interface Filter {
 export class APIOptions {
   @IsOptional()
   sort?: Sort[];
+
+  @IsOptional()
+  @IsBoolean()
+  @Transform((params) => {
+    return params?.value === 'true';
+  })
+  perCustomer: Boolean;
+
   @IsOptional()
   paging?: {
     page: number;
