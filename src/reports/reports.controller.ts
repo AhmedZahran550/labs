@@ -16,8 +16,8 @@ export class ReportsController {
   }
   @Get(':id/data')
   @Policies(
-    // { action: PolicyAction.Get, subject: Subject.reports },
-    { action: PolicyAction.Get, subject: Subject.customerReport }, 
+    { action: PolicyAction.Get, subject: Subject.reports },
+    { action: PolicyAction.Get, subject: Subject.customerReport },
   )
   generateReportData(@Param('id') id: string, @Query() options: APIOptions) {
     return this.reportsService.generateData(id, options);
