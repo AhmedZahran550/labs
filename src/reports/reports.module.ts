@@ -7,5 +7,6 @@ import { QueriesModule } from 'src/queries/queries.module';
   controllers: [ReportsController],
   providers: [ReportsService],
   imports: [QueriesModule],
+  exports: [ReportsService],
 })
 export class ReportsModule {}

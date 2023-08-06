@@ -3,6 +3,7 @@ import { FirestoreService } from '@common/firestore.service';
 import { BigQuery } from '@google-cloud/bigquery';
 import { Injectable } from '@nestjs/common';
 import { QueriesService } from 'src/queries/queries.service';
+import { CreateQueryDto } from '../queries/dto/create-query.dto';
 import { CreateReportDto } from './dto/create-report.dto';
 import { UpdateReportDto } from './dto/update-report.dto';
 
@@ -25,11 +26,7 @@ export class ReportsService extends FirestoreService<
       const queryDoc = await this.queriesService.findOne(id);
 
       if (queryDoc) {
-        const regex = new RegExp(`'{{WHERE}}'`, 'g');
-        const newQuery = options.perCustomer
-          ? queryDoc.sql.replace(regex, queryDoc.where)
-          : queryDoc.sql.replace(regex, '');
-        const query = this.buildQuery(newQuery, options);
+        const query = this.buildQuery(queryDoc, options);
         const bigqueryClient = new BigQuery();
         const [rows] = await bigqueryClient.query({
           query,
@@ -42,8 +39,12 @@ export class ReportsService extends FirestoreService<
     }
   }
 
-  buildQuery(query: string, options: APIOptions) {
-    let newQuery = query;
+  buildQuery(query: CreateQueryDto, options: APIOptions) {
+    const customerId = options.filters?.find((f) => f.field === 'customerId');
+    let newQuery =
+      customerId?.value !== 'all'
+        ? query.sql.replace(new RegExp(`'{{WHERE}}'`, 'g'), query.where)
+        : query.sql.replace(new RegExp(`'{{WHERE}}'`, 'g'), '');
     for (const filter of options?.filters) {
       const regex = new RegExp(`{{${filter.field}}}`, 'g');
       newQuery = newQuery.replace(regex, filter.value as string);

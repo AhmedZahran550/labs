@@ -22,10 +22,6 @@ export class APIOptions {
   sort?: Sort[];
 
   @IsOptional()
-  @IsString()
-  perCustomer?: String;
-
-  @IsOptional()
   paging?: {
     page: number;
     size: number;

@@ -15,11 +15,7 @@ export class ReportsController {
     return this.reportsService.findOne(id);
   }
   @Get(':id/data')
-  @Roles(Role.INSTRUCTOR,Role.ADMIN,Role.LMS_ADMIN)
-  @Policies(
-    { action: PolicyAction.Get, subject: Subject.reports },
-    { action: PolicyAction.Get, subject: Subject.customerReport },
-  )
+  @Policies({ action: PolicyAction.Get, subject: Subject.reports })
   generateReportData(@Param('id') id: string, @Query() options: APIOptions) {
     return this.reportsService.generateData(id, options);
   }

@@ -11,7 +11,7 @@ import { Role } from './auth.model';
 
 @Injectable()
 export class CaslAbilityFactory {
-  createForUser(user: User, customerId?: string) {
+  createForUser(user: User, params?: any) {
     const { can, cannot, build } = new AbilityBuilder<
       PureAbility<[PolicyAction, Subjects]>
     >(PureAbility as AbilityClass<AppAbility>);
@@ -23,8 +23,8 @@ export class CaslAbilityFactory {
     if (user.policies) {
       for (const policy of user.policies) {
         if (
-          policy.subject === Subject.customerReport &&
-          user.customer.id !== customerId
+          policy.subject === Subject.customerReports &&
+          user.customer.id !== params?.customerId
         ) {
           policy.actions.forEach((action) => cannot(action, policy.subject));
         } else if (policy.type === 'deny') {
