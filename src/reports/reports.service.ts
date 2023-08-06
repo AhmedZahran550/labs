@@ -26,10 +26,7 @@ export class ReportsService extends FirestoreService<
 
       if (queryDoc) {
         const regex = new RegExp(`'{{WHERE}}'`, 'g');
-        const perCustomer = options.filters.find(
-          (f) => f.field === 'customerId',
-        );
-        const newQuery = perCustomer
+        const newQuery = options.perCustomer
           ? queryDoc.sql.replace(regex, queryDoc.where)
           : queryDoc.sql.replace(regex, '');
         const query = this.buildQuery(newQuery, options);
