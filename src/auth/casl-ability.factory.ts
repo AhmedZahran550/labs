@@ -18,17 +18,16 @@ export class CaslAbilityFactory {
 
     if (user.roles?.includes(Role.ADMIN)) {
       can(PolicyAction.Manage, 'all');
-    } 
+    }
 
     if (user.policies) {
       for (const policy of user.policies) {
         if (
-          user.customer.id !== customerId &&
-          policy.subject === Subject.customerReport
+          policy.subject === Subject.customerReport &&
+          user.customer.id !== customerId
         ) {
           policy.actions.forEach((action) => cannot(action, policy.subject));
-        }
-        else if (policy.type === 'deny') {
+        } else if (policy.type === 'deny') {
           policy.actions.forEach((action) => cannot(action, policy.subject));
         } else {
           policy.actions.forEach((action) => can(action, policy.subject));

@@ -1,5 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { Filter } from '../../common/api.options';
 import { CaslAbilityFactory } from '../casl-ability.factory';
 import { CHECK_POLICIES_KEY } from '../decorator/policies.decorator';
 import { AppAbility, PolicyHandler } from '../policies.types';
@@ -19,9 +20,12 @@ export class PoliciesGuard implements CanActivate {
       ) || [];
 
     const { user, query } = context.switchToHttp().getRequest();
+    const customerId:Filter = query.filters.find(
+      (f:Filter) => f.field === 'customerId',
+    );
     const ability = this.caslAbilityFactory.createForUser(
       user,
-      query?.perCustomer,
+      customerId?.value
     );
 
     return policyHandlers.length
