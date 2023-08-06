@@ -25,7 +25,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     let code;
     let message;
-    console.log(exception);
     if (exception instanceof HttpException) {
       code =
         (exception as any).code ??
