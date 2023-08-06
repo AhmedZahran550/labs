@@ -6,6 +6,7 @@ export enum Subject {
   customer = 'customer',
   user = 'user',
   reports = 'reports',
+  customerReports = 'customerReports',
 }
 
 export type Subjects = InferSubjects<typeof User | Subject> | 'all';

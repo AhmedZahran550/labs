@@ -18,12 +18,14 @@ export class PoliciesGuard implements CanActivate {
         context.getHandler(),
       ) || [];
 
-    const { user } = context.switchToHttp().getRequest();
-    const ability = this.caslAbilityFactory.createForUser(user);
+    const { user, params } = context.switchToHttp().getRequest();
+    const ability = this.caslAbilityFactory.createForUser(user, params);
 
-    return policyHandlers.every((handler) =>
-      this.execPolicyHandler(handler, ability),
-    );
+    return policyHandlers.length
+      ? policyHandlers.some((handler) =>
+          this.execPolicyHandler(handler, ability),
+        )
+      : true;
   }
 
   private execPolicyHandler(handler: PolicyHandler, ability: AppAbility) {
