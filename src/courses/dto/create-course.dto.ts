@@ -40,6 +40,10 @@ export class CreateCourseDto {
   @IsString()
   name: string;
 
+  @IsNumber()
+  @IsObject()
+  badgePercent: number;
+
   @ValidateNested({ each: true })
   @IsArray()
   @Type(() => CourseExperiment)
@@ -49,7 +53,6 @@ export class CreateCourseDto {
   @IsObject()
   @Type(() => CourseUser)
   user: CourseUser;
-
 
   @IsOptional()
   @Type(() => Weights)
@@ -61,5 +64,4 @@ export class CreateCourseDto {
       type: ProgrammingType;
     };
   };
-
 }
