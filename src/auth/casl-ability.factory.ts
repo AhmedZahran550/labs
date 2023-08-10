@@ -16,15 +16,15 @@ export class CaslAbilityFactory {
       PureAbility<[PolicyAction, Subjects]>
     >(PureAbility as AbilityClass<AppAbility>);
 
-    if (user.roles?.includes(Role.ADMIN)) {
+    if (user?.roles?.includes(Role.ADMIN)) {
       can(PolicyAction.Manage, 'all');
     }
 
-    if (user.policies) {
-      for (const policy of user.policies) {
+    if (user?.policies) {
+      for (const policy of user?.policies) {
         if (
           policy.subject === Subject.customerReports &&
-          user.customer.id !== params?.customerId
+          user?.customer.id !== params?.customerId
         ) {
           policy.actions.forEach((action) => cannot(action, policy.subject));
         } else if (policy.type === 'deny') {
@@ -36,7 +36,7 @@ export class CaslAbilityFactory {
     }
 
     // can(PolicyAction.Manage, 'all'); // read-write access to everything
-    // cannot(PolicyAction.Delete, user, { isPublished: true });
+    // cannot(PolicyAction.Delete, user?, { isPublished: true });
 
     return build({
       // Read https://casl.js.org/v5/en/guide/subject-type-detection#use-classes-as-subject-types for details

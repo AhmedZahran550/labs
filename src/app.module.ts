@@ -25,7 +25,8 @@ import { ScoresModule } from './scores/scores.module';
 import { ReportsModule } from './reports/reports.module';
 import { QueriesModule } from './queries/queries.module';
 import { ComponentsModule } from './components/components.module';
-import { LocalizationUiModule } from './localization-ui/localization-ui.module';
+import { ContentModule } from './content/content.module';
+
 
 
 @Module({
@@ -62,7 +63,7 @@ import { LocalizationUiModule } from './localization-ui/localization-ui.module';
     ReportsModule,
     QueriesModule,
     ComponentsModule,
-    LocalizationUiModule,
+    ContentModule,
   ],
   providers: [
     {
