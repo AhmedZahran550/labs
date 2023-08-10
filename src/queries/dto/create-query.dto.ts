@@ -22,8 +22,8 @@ export class CreateQueryDto {
   sql: string;
 
   @IsNotEmpty()
-  @IsString()
-  where: string;
+  @IsArray()
+  where: string[];
 
   @IsOptional()
   @ValidateNested({ each: true })
