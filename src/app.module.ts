@@ -25,6 +25,9 @@ import { ScoresModule } from './scores/scores.module';
 import { ReportsModule } from './reports/reports.module';
 import { QueriesModule } from './queries/queries.module';
 import { ComponentsModule } from './components/components.module';
+import { ContentModule } from './content/content.module';
+
+
 
 @Module({
   controllers: [AppController],
@@ -60,6 +63,7 @@ import { ComponentsModule } from './components/components.module';
     ReportsModule,
     QueriesModule,
     ComponentsModule,
+    ContentModule,
   ],
   providers: [
     {
