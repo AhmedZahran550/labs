@@ -26,7 +26,6 @@ class UserPolicy implements Policy {
   @IsEnum(Subject, { each: true })
   subject: Subject;
 
-
   @IsArray()
   @IsEnum(PolicyAction, { each: true })
   actions: PolicyAction[];
@@ -94,7 +93,11 @@ export class CreateUserDto {
 
   @IsOptional()
   @IsBoolean()
-  showPrivacyApproval: boolean = true;
+  showPrivacyApproval: Boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  setNewPassword: boolean;
 
   @IsOptional()
   @IsNumber()

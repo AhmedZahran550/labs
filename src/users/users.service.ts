@@ -50,12 +50,14 @@ export class UsersService {
         record = await auth.updateUser(createUserDto.id, properties);
       } else {
         record = await auth.createUser(properties);
+        createUserDto.showPrivacyApproval = true ;
       }
       const profile: any = {
         createdAt: Date.now(),
         firstName: createUserDto.firstName,
         lastName: createUserDto.lastName,
         showPrivacyApproval: createUserDto.showPrivacyApproval,
+        setNewPassword: createUserDto.setNewPassword,
         customer: {
           id: createUserDto.customer.id,
         },
@@ -78,7 +80,8 @@ export class UsersService {
           id: createUserDto.customer.id,
         },
       };
-      !!createUserDto.policies && (userDoc.policies = JSON.parse(JSON.stringify(createUserDto.policies)));
+      !!createUserDto.policies &&
+        (userDoc.policies = JSON.parse(JSON.stringify(createUserDto.policies)));
       delete userDoc.password;
       await this.collection.doc(record.uid).set(userDoc);
       return userDoc;
@@ -125,6 +128,8 @@ export class UsersService {
     !!userDto.expireAt && (profile.expireAt = userDto.expireAt);
     !!userDto.firstName && (profile.firstName = userDto.firstName);
     !!userDto.lastName && (profile.lastName = userDto.lastName);
+    !!userDto.setNewPassword &&
+      (profile.setNewPassword = userDto.setNewPassword);
     if (
       !(userDto?.showPrivacyApproval ?? true) ||
       userDto?.showPrivacyApproval
@@ -137,6 +142,7 @@ export class UsersService {
     });
 
     delete (userDto as any).timestamp;
+    delete userDto.password;
     const newDto = JSON.parse(JSON.stringify(userDto));
     await this.collection.doc(id).update(newDto);
     return newDto;
