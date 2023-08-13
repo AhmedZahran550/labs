@@ -19,6 +19,7 @@ export class User {
   firstName: string;
   lastName: string;
   emailVerified: boolean;
+  setNewPassword?: boolean;
   forceChangePassword: boolean;
   roles: Role[];
   customer: UserCustomer;
