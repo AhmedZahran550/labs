@@ -25,7 +25,7 @@ const emptyScore: ScoreItem = {
   weight: 0,
 };
 
-const BADGE__PERCENTAGE = 100;
+let BADGE__PERCENTAGE = 100;
 export class ScoreCalculator {
   private application: ScoreItem;
   private technicalSkills: ScoreItem;
@@ -64,6 +64,7 @@ export class ScoreCalculator {
   constructor(
     readonly exercise: CreateExerciseDto,
     readonly weights?: Weights,
+    readonly badgePercent?: number,
   ) {
     if (weights) {
       this.WEIGHTS.RESULTS_WEIGHT = weights.inputs;
@@ -73,6 +74,9 @@ export class ScoreCalculator {
       this.WEIGHTS.POSTQUIZ_WEIGHT = weights.postquiz;
       // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
       // this.WEIGHTS.RESEARCH_WEIGHT =
+    }
+    if (badgePercent) {
+      BADGE__PERCENTAGE = badgePercent;
     }
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
     this.APPLICATION_WEIGHT = this.WEIGHTS.RESULTS_WEIGHT;
@@ -175,7 +179,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.APPLICATION_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
       console.error(error);

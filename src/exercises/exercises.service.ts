@@ -89,9 +89,10 @@ export class ExercisesService extends FirestoreService<
 
   async getScore(excerciseId: string) {
     const excercise = await this.findOne(excerciseId);
-    const weights = (await this._CoursesService.findOne(excercise?.courseId))?.weights;
-    const calculator = new ScoreCalculator(excercise, weights);
+    const { weights, badgePercent } = await this._CoursesService.findOne(
+      excercise?.courseId,
+    );
+    const calculator = new ScoreCalculator(excercise, weights, badgePercent);
     return calculator.score;
   }
-
 }
