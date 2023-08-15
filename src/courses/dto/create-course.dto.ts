@@ -58,6 +58,10 @@ export class CreateCourseDto {
   @Type(() => Weights)
   weights: Weights;
 
+  @IsOptional()
+  @IsNumber()
+  disciplineTime: number;
+
   experimentOptions: {
     programming: {
       enabled: boolean;
