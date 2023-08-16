@@ -13,6 +13,7 @@ export interface ScoreItem {
   marks: number;
   weight?: number;
   showBadge?: boolean;
+  disciplineBadge?: boolean;
   achievements?: Record<string, number>;
 }
 
@@ -640,7 +641,7 @@ export class ScoreCalculator {
       duration,
       marks,
       weight: this.TOTAL_WEIGHT,
-      showBadge: this.disciplineBadge,
+      disciplineBadge: this.disciplineBadge,
     };
     return score;
   }
