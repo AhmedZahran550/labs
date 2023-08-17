@@ -8,6 +8,7 @@ import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ScoreCalculator } from './score.calculator';
 import { CoursesService } from 'src/courses/courses.service';
+import { differenceInMinutes } from 'date-fns';
 
 export const EXERCISESES = 'exercises';
 @Injectable()
@@ -88,13 +89,18 @@ export class ExercisesService extends FirestoreService<
   }
 
   async getScore(excerciseId: string) {
-    const excercise = await this.findOne(excerciseId);
-    const { weights, badgePercent, timeRef } =
-      await this._CoursesService.findOne(excercise?.courseId);
+
+    const excercise = (await this.findOne(excerciseId)) as any;
+    const { weights, badgePercent, disciplineTime, createdAt,timeRef } =
+      (await this._CoursesService.findOne(excercise?.courseId)) as any;
+    const disciplineBadge =
+      differenceInMinutes( excercise.createdAt,createdAt) <=
+      disciplineTime * 60;
     const calculator = new ScoreCalculator(
       excercise,
       weights,
       badgePercent,
+      disciplineBadge,
       timeRef,
     );
     return calculator.score;

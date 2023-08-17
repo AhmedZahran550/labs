@@ -65,8 +65,13 @@ export class CreateCourseDto {
   weights: Weights;
 
   @IsOptional()
+  @IsNumber()
+  disciplineTime: number;
+  
+   @IsOptional()
   @Type(() => TimeRef)
   timeRef: TimeRef;
+
 
   experimentOptions: {
     programming: {

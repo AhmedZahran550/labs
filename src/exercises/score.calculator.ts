@@ -13,6 +13,7 @@ export interface ScoreItem {
   marks: number;
   weight?: number;
   showBadge?: boolean;
+  disciplineBadge?: boolean;
   achievements?: Record<string, number>;
 }
 
@@ -69,7 +70,9 @@ export class ScoreCalculator {
     readonly exercise: CreateExerciseDto,
     readonly weights?: Weights,
     readonly badgePercent?: number,
+    private disciplineBadge?: boolean,
     readonly timeRef?: TimeRef,
+
   ) {
     if (weights) {
       this.WEIGHTS.RESULTS_WEIGHT = weights.inputs;
@@ -236,7 +239,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.TECHNICAL_SKILLS_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
       console.error(error);
@@ -285,7 +288,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.SCIENTIFIC_THINKING_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
       return emptyScore;
@@ -315,7 +318,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.DATA_ANALYSIS_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
       return emptyScore;
@@ -332,7 +335,7 @@ export class ScoreCalculator {
         marks: mindUp.opened,
         questions: mindUp.total,
         percentage,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
       };
       return score;
     } catch (error) {
@@ -392,7 +395,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.INQUIRY_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           studyPhenomenon: BIMarks,
           explainResearch: preQuizMarks + rqFrqMark,
@@ -442,7 +445,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.PLAN_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           proposeMethodology: QQQMark,
           selectMaterial: Math.round(componentsMark),
@@ -477,7 +480,7 @@ export class ScoreCalculator {
         duration: 0, // TODO
         marks,
         weight: this.HANDLING_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           time: 2,
           accuracy: Math.round(userInputMark),
@@ -530,7 +533,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.DATA_PROCESSING_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           suitableVisualize: GTQMark,
           graphAnalyse: gaFrqMark,
@@ -568,7 +571,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.REASONING_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           evaluateHypothesis: hqFrqMark,
         },
@@ -596,7 +599,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.WEIGHTS.POSTQUIZ_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           assesStudent: marks,
         },
@@ -658,6 +661,7 @@ export class ScoreCalculator {
       duration,
       marks,
       weight: this.TOTAL_WEIGHT,
+      disciplineBadge: this.disciplineBadge,
     };
     return score;
   }
