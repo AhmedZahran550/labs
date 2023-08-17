@@ -33,6 +33,12 @@ export class Weights {
   @IsNumber()
   components: string;
 }
+export class TimeRef {
+  @IsNumber()
+  weight: number;
+  @IsNumber()
+  estimatedTime: number;
+}
 export class CreateCourseDto {
   @IsOptional()
   id: string;
@@ -57,6 +63,10 @@ export class CreateCourseDto {
   @IsOptional()
   @Type(() => Weights)
   weights: Weights;
+
+  @IsOptional()
+  @Type(() => TimeRef)
+  timeRef: TimeRef;
 
   experimentOptions: {
     programming: {
