@@ -137,7 +137,6 @@ export class UsersService {
       ...customClaims,
       profile,
     });
-    console.log(profile.setNewPassword);
     delete (userDto as any).timestamp;
     delete userDto.password;
     const newDto = JSON.parse(JSON.stringify(userDto));
