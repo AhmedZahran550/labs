@@ -135,4 +135,16 @@ export class FirestoreService<T, R> {
     }
     return coll as CollectionReference<DocumentData>;
   }
+
+  getTimestamp() {
+    return Timestamp.now();
+  }
+
+  toTimestamp(date: Date) {
+    return Timestamp.fromDate(date);
+  }
+
+  fromTimestamp(timestamp: Timestamp): Date {
+    return timestamp.toDate();
+  }
 }
