@@ -13,6 +13,7 @@ export interface ScoreItem {
   marks: number;
   weight?: number;
   showBadge?: boolean;
+  timeMangerBadge?: boolean;
   disciplineBadge?: boolean;
   achievements?: Record<string, number>;
 }
@@ -335,7 +336,7 @@ export class ScoreCalculator {
         marks: mindUp.opened,
         questions: mindUp.total,
         percentage,
-        showBadge: percentage >= BADGE__PERCENTAGE,
+        showBadge: mindUp.opened ===  mindUp.total,
       };
       return score;
     } catch (error) {
@@ -654,12 +655,18 @@ export class ScoreCalculator {
         this.dataAnalysis.percentage +
       (timeMark / this.TOTAL_WEIGHT) * 100;
 
+      const timeMangerBadge =  this.technicalSkills.showBadge &&
+      this.application.showBadge &&
+      this.scientificThinking.showBadge &&
+      this.dataAnalysis.showBadge && this.exploration.showBadge &&duration / 60 <= TIME_REF.ESTIMATED_TIME ;
+
     const score: ScoreItem = {
       questions,
       percentage: this.roundPercentage(percentage),
       errors,
       duration,
       marks,
+      timeMangerBadge,
       weight: this.TOTAL_WEIGHT,
       disciplineBadge: this.disciplineBadge,
     };
