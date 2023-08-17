@@ -1,6 +1,7 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
+  IsDate,
   IsNumber,
   IsObject,
   IsOptional,
@@ -8,6 +9,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { ProgrammingType } from 'src/experiments/entities/experiment.entity';
+import { Timestamp } from 'src/firebase';
 
 export class CourseExperiment {
   @IsString()
@@ -46,6 +48,14 @@ export class CreateCourseDto {
   @IsString()
   name: string;
 
+  @IsOptional()
+  @Transform(({value}) => new Date(value))
+  startDate: Date;
+
+  @IsOptional()
+  @Transform(({value}) => new Date(value))
+  endDate: Date;
+
   @IsNumber()
   @IsObject()
   badgePercent: number;
@@ -67,11 +77,10 @@ export class CreateCourseDto {
   @IsOptional()
   @IsNumber()
   disciplineTime: number;
-  
-   @IsOptional()
+
+  @IsOptional()
   @Type(() => TimeRef)
   timeRef: TimeRef;
-
 
   experimentOptions: {
     programming: {
