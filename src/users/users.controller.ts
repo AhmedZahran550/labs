@@ -37,6 +37,11 @@ export class UsersController {
     return this.usersService.set(userDto);
   }
 
+  @Post(':id/impersonate')
+  impersonate(@Param('id') id: string) {
+    return this.usersService.impersonate(id);
+  }
+
   @Patch(':id')
   patch(@Param('id') userId: string, @Body() userDto: UpdateUserDto) {
     userDto.id = userId;

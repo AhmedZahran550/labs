@@ -162,6 +162,16 @@ export class UsersService {
     }
   }
 
+  async impersonate(id: string) {
+    try {
+      const token = await auth.createCustomToken(id);
+      return { token };
+    } catch (error) {
+      // console.error(error);
+      throw error;
+    }
+  }
+
   mapper(doc: DocumentSnapshot) {
     const user = {
       ...doc.data(),
