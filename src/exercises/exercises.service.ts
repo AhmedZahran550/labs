@@ -94,7 +94,7 @@ export class ExercisesService extends FirestoreService<
     const { weights, badgePercent, disciplineTime, startDate,timeRef } =
       (await this._CoursesService.findOne(excercise?.courseId));
     const disciplineBadge =
-      differenceInMinutes( excercise.createdAt,this._CoursesService.fromTimestamp(startDate)) <=
+      differenceInMinutes( excercise.createdAt,startDate) <=
       disciplineTime * 60;
     const calculator = new ScoreCalculator(
       excercise,

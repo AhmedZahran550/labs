@@ -49,14 +49,12 @@ export class CreateCourseDto {
   name: string;
 
   @IsOptional()
-  @IsDate()
-  @Transform(({value}) => Timestamp.fromDate(value))
-  startDate: Timestamp;
+  @Transform(({value}) => new Date(value))
+  startDate: Date;
 
   @IsOptional()
-  @IsDate()
-  @Transform(({value}) => Timestamp.fromDate(value))
-  endDate: Timestamp;
+  @Transform(({value}) => new Date(value))
+  endDate: Date;
 
   @IsNumber()
   @IsObject()
