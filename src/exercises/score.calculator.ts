@@ -1,4 +1,4 @@
-import { Weights } from '../courses/dto/create-course.dto';
+import { TimeRef, Weights } from '../courses/dto/create-course.dto';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 
 export interface Statistics {
@@ -27,6 +27,10 @@ const emptyScore: ScoreItem = {
 };
 
 let BADGE__PERCENTAGE = 100;
+const TIME_REF = {
+  WEIGHT: 0,
+  ESTIMATED_TIME: 0,
+};
 export class ScoreCalculator {
   private application: ScoreItem;
   private technicalSkills: ScoreItem;
@@ -67,6 +71,8 @@ export class ScoreCalculator {
     readonly weights?: Weights,
     readonly badgePercent?: number,
     private disciplineBadge?: boolean,
+    readonly timeRef?: TimeRef,
+
   ) {
     if (weights) {
       this.WEIGHTS.RESULTS_WEIGHT = weights.inputs;
@@ -80,6 +86,11 @@ export class ScoreCalculator {
     if (badgePercent) {
       BADGE__PERCENTAGE = badgePercent;
     }
+    if (timeRef) {
+      TIME_REF.ESTIMATED_TIME = timeRef.estimatedTime;
+      TIME_REF.WEIGHT = timeRef.weight;
+    }
+
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
     this.APPLICATION_WEIGHT = this.WEIGHTS.RESULTS_WEIGHT;
     this.SCIENTIFIC_THINKING_WEIGHT =
@@ -90,7 +101,8 @@ export class ScoreCalculator {
       this.TECHNICAL_SKILLS_WEIGHT +
       this.APPLICATION_WEIGHT +
       this.SCIENTIFIC_THINKING_WEIGHT +
-      this.DATA_ANALYSIS_WEIGHT;
+      this.DATA_ANALYSIS_WEIGHT +
+      TIME_REF.WEIGHT;
 
     this.INQUIRY_WEIGHT =
       this.WEIGHTS.BACKGROUNDINFO_WEIGHT +
@@ -600,6 +612,7 @@ export class ScoreCalculator {
   ///////////////////////////////////////////////////////////////////////////////
 
   private getTotalScore() {
+    let timeMark = 0;
     if (this.appVersion === 'v2') {
       return this.get5EsTotalScore();
     }
@@ -608,16 +621,6 @@ export class ScoreCalculator {
       this.application.questions +
       this.scientificThinking.questions +
       this.dataAnalysis.questions;
-
-    const percentage =
-      (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
-        this.technicalSkills.percentage +
-      (this.APPLICATION_WEIGHT / this.TOTAL_WEIGHT) *
-        this.application.percentage +
-      (this.SCIENTIFIC_THINKING_WEIGHT / this.TOTAL_WEIGHT) *
-        this.scientificThinking.percentage +
-      (this.DATA_ANALYSIS_WEIGHT / this.TOTAL_WEIGHT) *
-        this.dataAnalysis.percentage;
     const errors =
       this.technicalSkills.errors +
       this.application.errors +
@@ -633,6 +636,23 @@ export class ScoreCalculator {
       this.application.marks +
       this.scientificThinking.marks +
       this.dataAnalysis.marks;
+
+    if (duration / 60 <= TIME_REF.ESTIMATED_TIME) timeMark = TIME_REF.WEIGHT;
+    else if (duration / 60 <= TIME_REF.ESTIMATED_TIME + 3)
+      timeMark = TIME_REF.WEIGHT * 0.7;
+    else if (duration / 60 <= TIME_REF.ESTIMATED_TIME + 6)
+      timeMark = TIME_REF.WEIGHT * 0.4;
+
+    const percentage =
+      (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
+        this.technicalSkills.percentage +
+      (this.APPLICATION_WEIGHT / this.TOTAL_WEIGHT) *
+        this.application.percentage +
+      (this.SCIENTIFIC_THINKING_WEIGHT / this.TOTAL_WEIGHT) *
+        this.scientificThinking.percentage +
+      (this.DATA_ANALYSIS_WEIGHT / this.TOTAL_WEIGHT) *
+        this.dataAnalysis.percentage +
+      (timeMark / this.TOTAL_WEIGHT) * 100;
 
     const score: ScoreItem = {
       questions,
