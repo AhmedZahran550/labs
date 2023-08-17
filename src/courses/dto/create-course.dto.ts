@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsDate,
@@ -47,11 +47,15 @@ export class CreateCourseDto {
 
   @IsString()
   name: string;
+
   @IsOptional()
   @IsDate()
+  @Transform(({value}) => Timestamp.fromDate(value))
   startDate: Timestamp;
+
   @IsOptional()
   @IsDate()
+  @Transform(({value}) => Timestamp.fromDate(value))
   endDate: Timestamp;
 
   @IsNumber()
