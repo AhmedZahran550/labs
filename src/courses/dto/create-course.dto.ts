@@ -41,6 +41,13 @@ export class TimeRef {
   @IsNumber()
   estimatedTime: number;
 }
+
+export class ScorePerTrail {
+  @IsNumber()
+  firstTrail: number;
+  @IsNumber()
+  secondTrail: number;
+}
 export class CreateCourseDto {
   @IsOptional()
   id: string;
@@ -49,11 +56,11 @@ export class CreateCourseDto {
   name: string;
 
   @IsOptional()
-  @Transform(({value}) => new Date(value))
+  @Transform(({ value }) => new Date(value))
   startDate: Date;
 
   @IsOptional()
-  @Transform(({value}) => new Date(value))
+  @Transform(({ value }) => new Date(value))
   endDate: Date;
 
   @IsNumber()
@@ -72,7 +79,13 @@ export class CreateCourseDto {
 
   @IsOptional()
   @Type(() => Weights)
+  @ValidateNested({ each: true })
   weights: Weights;
+
+  @IsObject()
+  @Type(() => ScorePerTrail)
+  @ValidateNested({ each: true })
+  scorePerTrail: ScorePerTrail;
 
   @IsOptional()
   @IsNumber()
