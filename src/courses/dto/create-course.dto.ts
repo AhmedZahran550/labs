@@ -40,6 +40,12 @@ export class TimeRef {
   weight: number;
   @IsNumber()
   estimatedTime: number;
+  @IsArray()
+  @ValidateNested()
+  correspondingDrop: {
+    delay: number;
+    drop: number;
+  }[];
 }
 export class CreateCourseDto {
   @IsOptional()
@@ -49,11 +55,11 @@ export class CreateCourseDto {
   name: string;
 
   @IsOptional()
-  @Transform(({value}) => new Date(value))
+  @Transform(({ value }) => new Date(value))
   startDate: Date;
 
   @IsOptional()
-  @Transform(({value}) => new Date(value))
+  @Transform(({ value }) => new Date(value))
   endDate: Date;
 
   @IsNumber()

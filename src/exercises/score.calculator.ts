@@ -31,6 +31,16 @@ let BADGE__PERCENTAGE = 100;
 const TIME_REF = {
   WEIGHT: 0,
   ESTIMATED_TIME: 0,
+  CORRESPONDING_DROP: [
+    {
+      delay: 3,
+      drop: 30,
+    },
+    {
+      delay: 6,
+      drop: 60,
+    },
+  ],
 };
 export class ScoreCalculator {
   private application: ScoreItem;
@@ -73,7 +83,6 @@ export class ScoreCalculator {
     readonly badgePercent?: number,
     private disciplineBadge?: boolean,
     readonly timeRef?: TimeRef,
-
   ) {
     if (weights) {
       this.WEIGHTS.RESULTS_WEIGHT = weights.inputs;
@@ -90,6 +99,9 @@ export class ScoreCalculator {
     if (timeRef) {
       TIME_REF.ESTIMATED_TIME = timeRef.estimatedTime;
       TIME_REF.WEIGHT = timeRef.weight;
+      TIME_REF.CORRESPONDING_DROP = [
+        ...timeRef.correspondingDrop.sort((a, b) => a.delay - b.delay),
+      ];
     }
 
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
@@ -336,7 +348,7 @@ export class ScoreCalculator {
         marks: mindUp.opened,
         questions: mindUp.total,
         percentage,
-        showBadge: mindUp.opened ===  mindUp.total,
+        showBadge: mindUp.opened === mindUp.total,
       };
       return score;
     } catch (error) {
@@ -639,10 +651,13 @@ export class ScoreCalculator {
       this.dataAnalysis.marks;
 
     if (duration / 60 <= TIME_REF.ESTIMATED_TIME) timeMark = TIME_REF.WEIGHT;
-    else if (duration / 60 <= TIME_REF.ESTIMATED_TIME + 3)
-      timeMark = TIME_REF.WEIGHT * 0.7;
-    else if (duration / 60 <= TIME_REF.ESTIMATED_TIME + 6)
-      timeMark = TIME_REF.WEIGHT * 0.4;
+    TIME_REF.CORRESPONDING_DROP.some((d) => {
+      if (duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delay) {
+        timeMark = (TIME_REF.WEIGHT * (100 - d.drop)) / 100;
+        return true;
+      }
+      return false;
+    });
 
     const percentage =
       (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
@@ -655,10 +670,13 @@ export class ScoreCalculator {
         this.dataAnalysis.percentage +
       (timeMark / this.TOTAL_WEIGHT) * 100;
 
-      const timeMangerBadge =  this.technicalSkills.showBadge &&
+    const timeMangerBadge =
+      this.technicalSkills.showBadge &&
       this.application.showBadge &&
       this.scientificThinking.showBadge &&
-      this.dataAnalysis.showBadge && this.exploration.showBadge &&duration / 60 <= TIME_REF.ESTIMATED_TIME ;
+      this.dataAnalysis.showBadge &&
+      this.exploration.showBadge &&
+      duration / 60 <= TIME_REF.ESTIMATED_TIME;
 
     const score: ScoreItem = {
       questions,
