@@ -1,4 +1,8 @@
-import { TimeRef, Weights } from '../courses/dto/create-course.dto';
+import {
+  ScorePerTrail,
+  TimeRef,
+  Weights,
+} from '../courses/dto/create-course.dto';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 
 export interface Statistics {
@@ -73,7 +77,7 @@ export class ScoreCalculator {
     readonly badgePercent?: number,
     private disciplineBadge?: boolean,
     readonly timeRef?: TimeRef,
-
+    readonly scorePerTrail?: ScorePerTrail,
   ) {
     if (weights) {
       this.WEIGHTS.RESULTS_WEIGHT = weights.inputs;
@@ -167,9 +171,9 @@ export class ScoreCalculator {
         if (result.trials === 0) {
           inputScore = 100;
         } else if (result.trials == 1) {
-          inputScore = 70;
+          inputScore = this.scorePerTrail?.secondTrail ?? 70;
         } else if (result.trials == 2) {
-          inputScore = 40;
+          inputScore = this.scorePerTrail?.thirdTrail ?? 40;
         } else {
           inputScore = 0;
         }
@@ -336,7 +340,7 @@ export class ScoreCalculator {
         marks: mindUp.opened,
         questions: mindUp.total,
         percentage,
-        showBadge: mindUp.opened ===  mindUp.total,
+        showBadge: mindUp.opened === mindUp.total,
       };
       return score;
     } catch (error) {
@@ -655,10 +659,13 @@ export class ScoreCalculator {
         this.dataAnalysis.percentage +
       (timeMark / this.TOTAL_WEIGHT) * 100;
 
-      const timeMangerBadge =  this.technicalSkills.showBadge &&
+    const timeMangerBadge =
+      this.technicalSkills.showBadge &&
       this.application.showBadge &&
       this.scientificThinking.showBadge &&
-      this.dataAnalysis.showBadge && this.exploration.showBadge &&duration / 60 <= TIME_REF.ESTIMATED_TIME ;
+      this.dataAnalysis.showBadge &&
+      this.exploration.showBadge &&
+      duration / 60 <= TIME_REF.ESTIMATED_TIME;
 
     const score: ScoreItem = {
       questions,
