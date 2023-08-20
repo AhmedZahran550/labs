@@ -44,9 +44,9 @@ export class TimeRef {
 
 export class ScorePerTrail {
   @IsNumber()
-  firstTrail: number;
-  @IsNumber()
   secondTrail: number;
+  @IsNumber()
+  thirdTrail: number;
 }
 export class CreateCourseDto {
   @IsOptional()

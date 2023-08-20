@@ -171,9 +171,9 @@ export class ScoreCalculator {
         if (result.trials === 0) {
           inputScore = 100;
         } else if (result.trials == 1) {
-          inputScore = this.scorePerTrail?.firstTrail ?? 70;
+          inputScore = this.scorePerTrail?.secondTrail ?? 70;
         } else if (result.trials == 2) {
-          inputScore = this.scorePerTrail?.secondTrail ?? 40;
+          inputScore = this.scorePerTrail?.thirdTrail ?? 40;
         } else {
           inputScore = 0;
         }
