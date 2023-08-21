@@ -9,6 +9,7 @@ import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ScoreCalculator } from './score.calculator';
 import { CoursesService } from 'src/courses/courses.service';
 import { differenceInMinutes } from 'date-fns';
+import { CourseLabsService } from '../courses/courseLabs.service';
 
 export const EXERCISESES = 'exercises';
 @Injectable()
@@ -22,6 +23,7 @@ export class ExercisesService extends FirestoreService<
     @Inject(forwardRef(() => ExperimentsService))
     private readonly experimentsService: ExperimentsService,
     private readonly _CoursesService: CoursesService,
+    private readonly _CourseLabsService: CourseLabsService,
   ) {
     super(EXERCISESES);
   }
@@ -90,24 +92,23 @@ export class ExercisesService extends FirestoreService<
 
   async getScore(excerciseId: string) {
     const excercise = (await this.findOne(excerciseId)) as any;
-    const {
-      weights,
-      badgePercent,
-      disciplineTime,
-      startDate,
-      timeRef,
-      scorePerTrail,
-    } = await this._CoursesService.findOne(excercise?.courseId);
+    const { weights, badgePercent, disciplineTime, timeRef, scorePerTrail } =
+      await this._CoursesService.findOne(excercise?.courseId);
+    const Lab = await this._CourseLabsService.findOne(
+      excercise?.courseId,
+      excercise?.experimentId,
+    );
     const disciplineBadge =
-      differenceInMinutes(excercise.createdAt, startDate) <=
+      differenceInMinutes(Lab?.startDate, excercise?.createdAt) <=
       disciplineTime * 60;
+
     const calculator = new ScoreCalculator(
       excercise,
       weights,
       badgePercent,
       disciplineBadge,
       timeRef,
-      scorePerTrail
+      scorePerTrail,
     );
     return calculator.score;
   }
