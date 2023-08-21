@@ -40,6 +40,12 @@ export class TimeRef {
   weight: number;
   @IsNumber()
   estimatedTime: number;
+  @IsArray()
+  @ValidateNested()
+  delayOptions: {
+    delayTimeInMinutes: number;
+    dropPercentage: number;
+  }[];
 }
 
 export class ScorePerTrail {
