@@ -42,9 +42,9 @@ export class TimeRef {
   estimatedTime: number;
   @IsArray()
   @ValidateNested()
-  correspondingDrop: {
-    delay: number;
-    drop: number;
+  delayOptions: {
+    delayTimeInMinutes: number;
+    dropPercentage: number;
   }[];
 }
 export class CreateCourseDto {

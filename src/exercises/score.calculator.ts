@@ -33,12 +33,12 @@ const TIME_REF = {
   ESTIMATED_TIME: 0,
   CORRESPONDING_DROP: [
     {
-      delay: 3,
-      drop: 30,
+      delayTimeInMinutes: 3,
+      dropPercentage: 30,
     },
     {
-      delay: 6,
-      drop: 60,
+      delayTimeInMinutes: 6,
+      dropPercentage: 60,
     },
   ],
 };
@@ -99,9 +99,12 @@ export class ScoreCalculator {
     if (timeRef) {
       TIME_REF.ESTIMATED_TIME = timeRef.estimatedTime;
       TIME_REF.WEIGHT = timeRef.weight;
-      TIME_REF.CORRESPONDING_DROP = [
-        ...timeRef.correspondingDrop.sort((a, b) => a.delay - b.delay),
-      ];
+      !!timeRef.delayOptions &&
+        (TIME_REF.CORRESPONDING_DROP = [
+          ...timeRef.delayOptions.sort(
+            (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,
+          ),
+        ]);
     }
 
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
@@ -652,8 +655,8 @@ export class ScoreCalculator {
 
     if (duration / 60 <= TIME_REF.ESTIMATED_TIME) timeMark = TIME_REF.WEIGHT;
     TIME_REF.CORRESPONDING_DROP.some((d) => {
-      if (duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delay) {
-        timeMark = (TIME_REF.WEIGHT * (100 - d.drop)) / 100;
+      if (duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes) {
+        timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
         return true;
       }
       return false;
