@@ -2,6 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { MyLoggerService } from './common/logger.service';
 
 export const validateionPipe = new ValidationPipe({
   transform: true,
@@ -12,7 +13,10 @@ export const validateionPipe = new ValidationPipe({
 export const GLOBAL_PREFIX = 'api';
 export const PORT = process.env.PORT ?? 3000;
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule,{
+    bufferLogs: true,
+  });
+  app.useLogger(app.get(MyLoggerService));
   app.setGlobalPrefix(GLOBAL_PREFIX);
 
   registerGlobals(app);

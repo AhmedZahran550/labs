@@ -9,6 +9,7 @@ import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ScoreCalculator } from './score.calculator';
 import { CoursesService } from 'src/courses/courses.service';
 import { differenceInMinutes } from 'date-fns';
+import { MyLoggerService } from '../common/logger.service';
 
 export const EXERCISESES = 'exercises';
 @Injectable()
@@ -18,12 +19,13 @@ export class ExercisesService extends FirestoreService<
 > {
   constructor(
     private readonly scoresService: ScoresService,
-
+    private readonly logger: MyLoggerService,
     @Inject(forwardRef(() => ExperimentsService))
     private readonly experimentsService: ExperimentsService,
     private readonly _CoursesService: CoursesService,
   ) {
     super(EXERCISESES);
+    this.logger.setContext('ExercisesService')
   }
 
   async create(createExerciseDto: Omit<CreateExerciseDto, 'id'>) {
@@ -89,6 +91,7 @@ export class ExercisesService extends FirestoreService<
   }
 
   async getScore(excerciseId: string) {
+    this.logger.log("sssssss") 
     const excercise = (await this.findOne(excerciseId)) as any;
     const {
       weights,
