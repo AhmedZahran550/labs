@@ -1,4 +1,8 @@
-import { TimeRef, Weights } from '../courses/dto/create-course.dto';
+import {
+  ScorePerTrail,
+  TimeRef,
+  Weights,
+} from '../courses/dto/create-course.dto';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 
 export interface Statistics {
@@ -83,6 +87,7 @@ export class ScoreCalculator {
     readonly badgePercent?: number,
     private disciplineBadge?: boolean,
     readonly timeRef?: TimeRef,
+    readonly scorePerTrail?: ScorePerTrail,
   ) {
     if (weights) {
       this.WEIGHTS.RESULTS_WEIGHT = weights.inputs;
@@ -182,9 +187,9 @@ export class ScoreCalculator {
         if (result.trials === 0) {
           inputScore = 100;
         } else if (result.trials == 1) {
-          inputScore = 70;
+          inputScore = this.scorePerTrail?.secondTrail ?? 70;
         } else if (result.trials == 2) {
-          inputScore = 40;
+          inputScore = this.scorePerTrail?.thirdTrail ?? 40;
         } else {
           inputScore = 0;
         }

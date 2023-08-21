@@ -47,6 +47,13 @@ export class TimeRef {
     dropPercentage: number;
   }[];
 }
+
+export class ScorePerTrail {
+  @IsNumber()
+  secondTrail: number;
+  @IsNumber()
+  thirdTrail: number;
+}
 export class CreateCourseDto {
   @IsOptional()
   id: string;
@@ -78,7 +85,13 @@ export class CreateCourseDto {
 
   @IsOptional()
   @Type(() => Weights)
+  @ValidateNested({ each: true })
   weights: Weights;
+
+  @IsObject()
+  @Type(() => ScorePerTrail)
+  @ValidateNested({ each: true })
+  scorePerTrail: ScorePerTrail;
 
   @IsOptional()
   @IsNumber()
