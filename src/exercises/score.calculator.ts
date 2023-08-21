@@ -17,7 +17,7 @@ export interface ScoreItem {
   marks: number;
   weight?: number;
   showBadge?: boolean;
-  timeMangerBadge?: boolean;
+  timeManagerBadge?: boolean;
   disciplineBadge?: boolean;
   achievements?: Record<string, number>;
 }
@@ -659,7 +659,7 @@ export class ScoreCalculator {
         this.dataAnalysis.percentage +
       (timeMark / this.TOTAL_WEIGHT) * 100;
 
-    const timeMangerBadge =
+    const timeManagerBadge =
       this.technicalSkills.showBadge &&
       this.application.showBadge &&
       this.scientificThinking.showBadge &&
@@ -673,7 +673,7 @@ export class ScoreCalculator {
       errors,
       duration,
       marks,
-      timeMangerBadge,
+      timeManagerBadge,
       weight: this.TOTAL_WEIGHT,
       disciplineBadge: this.disciplineBadge,
     };
