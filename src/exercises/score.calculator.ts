@@ -659,13 +659,21 @@ export class ScoreCalculator {
       this.dataAnalysis.marks;
 
     if (duration / 60 <= TIME_REF.ESTIMATED_TIME) timeMark = TIME_REF.WEIGHT;
-    TIME_REF.CORRESPONDING_DROP.some((d) => {
-      if (duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes) {
-        timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
-        return true;
-      }
-      return false;
-    });
+    else {
+      TIME_REF.CORRESPONDING_DROP.some((d) => {
+        if (duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes) {
+          timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
+          return true;
+        }
+        return false;
+      });
+    }
+    console.log(
+      timeMark,
+      duration / 60,
+      TIME_REF.ESTIMATED_TIME,
+      TIME_REF.CORRESPONDING_DROP,
+    );
 
     const percentage =
       (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
