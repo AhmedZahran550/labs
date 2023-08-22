@@ -1,4 +1,4 @@
-import { Injectable, Logger, ConsoleLogger } from '@nestjs/common';
+import { Injectable , ConsoleLogger, Logger } from '@nestjs/common';
 
 @Injectable()
 export class MyLoggerService extends ConsoleLogger {
@@ -7,7 +7,7 @@ export class MyLoggerService extends ConsoleLogger {
   //   super(context, isTimestampEnabled);
   // }
   // You can also add custom methods or override existing ones
-  // log(message: string) {
-  //   super.log(`Custom Log: ${message}`);
-  // }
+  log(message: string) {
+    super.log(`Custom Log: ${message}`);
+  }
 }
