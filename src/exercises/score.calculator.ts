@@ -668,12 +668,6 @@ export class ScoreCalculator {
         return false;
       });
     }
-    console.log(
-      timeMark,
-      duration / 60,
-      TIME_REF.ESTIMATED_TIME,
-      TIME_REF.CORRESPONDING_DROP,
-    );
 
     const percentage =
       (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
