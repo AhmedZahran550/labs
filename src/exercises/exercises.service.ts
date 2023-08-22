@@ -11,7 +11,6 @@ import { CoursesService } from 'src/courses/courses.service';
 import { differenceInMinutes } from 'date-fns';
 import { CourseLabsService } from '../courses/courseLabs.service';
 
-
 export const EXERCISESES = 'exercises';
 @Injectable()
 export class ExercisesService extends FirestoreService<
