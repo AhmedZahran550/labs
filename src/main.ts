@@ -2,7 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { MyLoggerService } from './common/logger.service';
+
 
 export const validateionPipe = new ValidationPipe({
   transform: true,
