@@ -1,4 +1,4 @@
-import { Injectable , ConsoleLogger, Logger } from '@nestjs/common';
+import { Injectable ,Scope, ConsoleLogger} from '@nestjs/common';
 
 @Injectable()
 export class MyLoggerService extends ConsoleLogger {
