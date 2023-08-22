@@ -5,7 +5,7 @@ import { v4 as uuid } from 'uuid';
 export class LoggerMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction) {
     const uid = uuid();
-    res.locals.requestId = uid; 
+    res.locals.requestId = uid;
     res.setHeader('requestId', uid);
     next();
   }
