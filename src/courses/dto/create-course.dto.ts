@@ -1,6 +1,7 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
+  IsDate,
   IsNumber,
   IsObject,
   IsOptional,
@@ -8,6 +9,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { ProgrammingType } from 'src/experiments/entities/experiment.entity';
+import { Timestamp } from 'src/firebase';
 
 export class CourseExperiment {
   @IsString()
@@ -33,12 +35,39 @@ export class Weights {
   @IsNumber()
   components: string;
 }
+export class TimeRef {
+  @IsNumber()
+  weight: number;
+  @IsNumber()
+  estimatedTime: number;
+  @IsArray()
+  @ValidateNested()
+  delayOptions: {
+    delayTimeInMinutes: number;
+    dropPercentage: number;
+  }[];
+}
+
+export class ScorePerTrail {
+  @IsNumber()
+  secondTrail: number;
+  @IsNumber()
+  thirdTrail: number;
+}
 export class CreateCourseDto {
   @IsOptional()
   id: string;
 
   @IsString()
   name: string;
+
+  @IsOptional()
+  @Transform(({ value }) => new Date(value))
+  startDate: Date;
+
+  @IsOptional()
+  @Transform(({ value }) => new Date(value))
+  endDate: Date;
 
   @IsNumber()
   @IsObject()
@@ -56,7 +85,21 @@ export class CreateCourseDto {
 
   @IsOptional()
   @Type(() => Weights)
+  @ValidateNested({ each: true })
   weights: Weights;
+
+  @IsObject()
+  @Type(() => ScorePerTrail)
+  @ValidateNested({ each: true })
+  scorePerTrail: ScorePerTrail;
+
+  @IsOptional()
+  @IsNumber()
+  disciplineTime: number;
+
+  @IsOptional()
+  @Type(() => TimeRef)
+  timeRef: TimeRef;
 
   experimentOptions: {
     programming: {

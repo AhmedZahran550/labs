@@ -1,4 +1,8 @@
-import { Weights } from '../courses/dto/create-course.dto';
+import {
+  ScorePerTrail,
+  TimeRef,
+  Weights,
+} from '../courses/dto/create-course.dto';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 
 export interface Statistics {
@@ -13,6 +17,8 @@ export interface ScoreItem {
   marks: number;
   weight?: number;
   showBadge?: boolean;
+  timeManagerBadge?: boolean;
+  disciplineBadge?: boolean;
   achievements?: Record<string, number>;
 }
 
@@ -26,6 +32,20 @@ const emptyScore: ScoreItem = {
 };
 
 let BADGE__PERCENTAGE = 100;
+const TIME_REF = {
+  WEIGHT: 0,
+  ESTIMATED_TIME: 0,
+  CORRESPONDING_DROP: [
+    {
+      delayTimeInMinutes: 3,
+      dropPercentage: 30,
+    },
+    {
+      delayTimeInMinutes: 6,
+      dropPercentage: 60,
+    },
+  ],
+};
 export class ScoreCalculator {
   private application: ScoreItem;
   private technicalSkills: ScoreItem;
@@ -65,6 +85,9 @@ export class ScoreCalculator {
     readonly exercise: CreateExerciseDto,
     readonly weights?: Weights,
     readonly badgePercent?: number,
+    private disciplineBadge?: boolean,
+    readonly timeRef?: TimeRef,
+    readonly scorePerTrail?: ScorePerTrail,
   ) {
     if (weights) {
       this.WEIGHTS.RESULTS_WEIGHT = weights.inputs;
@@ -78,6 +101,17 @@ export class ScoreCalculator {
     if (badgePercent) {
       BADGE__PERCENTAGE = badgePercent;
     }
+    if (timeRef) {
+      TIME_REF.ESTIMATED_TIME = timeRef.estimatedTime;
+      TIME_REF.WEIGHT = timeRef.weight;
+      !!timeRef.delayOptions &&
+        (TIME_REF.CORRESPONDING_DROP = [
+          ...timeRef.delayOptions.sort(
+            (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,
+          ),
+        ]);
+    }
+
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
     this.APPLICATION_WEIGHT = this.WEIGHTS.RESULTS_WEIGHT;
     this.SCIENTIFIC_THINKING_WEIGHT =
@@ -88,7 +122,8 @@ export class ScoreCalculator {
       this.TECHNICAL_SKILLS_WEIGHT +
       this.APPLICATION_WEIGHT +
       this.SCIENTIFIC_THINKING_WEIGHT +
-      this.DATA_ANALYSIS_WEIGHT;
+      this.DATA_ANALYSIS_WEIGHT +
+      TIME_REF.WEIGHT;
 
     this.INQUIRY_WEIGHT =
       this.WEIGHTS.BACKGROUNDINFO_WEIGHT +
@@ -152,9 +187,9 @@ export class ScoreCalculator {
         if (result.trials === 0) {
           inputScore = 100;
         } else if (result.trials == 1) {
-          inputScore = 70;
+          inputScore = this.scorePerTrail?.secondTrail ?? 70;
         } else if (result.trials == 2) {
-          inputScore = 40;
+          inputScore = this.scorePerTrail?.thirdTrail ?? 40;
         } else {
           inputScore = 0;
         }
@@ -225,7 +260,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.TECHNICAL_SKILLS_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
       console.error(error);
@@ -274,7 +309,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.SCIENTIFIC_THINKING_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
       return emptyScore;
@@ -304,7 +339,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.DATA_ANALYSIS_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
       return emptyScore;
@@ -321,7 +356,7 @@ export class ScoreCalculator {
         marks: mindUp.opened,
         questions: mindUp.total,
         percentage,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: mindUp.opened === mindUp.total,
       };
       return score;
     } catch (error) {
@@ -381,7 +416,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.INQUIRY_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           studyPhenomenon: BIMarks,
           explainResearch: preQuizMarks + rqFrqMark,
@@ -431,7 +466,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.PLAN_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           proposeMethodology: QQQMark,
           selectMaterial: Math.round(componentsMark),
@@ -466,7 +501,7 @@ export class ScoreCalculator {
         duration: 0, // TODO
         marks,
         weight: this.HANDLING_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           time: 2,
           accuracy: Math.round(userInputMark),
@@ -519,7 +554,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.DATA_PROCESSING_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           suitableVisualize: GTQMark,
           graphAnalyse: gaFrqMark,
@@ -557,7 +592,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.REASONING_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           evaluateHypothesis: hqFrqMark,
         },
@@ -585,7 +620,7 @@ export class ScoreCalculator {
         duration,
         marks,
         weight: this.WEIGHTS.POSTQUIZ_WEIGHT,
-        showBadge: percentage === BADGE__PERCENTAGE,
+        showBadge: percentage >= BADGE__PERCENTAGE,
         achievements: {
           assesStudent: marks,
         },
@@ -598,6 +633,7 @@ export class ScoreCalculator {
   ///////////////////////////////////////////////////////////////////////////////
 
   private getTotalScore() {
+    let timeMark = 0;
     if (this.appVersion === 'v2') {
       return this.get5EsTotalScore();
     }
@@ -606,16 +642,6 @@ export class ScoreCalculator {
       this.application.questions +
       this.scientificThinking.questions +
       this.dataAnalysis.questions;
-
-    const percentage =
-      (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
-        this.technicalSkills.percentage +
-      (this.APPLICATION_WEIGHT / this.TOTAL_WEIGHT) *
-        this.application.percentage +
-      (this.SCIENTIFIC_THINKING_WEIGHT / this.TOTAL_WEIGHT) *
-        this.scientificThinking.percentage +
-      (this.DATA_ANALYSIS_WEIGHT / this.TOTAL_WEIGHT) *
-        this.dataAnalysis.percentage;
     const errors =
       this.technicalSkills.errors +
       this.application.errors +
@@ -632,13 +658,45 @@ export class ScoreCalculator {
       this.scientificThinking.marks +
       this.dataAnalysis.marks;
 
+    if (duration / 60 <= TIME_REF.ESTIMATED_TIME) timeMark = TIME_REF.WEIGHT;
+    else {
+      TIME_REF.CORRESPONDING_DROP.some((d) => {
+        if (duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes) {
+          timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
+          return true;
+        }
+        return false;
+      });
+    }
+
+    const percentage =
+      (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
+        this.technicalSkills.percentage +
+      (this.APPLICATION_WEIGHT / this.TOTAL_WEIGHT) *
+        this.application.percentage +
+      (this.SCIENTIFIC_THINKING_WEIGHT / this.TOTAL_WEIGHT) *
+        this.scientificThinking.percentage +
+      (this.DATA_ANALYSIS_WEIGHT / this.TOTAL_WEIGHT) *
+        this.dataAnalysis.percentage +
+      (timeMark / this.TOTAL_WEIGHT) * 100;
+
+    const timeManagerBadge =
+      this.technicalSkills.showBadge &&
+      this.application.showBadge &&
+      this.scientificThinking.showBadge &&
+      this.dataAnalysis.showBadge &&
+      this.exploration.showBadge &&
+      duration / 60 <= TIME_REF.ESTIMATED_TIME;
+
     const score: ScoreItem = {
       questions,
       percentage: this.roundPercentage(percentage),
       errors,
       duration,
       marks,
+      timeManagerBadge,
       weight: this.TOTAL_WEIGHT,
+      disciplineBadge: this.disciplineBadge,
     };
     return score;
   }

@@ -50,7 +50,7 @@ export class UsersService {
         record = await auth.updateUser(createUserDto.id, properties);
       } else {
         record = await auth.createUser(properties);
-        createUserDto.showPrivacyApproval = true ;
+        createUserDto.showPrivacyApproval = true;
       }
       const profile: any = {
         createdAt: Date.now(),
@@ -128,19 +128,15 @@ export class UsersService {
     !!userDto.expireAt && (profile.expireAt = userDto.expireAt);
     !!userDto.firstName && (profile.firstName = userDto.firstName);
     !!userDto.lastName && (profile.lastName = userDto.lastName);
-    !!userDto.setNewPassword &&
+    typeof userDto.setNewPassword === 'boolean' &&
       (profile.setNewPassword = userDto.setNewPassword);
-    if (
-      !(userDto?.showPrivacyApproval ?? true) ||
-      userDto?.showPrivacyApproval
-    ) {
-      profile.showPrivacyApproval = userDto.showPrivacyApproval;
-    }
+    typeof userDto.showPrivacyApproval === 'boolean' &&
+      (profile.showPrivacyApproval = userDto.showPrivacyApproval);
+
     await auth.setCustomUserClaims(id, {
       ...customClaims,
       profile,
     });
-
     delete (userDto as any).timestamp;
     delete userDto.password;
     const newDto = JSON.parse(JSON.stringify(userDto));
