@@ -19,7 +19,6 @@ export class ExercisesService extends FirestoreService<
 > {
   constructor(
     private readonly scoresService: ScoresService,
-
     @Inject(forwardRef(() => ExperimentsService))
     private readonly experimentsService: ExperimentsService,
     private readonly _CoursesService: CoursesService,

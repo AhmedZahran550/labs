@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 
+
 export const validateionPipe = new ValidationPipe({
   transform: true,
   whitelist: true,
@@ -12,7 +13,9 @@ export const validateionPipe = new ValidationPipe({
 export const GLOBAL_PREFIX = 'api';
 export const PORT = process.env.PORT ?? 3000;
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule,{
+    bufferLogs: true,
+  });
   app.setGlobalPrefix(GLOBAL_PREFIX);
 
   registerGlobals(app);
