@@ -163,7 +163,6 @@ export class UsersService {
       const token = await auth.createCustomToken(id);
       return { token };
     } catch (error) {
-      // console.error(error);
       throw error;
     }
   }
