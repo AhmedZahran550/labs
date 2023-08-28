@@ -30,6 +30,15 @@ export class AuthService extends FirestoreService<
     super(USERS, cacheManager);
   }
 
+  async impersonate(id: string) {
+    try {
+      const token = await auth.createCustomToken(id);
+      return { token };
+    } catch (error) {
+      throw error;
+    }
+  }
+
   async authenticateWithLTI1(lti1Dto: LTI1Dto) {
     const token = await auth.createCustomToken('1', {
       roles: [Role.LEARNER, Role.USER],

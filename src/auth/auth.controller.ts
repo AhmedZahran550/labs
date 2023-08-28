@@ -1,6 +1,13 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Param, Post } from '@nestjs/common';
+import { AuthService } from './auth.service';
 @Controller('auth')
 export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
+  @Post(':id/impersonate')
+  impersonate(@Param('id') id: string) {
+    return this.authService.impersonate(id);
+  }
   // @Public()
   // @Post('ese/signup')
   // async signUp(
