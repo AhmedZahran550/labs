@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
@@ -8,6 +10,9 @@ import {
 } from 'class-validator';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 
+export const keys =[
+
+]
 export class Banner {
   @IsString()
   url: string;
@@ -32,8 +37,26 @@ export class BannerData {
   @IsNumber()
   duration: number;
 }
+export class LabScene {
+  @IsString()
+  @IsIn(keys,{message:"Invalid id"})
+  id: string;
+  @IsOptional()
+  @IsBoolean()
+  visibility: Boolean;
+  @ValidateNested({ each: true })
+  @Type(() => Banner)
+  image: Banner;
+}
 
 export class AdsObj {
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @IsArray()
+  @Type(() => LabScene)
+  labScenes: LabScene[];
+
+  @IsOptional()
   @ValidateNested({ each: true })
   @IsArray()
   @Type(() => Scene)
@@ -76,3 +99,4 @@ export class CreateCustomerDto {
     codingSkills?: Experiment['codingSkills'];
   };
 }
+
