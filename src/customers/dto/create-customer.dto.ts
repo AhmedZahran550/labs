@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
@@ -9,6 +10,9 @@ import {
 } from 'class-validator';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 
+export const keys =[
+
+]
 export class Banner {
   @IsString()
   url: string;
@@ -35,6 +39,7 @@ export class BannerData {
 }
 export class LabScene {
   @IsString()
+  @IsIn(keys,{message:"Invalid id"})
   id: string;
   @IsOptional()
   @IsBoolean()
