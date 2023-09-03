@@ -10,7 +10,7 @@ import {
 } from 'class-validator';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 
-export const keys =[
+export const keys = [
 
 ]
 export class Banner {
@@ -39,7 +39,7 @@ export class BannerData {
 }
 export class LabScene {
   @IsString()
-  @IsIn(keys,{message:"Invalid id"})
+  @IsIn(keys, { message: "Invalid id" })
   id: string;
   @IsOptional()
   @IsBoolean()
@@ -81,22 +81,24 @@ export class Scene {
   @Type(() => BannerData)
   windowBanners: BannerData;
 }
+export class CustomerConfiguration {
+  accessibility?: Experiment['accessibility'];
+  codingSkills?: Experiment['codingSkills'];
+  @ValidateNested({ each: true })
+  @Type(() => AdsObj)
+  ads: AdsObj;
+}
 export class CreateCustomerDto {
   id: string;
   @IsString()
   name: string;
 
-  @ValidateNested({ each: true })
-  @Type(() => AdsObj)
-  ads: AdsObj;
-
   experiment: Partial<Experiment>;
 
   vCode: string;
-
-  customerConfiguration?: {
-    accessibility?: Experiment['accessibility'];
-    codingSkills?: Experiment['codingSkills'];
-  };
+  
+  @ValidateNested({ each: true })
+  @Type(() => CustomerConfiguration)
+  customerConfiguration?:CustomerConfiguration;
 }
 
