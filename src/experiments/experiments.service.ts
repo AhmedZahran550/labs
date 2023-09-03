@@ -276,8 +276,8 @@ export class ExperimentsService {
     try {
       let updatedExp = { ...exp };
       const customer = await this.customersService.findOne(custId);
-      if (customer?.ads) {
-        (updatedExp as any).ads = customer.ads;
+      if (customer?.customerConfiguration?.ads) {
+        (updatedExp as any).ads = customer.customerConfiguration.ads;
       }
       if (customer?.experiment) {
         updatedExp = {
