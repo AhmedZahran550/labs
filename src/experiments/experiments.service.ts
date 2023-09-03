@@ -276,8 +276,8 @@ export class ExperimentsService {
     try {
       let updatedExp = { ...exp };
       const customer = await this.customersService.findOne(custId);
-      if (customer?.customerConfiguration?.ads) {
-        (updatedExp as any).ads = customer.customerConfiguration.ads;
+      if (customer?.experimentOptions?.ads) {
+        (updatedExp as any).ads = customer.experimentOptions.ads;
       }
       if (customer?.experiment) {
         updatedExp = {
@@ -285,15 +285,15 @@ export class ExperimentsService {
           ...customer.experiment,
         };
       }
-      if (customer.customerConfiguration?.accessibility) {
-        const acc = customer.customerConfiguration?.accessibility;
+      if (customer.experimentOptions?.accessibility) {
+        const acc = customer.experimentOptions?.accessibility;
         if (!acc.enabled) {
           delete (updatedExp as any).accessibility;
         } else {
           updatedExp.accessibility = acc;
         }
       }
-      if (customer.customerConfiguration?.codingSkills === false) {
+      if (customer.experimentOptions?.codingSkills === false) {
         delete updatedExp.programming;
       }
       return updatedExp;

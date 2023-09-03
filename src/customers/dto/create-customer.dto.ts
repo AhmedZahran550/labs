@@ -77,12 +77,10 @@ export class Scene {
   @Type(() => BannerData)
   windowBanners: BannerData;
 }
-export class CustomerConfiguration {
+export class ExperimentOptions {
   accessibility?: Experiment['accessibility'];
   codingSkills?: Experiment['codingSkills'];
-  @ValidateNested({ each: true })
-  @Type(() => AdsObj)
-  ads: AdsObj;
+  ads?:Experiment['ads'];
 }
 export class CreateCustomerDto {
   id: string;
@@ -94,7 +92,7 @@ export class CreateCustomerDto {
   vCode: string;
 
   @ValidateNested({ each: true })
-  @Type(() => CustomerConfiguration)
-  customerConfiguration?:CustomerConfiguration;
+  @Type(() => ExperimentOptions)
+  experimentOptions?: Partial<Experiment>;
 }
 

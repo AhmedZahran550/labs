@@ -98,6 +98,7 @@ export class Experiment {
 
   ads: {
     scenes: AdScene[];
+    labScenes: LabScene[];
   };
 
   accessibility?: {
@@ -126,6 +127,13 @@ export interface AdScene {
   banners: {
     url: string;
   }[];
+}
+export interface LabScene {
+  id: string;
+  visibility?: Boolean;
+  image: {
+    url: string;
+  };
 }
 export interface PostGraph {
   questionEn: string;
