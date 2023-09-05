@@ -26,11 +26,11 @@ export class CaslAbilityFactory {
           policy.subject === Subject.customerReports &&
           user?.customer.id !== params?.customerId
         ) {
-          policy.actions.forEach((action) => cannot(action, policy.subject));
+          policy.actions?.forEach((action) => cannot(action, policy.subject));
         } else if (policy.type === 'deny') {
-          policy.actions.forEach((action) => cannot(action, policy.subject));
+          policy.actions?.forEach((action) => cannot(action, policy.subject));
         } else {
-          policy.actions.forEach((action) => can(action, policy.subject));
+          policy.actions?.forEach((action) => can(action, policy.subject));
         }
       }
     }
