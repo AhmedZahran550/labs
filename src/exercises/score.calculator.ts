@@ -4,6 +4,9 @@ import {
   Weights,
 } from '../courses/dto/create-course.dto';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
+import { Course } from './../courses/entities/course.entity';
+import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
+import { differenceInMinutes } from 'date-fns';
 
 export interface Statistics {
   percentage: number;
@@ -47,19 +50,19 @@ const TIME_REF = {
   ],
 };
 export class ScoreCalculator {
-  private application: ScoreItem;
-  private technicalSkills: ScoreItem;
-  private dataAnalysis: ScoreItem;
-  private scientificThinking: ScoreItem;
-  private exploration: ScoreItem;
-  private inquiry: ScoreItem;
-  private plan: ScoreItem;
-  private handling: ScoreItem;
-  private dataProcessing: ScoreItem;
-  private reasoning: ScoreItem;
-  private transfer: ScoreItem;
-  private totalScore: ScoreItem;
-  private WEIGHTS: any = {
+  readonly application: ScoreItem;
+  readonly technicalSkills: ScoreItem;
+  readonly dataAnalysis: ScoreItem;
+  readonly scientificThinking: ScoreItem;
+  readonly exploration: ScoreItem;
+  readonly inquiry: ScoreItem;
+  readonly plan: ScoreItem;
+  readonly handling: ScoreItem;
+  readonly dataProcessing: ScoreItem;
+  readonly reasoning: ScoreItem;
+  readonly transfer: ScoreItem;
+  readonly totalScore: ScoreItem;
+  readonly WEIGHTS: any = {
     RESULTS_WEIGHT: 2, //2 is weight of inputs
     CONNECTIONS_WEIGHT: 4, //2 is weight of connections
     PREQUIZ_WEIGHT: 3,
@@ -68,50 +71,46 @@ export class ScoreCalculator {
     BACKGROUNDINFO_WEIGHT: 3,
     RESEARCH_WEIGHT: 1,
   };
-  private TECHNICAL_SKILLS_WEIGHT;
-  private APPLICATION_WEIGHT;
-  private SCIENTIFIC_THINKING_WEIGHT;
-  private DATA_ANALYSIS_WEIGHT;
-  private TOTAL_WEIGHT;
-  private INQUIRY_WEIGHT;
-  private PLAN_WEIGHT;
-  private HANDLING_WEIGHT;
-  private REASONING_WEIGHT;
-  private DATA_PROCESSING_WEIGHT;
-  private TRANSFER_WEIGHT;
-  private TOTAL_5Es_WEIGHT;
+  readonly TECHNICAL_SKILLS_WEIGHT;
+  readonly APPLICATION_WEIGHT;
+  readonly SCIENTIFIC_THINKING_WEIGHT;
+  readonly DATA_ANALYSIS_WEIGHT;
+  readonly TOTAL_WEIGHT;
+  readonly INQUIRY_WEIGHT;
+  readonly PLAN_WEIGHT;
+  readonly HANDLING_WEIGHT;
+  readonly REASONING_WEIGHT;
+  readonly DATA_PROCESSING_WEIGHT;
+  readonly TRANSFER_WEIGHT;
+  readonly TOTAL_5Es_WEIGHT;
 
   constructor(
     readonly exercise: CreateExerciseDto,
-    readonly weights?: Weights,
-    readonly badgePercent?: number,
-    private disciplineBadge?: boolean,
-    readonly timeRef?: TimeRef,
-    readonly scorePerTrail?: ScorePerTrail,
+    readonly course: CreateCourseDto,
+    readonly Lab: any,
   ) {
-    if (weights) {
-      this.WEIGHTS.RESULTS_WEIGHT = weights.inputs;
-      this.WEIGHTS.CONNECTIONS_WEIGHT = weights.steps;
-      this.WEIGHTS.PREQUIZ_WEIGHT = weights.prequiz;
-      this.WEIGHTS.COMPONENTS_WEIGHT = weights.components;
-      this.WEIGHTS.POSTQUIZ_WEIGHT = weights.postquiz;
+    if (course.weights) {
+      this.WEIGHTS.RESULTS_WEIGHT = course.weights.inputs;
+      this.WEIGHTS.CONNECTIONS_WEIGHT = course.weights.steps;
+      this.WEIGHTS.PREQUIZ_WEIGHT = course.weights.prequiz;
+      this.WEIGHTS.COMPONENTS_WEIGHT = course.weights.components;
+      this.WEIGHTS.POSTQUIZ_WEIGHT = course.weights.postquiz;
       // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
       // this.WEIGHTS.RESEARCH_WEIGHT =
     }
-    if (badgePercent) {
-      BADGE__PERCENTAGE = badgePercent;
+    if (course.badgePercent) {
+      BADGE__PERCENTAGE = course.badgePercent;
     }
-    if (timeRef) {
-      TIME_REF.ESTIMATED_TIME = timeRef.estimatedTime;
-      TIME_REF.WEIGHT = timeRef.weight;
-      !!timeRef.delayOptions &&
+    if (course.timeRef) {
+      TIME_REF.ESTIMATED_TIME = course.timeRef.estimatedTime;
+      TIME_REF.WEIGHT = course.timeRef.weight;
+      !!course.timeRef.delayOptions &&
         (TIME_REF.CORRESPONDING_DROP = [
-          ...timeRef.delayOptions.sort(
+          ...course.timeRef.delayOptions.sort(
             (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,
           ),
         ]);
     }
-
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
     this.APPLICATION_WEIGHT = this.WEIGHTS.RESULTS_WEIGHT;
     this.SCIENTIFIC_THINKING_WEIGHT =
@@ -187,9 +186,9 @@ export class ScoreCalculator {
         if (result.trials === 0) {
           inputScore = 100;
         } else if (result.trials == 1) {
-          inputScore = this.scorePerTrail?.secondTrail ?? 70;
+          inputScore = this.course.scorePerTrail?.secondTrail ?? 70;
         } else if (result.trials == 2) {
-          inputScore = this.scorePerTrail?.thirdTrail ?? 40;
+          inputScore = this.course.scorePerTrail?.thirdTrail ?? 40;
         } else {
           inputScore = 0;
         }
@@ -696,7 +695,12 @@ export class ScoreCalculator {
       marks,
       timeManagerBadge,
       weight: this.TOTAL_WEIGHT,
-      disciplineBadge: this.disciplineBadge,
+      disciplineBadge:
+        differenceInMinutes(
+          this.Lab?.startDate,
+          (this.exercise as any).createdAt,
+        ) <=
+        this.course.disciplineTime * 60,
     };
     return score;
   }
