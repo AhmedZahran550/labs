@@ -29,7 +29,12 @@ export class ExercisesService extends FirestoreService<
 
   async create(createExerciseDto: Omit<CreateExerciseDto, 'id'>) {
     const newDto = await super.create(createExerciseDto);
-    const calc = new ScoreCalculator(newDto) as unknown as CreateScoreDto;
+    const course = await this._CoursesService.findOne(newDto?.courseId);
+    const lab = await this._CourseLabsService.findOne(
+      newDto?.courseId,
+      newDto?.experimentId,
+    );
+    const calc = new ScoreCalculator(newDto, course, lab).score;
     try {
       const scoreId = `${createExerciseDto.courseId}:${
         createExerciseDto.experimentId
@@ -44,7 +49,12 @@ export class ExercisesService extends FirestoreService<
   async set(id: string, createExerciseDto: Omit<CreateExerciseDto, 'id'>) {
     const newDto = await super.set(id, createExerciseDto);
     try {
-      const calc = new ScoreCalculator(newDto) as unknown as CreateScoreDto;
+      const course = await this._CoursesService.findOne(newDto?.courseId);
+      const lab = await this._CourseLabsService.findOne(
+        newDto?.courseId,
+        newDto?.experimentId,
+      );
+      const calc = new ScoreCalculator(newDto, course, lab).score;
       const scoreId = `${createExerciseDto.experimentId}:${
         createExerciseDto.courseId
       }:${(createExerciseDto as any)?.user?.id}`;
@@ -77,7 +87,12 @@ export class ExercisesService extends FirestoreService<
     try {
       const result = await super.update(id, exerciseDto);
       const updatedDto = await super.findOne(id);
-      const calc = new ScoreCalculator(updatedDto) as unknown as CreateScoreDto;
+      const course = await this._CoursesService.findOne(updatedDto?.courseId);
+      const lab = await this._CourseLabsService.findOne(
+        updatedDto?.courseId,
+        updatedDto?.experimentId,
+      );
+      const calc = new ScoreCalculator(updatedDto, course, lab).score;
       const scoreId = `${updatedDto.experimentId}:${updatedDto.courseId}:${
         (updatedDto as any)?.user?.id
       }`;
@@ -91,24 +106,12 @@ export class ExercisesService extends FirestoreService<
 
   async getScore(excerciseId: string) {
     const excercise = (await this.findOne(excerciseId)) as any;
-    const { weights, badgePercent, disciplineTime, timeRef, scorePerTrail } =
-      await this._CoursesService.findOne(excercise?.courseId);
-    const Lab = await this._CourseLabsService.findOne(
+    const course = await this._CoursesService.findOne(excercise?.courseId);
+    const lab = await this._CourseLabsService.findOne(
       excercise?.courseId,
       excercise?.experimentId,
     );
-    const disciplineBadge =
-      differenceInMinutes(Lab?.startDate, excercise?.createdAt) <=
-      disciplineTime * 60;
-
-    const calculator = new ScoreCalculator(
-      excercise,
-      weights,
-      badgePercent,
-      disciplineBadge,
-      timeRef,
-      scorePerTrail,
-    );
+    const calculator = new ScoreCalculator(excercise, course, lab);
     return calculator.score;
   }
 }
