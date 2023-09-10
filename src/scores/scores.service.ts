@@ -17,26 +17,29 @@ export class ScoresService extends FirestoreService<
     super(SCORES);
   }
 
- async updateScore (id:string , updateDto:UpdateScoreDto, exerciseId:string){
-  try {
-    if ((updateDto as any).timestamp) {
-      delete (updateDto as any).timestamp;
+  async updateScore(id: string, updateDto: UpdateScoreDto, exerciseId: string) {
+    try {
+      if ((updateDto as any).timestamp) {
+        delete (updateDto as any).timestamp;
+      }
+      const score = await this.findOne(id);
+      if (score?.scoreHistory.length) {
+        updateDto.scoreHistory = score.scoreHistory.map((h) => {
+          h.exerciseId === exerciseId
+            ? (h.percentage = updateDto.total?.percentage)
+            : '';
+          return h;
+        });
+      }
+      console.log({score ,updateDto});
+      return this.update(id,updateDto);
+    } catch (error) { 
+      if (error.code === 5) {
+        throw new NotFoundException('Resource not found');
+      }
+      throw error;
     }
-    return await this.collection
-      .doc(id)
-      .update({...updateDto,scoreHistory:FieldValue.arrayRemove({
-        exerciseId
-      })});
-  } catch (error) {
-    if (error.code === 5) {
-      throw new NotFoundException('Resource not found');
-    }
-    throw error;
   }
-
-
- }
- 
 
   async reset(scoreId: string) {
     await this.remove(scoreId);

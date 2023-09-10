@@ -3,12 +3,14 @@ import {
   IsArray,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
 import { Course } from 'src/courses/entities/course.entity';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { User } from 'src/auth/entities/user.entity';
+import { ScoreItem } from '../../exercises/score.calculator';
 
 export class ScoreSummary {
   @IsNumber()
@@ -16,10 +18,29 @@ export class ScoreSummary {
   @IsNumber()
   percentage: number;
   @IsNumber()
+  @IsOptional()
   errors: number;
   @IsNumber()
+  @IsOptional()
   duration: number;
+  @IsNumber()
+  marks: number;
+  @IsNumber()
+  @IsOptional()
+  weight?: number;
+  @IsNumber()
+  @IsOptional()
+  showBadge?: boolean;
+  @IsNumber()
+  @IsOptional()
+  timeManagerBadge?: boolean;
+  @IsNumber()
+  @IsOptional()
+  disciplineBadge?: boolean;
+  @IsOptional()
+  achievements?: Record<string, number>;
 }
+
 export class ScoreHistory {
   @IsString()
   exerciseId: string;
@@ -47,6 +68,11 @@ export class CreateScoreDto {
   @IsNotEmpty()
   @Type(() => ScoreSummary)
   application: ScoreSummary;
+
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => ScoreSummary)
+  total: ScoreSummary;
 
   @ValidateNested()
   @IsNotEmpty()
