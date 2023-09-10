@@ -24,7 +24,7 @@ export class ScoreHistory {
   @IsString()
   exerciseId: string;
   @IsNumber()
-  percentageId: number;
+  percentage: number;
 }
 
 export class CreateScoreDto {

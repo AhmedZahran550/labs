@@ -1,8 +1,10 @@
 import { FirestoreService } from '@common/firestore.service';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateScoreMarksDto } from './dto/create-score-marks-dto';
 import { CreateScoreDto } from './dto/create-score.dto';
 import { UpdateScoreDto } from './dto/update-score.dto';
+import { firestore } from 'src/firebase';
+import { FieldValue } from 'firebase-admin/firestore';
 
 export const SCORES = 'scores';
 
@@ -14,6 +16,27 @@ export class ScoresService extends FirestoreService<
   constructor() {
     super(SCORES);
   }
+
+ async updateScore (id:string , updateDto:UpdateScoreDto, exerciseId:string){
+  try {
+    if ((updateDto as any).timestamp) {
+      delete (updateDto as any).timestamp;
+    }
+    return await this.collection
+      .doc(id)
+      .update({...updateDto,scoreHistory:FieldValue.arrayRemove({
+        exerciseId
+      })});
+  } catch (error) {
+    if (error.code === 5) {
+      throw new NotFoundException('Resource not found');
+    }
+    throw error;
+  }
+
+
+ }
+ 
 
   async reset(scoreId: string) {
     await this.remove(scoreId);
