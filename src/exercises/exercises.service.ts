@@ -77,7 +77,7 @@ export class ExercisesService extends FirestoreService<
       const scoreHistory = score ? [...score?.scoreHistory] : [];
       scoreHistory.push({
         exerciseId: id,
-        percentage: calc?.total?.percentage,
+        percentage: calc?.totalScore?.percentage,
       });
       this.scoresService.set(scoreId, {
         ...scoreDto,

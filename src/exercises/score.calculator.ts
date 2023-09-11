@@ -754,7 +754,7 @@ export class ScoreCalculator {
       scientificThinking: this.scientificThinking,
       dataAnalysis: this.dataAnalysis,
       exploration: this.exploration,
-      total: this.totalScore,
+      totalScore: this.totalScore,
     };
     !!this.inquiry && (score.inquiry = this.inquiry);
     !!this.plan && (score.plan = this.plan);
