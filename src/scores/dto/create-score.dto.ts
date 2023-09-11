@@ -72,7 +72,7 @@ export class CreateScoreDto {
   @ValidateNested()
   @IsNotEmpty()
   @Type(() => ScoreSummary)
-  total: ScoreSummary;
+  totalScore: ScoreSummary;
 
   @ValidateNested()
   @IsNotEmpty()

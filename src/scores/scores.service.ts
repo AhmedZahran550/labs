@@ -26,7 +26,7 @@ export class ScoresService extends FirestoreService<
       if (score?.scoreHistory.length) {
         updateDto.scoreHistory = score.scoreHistory.map((h) => {
           h.exerciseId === exerciseId
-            ? (h.percentage = updateDto.total?.percentage)
+            ? (h.percentage = updateDto.totalScore?.percentage)
             : '';
           return h;
         });
