@@ -4,6 +4,7 @@ import {
   QueryDocumentSnapshot,
 } from 'firebase-admin/firestore';
 import { firestore } from '../firebase';
+import { CourseLabDto } from './dto/create-CourseLab.dto';
 
 const COURSES = 'courses';
 const Labs = 'labs';

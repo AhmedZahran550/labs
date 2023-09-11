@@ -20,6 +20,8 @@ import { CreateExperimentDto } from './dto/create-experiment.dto';
 import { UpdateExperimentDto } from './dto/update-experiment.dto';
 import { Experiment } from './entities/experiment.entity';
 import { ExperimentMerger } from './experiment.merger';
+import { CourseLabsService } from './../courses/courseLabs.service';
+import { CourseLabDto } from './../courses/dto/create-CourseLab.dto';
 
 export interface VariableItem {
   id: string;
@@ -53,6 +55,7 @@ export class ExperimentsService {
   constructor(
     @Inject(forwardRef(() => CoursesService))
     private readonly coursesService: CoursesService,
+    private readonly courseLabsService: CourseLabsService,
     private readonly customersService: CustomersService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
@@ -90,8 +93,10 @@ export class ExperimentsService {
     try {
       const expDoc = await this.collection.doc(id).get();
       if (expDoc.exists) {
-        const exp = this.mapper(expDoc);
-
+        const lab = options.courseId
+          ? await this.courseLabsService.findOne(options.courseId, id)
+          : undefined;
+        const exp = this.mapper(expDoc, lab);
         let updatedExp = await this.updateExpWithCustOptions(exp, user);
         updatedExp = await this.updateExpWithCourseOptions(
           updatedExp,
@@ -168,8 +173,11 @@ export class ExperimentsService {
     return newCapacitors;
   }
 
-  private mapper(doc: DocumentSnapshot) {
+  private mapper(doc: DocumentSnapshot, lab?: CourseLabDto) {
     const exp = doc.data() as Experiment;
+    if (lab?.metadata) {
+      exp.metadata = { ...exp.metadata, ...lab.metadata };
+    }
     exp.id = doc.id;
     exp.resistors = this.getResistors(exp);
     exp.capacitors = this.getCapacitors(exp);
