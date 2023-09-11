@@ -31,9 +31,8 @@ export class ScoresService extends FirestoreService<
           return h;
         });
       }
-      console.log({score ,updateDto});
-      return this.update(id,updateDto);
-    } catch (error) { 
+      return this.update(id, updateDto);
+    } catch (error) {
       if (error.code === 5) {
         throw new NotFoundException('Resource not found');
       }
