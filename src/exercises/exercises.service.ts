@@ -73,8 +73,15 @@ export class ExercisesService extends FirestoreService<
           name,
         },
       };
+      const score = await this.scoresService.findOne(scoreId);
+      const scoreHistory = score ? [...score?.scoreHistory] : [];
+      scoreHistory.push({
+        exerciseId: id,
+        percentage: calc?.total?.percentage,
+      });
       this.scoresService.set(scoreId, {
         ...scoreDto,
+        scoreHistory,
         sessionId: createExerciseDto.sessionId,
       } as CreateScoreDto);
     } catch (error) {
@@ -97,7 +104,7 @@ export class ExercisesService extends FirestoreService<
         (updatedDto as any)?.user?.id
       }`;
       const scoreDto = calc;
-      this.scoresService.update(scoreId, scoreDto);
+      this.scoresService.updateScore(scoreId, scoreDto,id);
       return result;
     } catch (error) {
       console.error(error);
