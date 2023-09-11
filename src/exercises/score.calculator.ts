@@ -755,6 +755,7 @@ export class ScoreCalculator {
       dataAnalysis: this.dataAnalysis,
       exploration: this.exploration,
       totalScore: this.totalScore,
+      exercise: this.exercise
     };
     !!this.inquiry && (score.inquiry = this.inquiry);
     !!this.plan && (score.plan = this.plan);
