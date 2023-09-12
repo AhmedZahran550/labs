@@ -22,6 +22,8 @@ import { Experiment } from './entities/experiment.entity';
 import { ExperimentMerger } from './experiment.merger';
 import { CourseLabsService } from './../courses/courseLabs.service';
 import { CourseLabDto } from './../courses/dto/create-CourseLab.dto';
+import { ScoresService } from '../scores/scores.service';
+import { CreateScoreDto } from './../scores/dto/create-score.dto';
 
 export interface VariableItem {
   id: string;
@@ -57,6 +59,7 @@ export class ExperimentsService {
     private readonly coursesService: CoursesService,
     private readonly courseLabsService: CourseLabsService,
     private readonly customersService: CustomersService,
+    private readonly scoresService: ScoresService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
 
@@ -94,13 +97,17 @@ export class ExperimentsService {
       const expDoc = await this.collection.doc(id).get();
       if (expDoc.exists) {
         const lab = options.courseId
-          ? await this.courseLabsService.findOne(options.courseId, id)
+          ? await this.courseLabsService.findOne(options?.courseId, id)
           : undefined;
+        const score = await this.scoresService.findOne(
+          `${id}:${options?.courseId}:${user?.id}`,
+        );
         const exp = this.mapper(expDoc, lab);
         let updatedExp = await this.updateExpWithCustOptions(exp, user);
         updatedExp = await this.updateExpWithCourseOptions(
           updatedExp,
           options.courseId,
+          score,
         );
 
         if (options?.fields) {
@@ -310,14 +317,18 @@ export class ExperimentsService {
     }
   }
 
-  private async updateExpWithCourseOptions(exp: Experiment, courseId: string) {
+  private async updateExpWithCourseOptions(
+    exp: Experiment,
+    courseId: string,
+    score: CreateScoreDto,
+  ) {
     if (!courseId) {
       return exp;
     }
 
     try {
       const course = await this.coursesService.findOne(courseId);
-      const expMerger = new ExperimentMerger(exp);
+      const expMerger = new ExperimentMerger(exp, score);
       const updatedExp = expMerger.course(course).build();
       return updatedExp;
     } catch (error) {

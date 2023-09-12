@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 import { ProgrammingType } from 'src/experiments/entities/experiment.entity';
 import { Timestamp } from 'src/firebase';
+import { Experiment } from './../../experiments/entities/experiment.entity';
 
 export class CourseExperiment {
   @IsString()
@@ -54,6 +55,20 @@ export class ScorePerTrail {
   @IsNumber()
   thirdTrail: number;
 }
+
+class ViewOnlyCondition {
+  @IsNumber()
+  threshold: number;
+  @IsNumber()
+  retries: number;
+}
+export class ExperimentOptions extends Experiment {
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ViewOnlyCondition)
+  viewOnlyCondition?: ViewOnlyCondition;
+}
+
 export class CreateCourseDto {
   @IsOptional()
   id: string;
@@ -101,10 +116,7 @@ export class CreateCourseDto {
   @Type(() => TimeRef)
   timeRef: TimeRef;
 
-  experimentOptions: {
-    programming: {
-      enabled: boolean;
-      type: ProgrammingType;
-    };
-  };
+  @ValidateNested({ each: true })
+  @Type(() => ExperimentOptions)
+  experimentOptions?: ExperimentOptions;
 }

@@ -1,12 +1,14 @@
 import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
 import { Experiment } from './entities/experiment.entity';
+import { CreateScoreDto } from './../scores/dto/create-score.dto';
 
 export class ExperimentMerger {
   private readonly exp: Experiment;
-  private readonly updatedExp: Experiment;
   private _course: CreateCourseDto;
-  constructor(experiment: Experiment) {
+  private _Score: CreateScoreDto;
+  constructor(experiment: Experiment, score?: CreateScoreDto) {
     this.exp = { ...experiment };
+    this._Score = score;
   }
 
   course(course: CreateCourseDto): ExperimentMerger {
@@ -30,6 +32,18 @@ export class ExperimentMerger {
         };
         updatedExp.programming.type =
           this._course.experimentOptions.programming.type;
+      }
+      console.log(this._Score.scoreHistory);
+      if (this._course.experimentOptions?.viewOnlyCondition && !!this._Score) {
+        this._course.experimentOptions.viewOnlyCondition.retries <=
+          this._Score.scoreHistory.length &&
+        this._Score.scoreHistory.every(
+          (s) =>
+            s.percentage <
+            this._course.experimentOptions.viewOnlyCondition.threshold,
+        )
+          ? (updatedExp.modes.viewOnlyMode.enabled = true)
+          : (updatedExp.modes.viewOnlyMode.enabled = false);
       }
       return updatedExp;
     } catch (error) {
