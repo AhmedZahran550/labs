@@ -23,7 +23,7 @@ export class ScoresService extends FirestoreService<
         delete (updateDto as any).timestamp;
       }
       const score = await this.findOne(id);
-      if (score?.scoreHistory.length) {
+      if (score?.scoreHistory?.length) {
         updateDto.scoreHistory = score.scoreHistory.map((h) => {
           h.exerciseId === exerciseId
             ? (h.percentage = updateDto.totalScore?.percentage)
