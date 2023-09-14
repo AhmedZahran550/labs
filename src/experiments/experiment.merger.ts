@@ -33,7 +33,7 @@ export class ExperimentMerger {
         updatedExp.programming.type =
           this._course.experimentOptions.programming.type;
       }
-      if (updatedExp.viewOnlyCondition && updatedExp.modes.viewOnlyMode) {
+      if (updatedExp.viewOnlyCondition && updatedExp.modes.viewOnlyMode.enabled) {
         updatedExp.viewOnlyCondition?.retries <=
           this._Score?.scoreHistory?.length &&
         this._Score?.scoreHistory?.every(
