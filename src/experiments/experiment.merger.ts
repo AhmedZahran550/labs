@@ -33,13 +33,11 @@ export class ExperimentMerger {
         updatedExp.programming.type =
           this._course.experimentOptions.programming.type;
       }
-      if (this._course.experimentOptions?.viewOnlyCondition && !!this._Score) {
-        this._course.experimentOptions.viewOnlyCondition.retries <=
-          this._Score.scoreHistory.length &&
-        this._Score.scoreHistory.every(
-          (s) =>
-            s.percentage <
-            this._course.experimentOptions.viewOnlyCondition.threshold,
+      if (updatedExp.viewOnlyCondition) {
+        updatedExp.viewOnlyCondition?.retries <=
+          this._Score?.scoreHistory?.length &&
+        this._Score?.scoreHistory?.every(
+          (s) => s.percentage < updatedExp.viewOnlyCondition?.threshold,
         )
           ? (updatedExp.modes.viewOnlyMode.enabled = true)
           : (updatedExp.modes.viewOnlyMode.enabled = false);
