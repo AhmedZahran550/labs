@@ -697,8 +697,8 @@ export class ScoreCalculator {
       weight: this.TOTAL_WEIGHT,
       disciplineBadge:
         differenceInMinutes(
-          this.Lab?.startDate,
           (this.exercise as any).createdAt,
+          this.Lab?.startDate
         ) <=
         this.course.disciplineTime * 60,
     };
