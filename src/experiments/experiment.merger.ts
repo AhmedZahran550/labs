@@ -33,7 +33,6 @@ export class ExperimentMerger {
         updatedExp.programming.type =
           this._course.experimentOptions.programming.type;
       }
-      console.log(this._Score.scoreHistory);
       if (this._course.experimentOptions?.viewOnlyCondition && !!this._Score) {
         this._course.experimentOptions.viewOnlyCondition.retries <=
           this._Score.scoreHistory.length &&
