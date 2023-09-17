@@ -97,7 +97,6 @@ export class Experiment {
   };
 
   ads: {
-    scenes: AdScene[];
     labScenes: LabScene[];
   };
 
@@ -121,13 +120,6 @@ export enum ProgrammingType {
   SCRATCH = 'scratch',
 }
 
-export interface AdScene {
-  speed: number;
-  afterStep: number;
-  banners: {
-    url: string;
-  }[];
-}
 export interface LabScene {
   id: string;
   visibility?: Boolean;
