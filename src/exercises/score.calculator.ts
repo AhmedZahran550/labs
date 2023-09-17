@@ -182,12 +182,6 @@ export class ScoreCalculator {
         connectionResults?.filter((c) => c.trials > 0)?.length ?? 0;
 
       let inputScore = 0;
-      if (!connectionResults?.length) {
-        return {
-          ...emptyScore,
-          questions: 0,
-        };
-      }
       for (const result of connectionResults) {
         if (result.trials === 0) {
           inputScore = 100;
@@ -267,7 +261,6 @@ export class ScoreCalculator {
         showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
-      console.error(error);
       score = {
         ...emptyScore,
         questions: this.exercise?.application?.connections?.length ?? 0,
@@ -428,7 +421,6 @@ export class ScoreCalculator {
       };
       return score;
     } catch (error) {
-      console.error(error);
       return emptyScore;
     }
     return score;
@@ -565,7 +557,6 @@ export class ScoreCalculator {
         },
       };
     } catch (error) {
-      console.error(error);
       return emptyScore;
     }
     return score;
@@ -703,7 +694,7 @@ export class ScoreCalculator {
       disciplineBadge:
         differenceInMinutes(
           (this.exercise as any).createdAt,
-          this.Lab?.startDate
+          this.Lab?.startDate,
         ) <=
         this.course.disciplineTime * 60,
     };
@@ -760,7 +751,7 @@ export class ScoreCalculator {
       dataAnalysis: this.dataAnalysis,
       exploration: this.exploration,
       totalScore: this.totalScore,
-      exercise: this.exercise
+      exercise: this.exercise,
     };
     !!this.inquiry && (score.inquiry = this.inquiry);
     !!this.plan && (score.plan = this.plan);
