@@ -216,7 +216,6 @@ export class ScoreCalculator {
         showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
-      console.error(error);
       score = {
         ...emptyScore,
         questions: 0,
@@ -234,7 +233,7 @@ export class ScoreCalculator {
     }
     let score: ScoreItem;
     try {
-      const connections = this.exercise?.application.connections?.filter(
+      const connections = this.exercise?.application?.connections?.filter(
         (c) => c.type?.toLowerCase() !== 'reading',
       );
 
@@ -247,13 +246,13 @@ export class ScoreCalculator {
         : 0;
 
       const marks =
-        ((connections.length - connectionErrors) / connections.length) *
+        ((connections?.length - connectionErrors) / connections?.length) *
         this.WEIGHTS.CONNECTIONS_WEIGHT;
 
       const percentage = (marks / this.WEIGHTS.CONNECTIONS_WEIGHT) * 100;
 
       score = {
-        questions: connections.length,
+        questions: connections?.length,
         errors: connectionErrors,
         percentage: this.roundPercentage(percentage),
         duration,
@@ -262,7 +261,6 @@ export class ScoreCalculator {
         showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
-      console.error(error);
       score = {
         ...emptyScore,
         questions: this.exercise?.application?.connections?.length ?? 0,
@@ -423,7 +421,6 @@ export class ScoreCalculator {
       };
       return score;
     } catch (error) {
-      console.error(error);
       return emptyScore;
     }
     return score;
@@ -560,7 +557,6 @@ export class ScoreCalculator {
         },
       };
     } catch (error) {
-      console.error(error);
       return emptyScore;
     }
     return score;
@@ -698,7 +694,7 @@ export class ScoreCalculator {
       disciplineBadge:
         differenceInMinutes(
           (this.exercise as any).createdAt,
-          this.Lab?.startDate
+          this.Lab?.startDate,
         ) <=
         this.course.disciplineTime * 60,
     };
@@ -755,7 +751,7 @@ export class ScoreCalculator {
       dataAnalysis: this.dataAnalysis,
       exploration: this.exploration,
       totalScore: this.totalScore,
-      exercise: this.exercise
+      exercise: this.exercise,
     };
     !!this.inquiry && (score.inquiry = this.inquiry);
     !!this.plan && (score.plan = this.plan);

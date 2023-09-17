@@ -14,26 +14,6 @@ export class Banner {
   @IsString()
   url: string;
 }
-
-export class BannerData {
-  @ValidateNested({ each: true })
-  @Type(() => Banner)
-  banner1: Banner;
-
-  @ValidateNested({ each: true })
-  @Type(() => Banner)
-  @IsOptional()
-  banner2: Banner;
-
-  @ValidateNested({ each: true })
-  @Type(() => Banner)
-  @IsOptional()
-  banner3: Banner;
-
-  @IsOptional()
-  @IsNumber()
-  duration: number;
-}
 export class LabScene {
   @IsString()
   id: string;
@@ -51,36 +31,14 @@ export class AdsObj {
   @IsArray()
   @Type(() => LabScene)
   labScenes: LabScene[];
-
-  @IsOptional()
-  @ValidateNested({ each: true })
-  @IsArray()
-  @Type(() => Scene)
-  scenes: Scene[];
 }
-export class Scene {
-  @IsNumber()
-  'afterStep': number;
 
-  @IsOptional()
-  @ValidateNested({ each: true })
-  @Type(() => BannerData)
-  tvBanners: BannerData;
-
-  @IsOptional()
-  @ValidateNested({ each: true })
-  @Type(() => BannerData)
-  wallBanners: BannerData;
-
-  @IsOptional()
-  @ValidateNested({ each: true })
-  @Type(() => BannerData)
-  windowBanners: BannerData;
-}
 export class ExperimentOptions {
   accessibility?: Experiment['accessibility'];
   codingSkills?: Experiment['codingSkills'];
-  ads?:Experiment['ads'];
+  @ValidateNested({ each: true })
+  @Type(() => AdsObj) 
+  ads?:AdsObj;
 }
 export class CreateCustomerDto {
   id: string;
