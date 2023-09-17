@@ -182,6 +182,12 @@ export class ScoreCalculator {
         connectionResults?.filter((c) => c.trials > 0)?.length ?? 0;
 
       let inputScore = 0;
+      if (!connectionResults?.length) {
+        return {
+          ...emptyScore,
+          questions: 0,
+        };
+      }
       for (const result of connectionResults) {
         if (result.trials === 0) {
           inputScore = 100;
@@ -216,7 +222,6 @@ export class ScoreCalculator {
         showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
-      console.error(error);
       score = {
         ...emptyScore,
         questions: 0,
@@ -234,7 +239,7 @@ export class ScoreCalculator {
     }
     let score: ScoreItem;
     try {
-      const connections = this.exercise?.application.connections?.filter(
+      const connections = this.exercise?.application?.connections?.filter(
         (c) => c.type?.toLowerCase() !== 'reading',
       );
 
@@ -247,13 +252,13 @@ export class ScoreCalculator {
         : 0;
 
       const marks =
-        ((connections.length - connectionErrors) / connections.length) *
+        ((connections?.length - connectionErrors) / connections?.length) *
         this.WEIGHTS.CONNECTIONS_WEIGHT;
 
       const percentage = (marks / this.WEIGHTS.CONNECTIONS_WEIGHT) * 100;
 
       score = {
-        questions: connections.length,
+        questions: connections?.length,
         errors: connectionErrors,
         percentage: this.roundPercentage(percentage),
         duration,
