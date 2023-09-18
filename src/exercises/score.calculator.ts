@@ -21,6 +21,7 @@ export interface ScoreItem {
   weight?: number;
   showBadge?: boolean;
   timeManagerBadge?: boolean;
+  TimeManagerPercentage?: number;
   disciplineBadge?: boolean;
   achievements?: Record<string, number>;
 }
@@ -102,8 +103,8 @@ export class ScoreCalculator {
       BADGE__PERCENTAGE = course.badgePercent;
     }
     if (course.timeRef) {
-      TIME_REF.ESTIMATED_TIME = course.timeRef.estimatedTime;
-      TIME_REF.WEIGHT = course.timeRef.weight;
+      TIME_REF.ESTIMATED_TIME = course.timeRef.estimatedTime ?? 0;
+      TIME_REF.WEIGHT = course.timeRef.weight ?? 0;
       !!course.timeRef.delayOptions &&
         (TIME_REF.CORRESPONDING_DROP = [
           ...course.timeRef.delayOptions.sort(
@@ -652,12 +653,18 @@ export class ScoreCalculator {
       this.application.marks +
       this.scientificThinking.marks +
       this.dataAnalysis.marks;
-
-    if (duration / 60 <= TIME_REF.ESTIMATED_TIME) timeMark = TIME_REF.WEIGHT;
-    else {
+    let TimeManagerPercentage: number;
+    if (TIME_REF.WEIGHT && duration / 60 <= TIME_REF.ESTIMATED_TIME) {
+      timeMark = TIME_REF.WEIGHT;
+      TimeManagerPercentage = 100;
+    } else {
       TIME_REF.CORRESPONDING_DROP.some((d) => {
-        if (duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes) {
+        if (
+          TIME_REF.WEIGHT &&
+          duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes
+        ) {
           timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
+          TimeManagerPercentage = 100 - d.dropPercentage;
           return true;
         }
         return false;
@@ -690,6 +697,7 @@ export class ScoreCalculator {
       duration,
       marks,
       timeManagerBadge,
+      TimeManagerPercentage,
       weight: this.TOTAL_WEIGHT,
       disciplineBadge:
         differenceInMinutes(
