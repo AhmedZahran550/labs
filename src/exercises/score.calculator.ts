@@ -41,12 +41,16 @@ const TIME_REF = {
   ESTIMATED_TIME: 0,
   CORRESPONDING_DROP: [
     {
-      delayTimeInMinutes: 3,
-      dropPercentage: 30,
+      delayTimeInMinutes: 5,
+      dropPercentage: 25,
     },
     {
-      delayTimeInMinutes: 6,
-      dropPercentage: 60,
+      delayTimeInMinutes: 10,
+      dropPercentage: 50,
+    },
+    {
+      delayTimeInMinutes: 15,
+      dropPercentage: 75,
     },
   ],
 };
@@ -653,7 +657,8 @@ export class ScoreCalculator {
       this.application.marks +
       this.scientificThinking.marks +
       this.dataAnalysis.marks;
-    let TimeManagerPercentage: number;
+
+    let TimeManagerPercentage: number = 25;
     if (TIME_REF.WEIGHT && duration / 60 <= TIME_REF.ESTIMATED_TIME) {
       timeMark = TIME_REF.WEIGHT;
       TimeManagerPercentage = 100;
@@ -687,8 +692,7 @@ export class ScoreCalculator {
       this.application.showBadge &&
       this.scientificThinking.showBadge &&
       this.dataAnalysis.showBadge &&
-      this.exploration.showBadge &&
-      duration / 60 <= TIME_REF.ESTIMATED_TIME;
+      this.exploration.showBadge && TimeManagerPercentage >= BADGE__PERCENTAGE;
 
     const score: ScoreItem = {
       questions,
@@ -697,7 +701,7 @@ export class ScoreCalculator {
       duration,
       marks,
       timeManagerBadge,
-      TimeManagerPercentage,
+      TimeManagerPercentage:this.roundPercentage(TimeManagerPercentage),
       weight: this.TOTAL_WEIGHT,
       disciplineBadge:
         differenceInMinutes(
