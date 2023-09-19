@@ -657,14 +657,16 @@ export class ScoreCalculator {
       this.application.marks +
       this.scientificThinking.marks +
       this.dataAnalysis.marks;
-
     let TimeManagerPercentage: number = 25;
     if (duration / 60 <= TIME_REF.ESTIMATED_TIME) {
       timeMark = TIME_REF.WEIGHT;
       TimeManagerPercentage = this.exploration.showBadge ? 100 : 75;
     } else {
       TIME_REF.CORRESPONDING_DROP.some((d) => {
-        if (duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes) {
+        if (
+          TIME_REF.WEIGHT &&
+          duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes
+        ) {
           timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
           TimeManagerPercentage = 100 - d.dropPercentage;
           return true;
