@@ -21,6 +21,7 @@ export interface ScoreItem {
   weight?: number;
   showBadge?: boolean;
   timeManagerBadge?: boolean;
+  TimeManagerPercentage?: number;
   disciplineBadge?: boolean;
   achievements?: Record<string, number>;
 }
@@ -40,12 +41,16 @@ const TIME_REF = {
   ESTIMATED_TIME: 0,
   CORRESPONDING_DROP: [
     {
-      delayTimeInMinutes: 3,
-      dropPercentage: 30,
+      delayTimeInMinutes: 5,
+      dropPercentage: 25,
     },
     {
-      delayTimeInMinutes: 6,
-      dropPercentage: 60,
+      delayTimeInMinutes: 10,
+      dropPercentage: 50,
+    },
+    {
+      delayTimeInMinutes: 15,
+      dropPercentage: 75,
     },
   ],
 };
@@ -102,8 +107,8 @@ export class ScoreCalculator {
       BADGE__PERCENTAGE = course.badgePercent;
     }
     if (course.timeRef) {
-      TIME_REF.ESTIMATED_TIME = course.timeRef.estimatedTime;
-      TIME_REF.WEIGHT = course.timeRef.weight;
+      TIME_REF.ESTIMATED_TIME = course.timeRef.estimatedTime ?? 0;
+      TIME_REF.WEIGHT = course.timeRef.weight ?? 0;
       !!course.timeRef.delayOptions &&
         (TIME_REF.CORRESPONDING_DROP = [
           ...course.timeRef.delayOptions.sort(
@@ -653,11 +658,18 @@ export class ScoreCalculator {
       this.scientificThinking.marks +
       this.dataAnalysis.marks;
 
-    if (duration / 60 <= TIME_REF.ESTIMATED_TIME) timeMark = TIME_REF.WEIGHT;
-    else {
+    let TimeManagerPercentage: number = 25;
+    if (TIME_REF.WEIGHT && duration / 60 <= TIME_REF.ESTIMATED_TIME) {
+      timeMark = TIME_REF.WEIGHT;
+      TimeManagerPercentage = 100;
+    } else {
       TIME_REF.CORRESPONDING_DROP.some((d) => {
-        if (duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes) {
+        if (
+          TIME_REF.WEIGHT &&
+          duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes
+        ) {
           timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
+          TimeManagerPercentage = 100 - d.dropPercentage;
           return true;
         }
         return false;
@@ -680,8 +692,7 @@ export class ScoreCalculator {
       this.application.showBadge &&
       this.scientificThinking.showBadge &&
       this.dataAnalysis.showBadge &&
-      this.exploration.showBadge &&
-      duration / 60 <= TIME_REF.ESTIMATED_TIME;
+      this.exploration.showBadge && TimeManagerPercentage >= BADGE__PERCENTAGE;
 
     const score: ScoreItem = {
       questions,
@@ -690,6 +701,7 @@ export class ScoreCalculator {
       duration,
       marks,
       timeManagerBadge,
+      TimeManagerPercentage:this.roundPercentage(TimeManagerPercentage),
       weight: this.TOTAL_WEIGHT,
       disciplineBadge:
         differenceInMinutes(
