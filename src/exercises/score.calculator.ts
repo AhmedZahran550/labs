@@ -32,7 +32,7 @@ const emptyScore: ScoreItem = {
   weight: 0,
 };
 
-let BADGE__PERCENTAGE = 100;
+let BADGE__PERCENTAGE = 90;
 const TIME_REF = {
   WEIGHT: 0,
   ESTIMATED_TIME: 0,
@@ -103,7 +103,7 @@ export class ScoreCalculator {
       // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
       // this.WEIGHTS.RESEARCH_WEIGHT =
     }
-    if (course?.badgePercent) {
+    if (course?.badgePercent > 65) {
       BADGE__PERCENTAGE = course.badgePercent;
     }
     if (course?.timeRef) {
@@ -635,14 +635,23 @@ export class ScoreCalculator {
   };
   ///////////////////////////////////////////////////////////////////////////////
   private getCodingSkillsScore = () => {
-    let score: ScoreItem;
+    let score: ScoreItem = emptyScore;
     try {
+      if (!this.exercise.codingSkills) {
+        return score;
+      }
+      const coding = this.exercise.codingSkills;
+      const duration = coding?.time
+        ? coding?.time?.end - coding?.time?.start
+        : 0;
+      const isCorrect = coding.questions.filter((q) => q.isCorrect)?.length;
+      const percentage = (isCorrect / coding.questions?.length) * 100;
       score = {
-        questions: 5,
-        percentage: 100,
-        duration:20,
-        marks:5,
-        showBadge:true,
+        questions: coding?.questions?.length,
+        percentage: this.roundPercentage(percentage),
+        duration,
+        marks:coding?.questions?.length,
+        showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
       return emptyScore;
@@ -838,8 +847,8 @@ export class ScoreCalculator {
       dataAnalysis: this.dataAnalysis,
       exploration: this.exploration,
       codingSkills: this.codingSkills,
-      timeDiscipline:this.timeDiscipline,
-      timeManagement:this.timeManagement,
+      timeDiscipline: this.timeDiscipline,
+      timeManagement: this.timeManagement,
       totalScore: this.totalScore,
       exercise: this.exercise,
     };
