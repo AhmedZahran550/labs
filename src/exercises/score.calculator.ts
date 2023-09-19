@@ -109,7 +109,7 @@ export class ScoreCalculator {
     if (course.timeRef) {
       TIME_REF.ESTIMATED_TIME = course.timeRef.estimatedTime ?? 0;
       TIME_REF.WEIGHT = course.timeRef.weight ?? 0;
-      !!course.timeRef.delayOptions &&
+      !!course.timeRef?.delayOptions?.length &&
         (TIME_REF.CORRESPONDING_DROP = [
           ...course.timeRef.delayOptions.sort(
             (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,
