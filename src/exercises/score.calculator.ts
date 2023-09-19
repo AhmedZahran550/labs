@@ -768,7 +768,6 @@ export class ScoreCalculator {
       this.application.marks +
       this.scientificThinking.marks +
       this.dataAnalysis.marks;
-
     const percentage =
       (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
         this.technicalSkills.percentage +
