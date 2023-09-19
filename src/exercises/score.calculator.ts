@@ -4,7 +4,6 @@ import {
   Weights,
 } from '../courses/dto/create-course.dto';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
-import { Course } from './../courses/entities/course.entity';
 import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
 import { differenceInMinutes } from 'date-fns';
 
@@ -91,10 +90,10 @@ export class ScoreCalculator {
 
   constructor(
     readonly exercise: CreateExerciseDto,
-    readonly course: CreateCourseDto,
     readonly Lab: any,
+    readonly course?: CreateCourseDto,
   ) {
-    if (course.weights) {
+    if (course?.weights) {
       this.WEIGHTS.RESULTS_WEIGHT = course.weights.inputs;
       this.WEIGHTS.CONNECTIONS_WEIGHT = course.weights.steps;
       this.WEIGHTS.PREQUIZ_WEIGHT = course.weights.prequiz;
@@ -103,10 +102,10 @@ export class ScoreCalculator {
       // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
       // this.WEIGHTS.RESEARCH_WEIGHT =
     }
-    if (course.badgePercent) {
+    if (course?.badgePercent) {
       BADGE__PERCENTAGE = course.badgePercent;
     }
-    if (course.timeRef) {
+    if (course?.timeRef) {
       TIME_REF.ESTIMATED_TIME = course.timeRef.estimatedTime ?? 0;
       TIME_REF.WEIGHT = course.timeRef.weight ?? 0;
       !!course.timeRef?.delayOptions?.length &&
@@ -191,9 +190,9 @@ export class ScoreCalculator {
         if (result.trials === 0) {
           inputScore = 100;
         } else if (result.trials == 1) {
-          inputScore = this.course.scorePerTrail?.secondTrail ?? 70;
+          inputScore = this.course?.scorePerTrail?.secondTrail ?? 70;
         } else if (result.trials == 2) {
-          inputScore = this.course.scorePerTrail?.thirdTrail ?? 40;
+          inputScore = this.course?.scorePerTrail?.thirdTrail ?? 40;
         } else {
           inputScore = 0;
         }
@@ -704,7 +703,7 @@ export class ScoreCalculator {
           (this.exercise as any).createdAt,
           this.Lab?.startDate,
         ) <=
-        this.course.disciplineTime * 60,
+        this.course?.disciplineTime * 60,
     };
     return score;
   }
