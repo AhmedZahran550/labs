@@ -659,15 +659,12 @@ export class ScoreCalculator {
       this.dataAnalysis.marks;
 
     let TimeManagerPercentage: number = 25;
-    if (TIME_REF.WEIGHT && duration / 60 <= TIME_REF.ESTIMATED_TIME) {
+    if (duration / 60 <= TIME_REF.ESTIMATED_TIME) {
       timeMark = TIME_REF.WEIGHT;
-      TimeManagerPercentage = 100;
+      TimeManagerPercentage = this.exploration.showBadge ? 100 : 75;
     } else {
       TIME_REF.CORRESPONDING_DROP.some((d) => {
-        if (
-          TIME_REF.WEIGHT &&
-          duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes
-        ) {
+        if (duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes) {
           timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
           TimeManagerPercentage = 100 - d.dropPercentage;
           return true;
@@ -687,21 +684,18 @@ export class ScoreCalculator {
         this.dataAnalysis.percentage +
       (timeMark / this.TOTAL_WEIGHT) * 100;
 
-    const timeManagerBadge =
-      this.technicalSkills.showBadge &&
-      this.application.showBadge &&
-      this.scientificThinking.showBadge &&
-      this.dataAnalysis.showBadge &&
-      this.exploration.showBadge && TimeManagerPercentage >= BADGE__PERCENTAGE;
-
     const score: ScoreItem = {
       questions,
       percentage: this.roundPercentage(percentage),
       errors,
       duration,
       marks,
-      timeManagerBadge,
-      TimeManagerPercentage:this.roundPercentage(TimeManagerPercentage),
+      timeManagerBadge: TIME_REF.WEIGHT
+        ? TimeManagerPercentage >= BADGE__PERCENTAGE
+        : false,
+      TimeManagerPercentage: TIME_REF.WEIGHT
+        ? this.roundPercentage(TimeManagerPercentage)
+        : undefined,
       weight: this.TOTAL_WEIGHT,
       disciplineBadge:
         differenceInMinutes(
