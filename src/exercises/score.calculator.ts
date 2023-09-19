@@ -12,15 +12,13 @@ export interface Statistics {
 }
 
 export interface ScoreItem {
-  questions: number;
+  questions?: number;
   percentage: number;
   errors?: number;
   duration?: number;
   marks: number;
   weight?: number;
   showBadge?: boolean;
-  timeManagerBadge?: boolean;
-  TimeManagerPercentage?: number;
   disciplineBadge?: boolean;
   achievements?: Record<string, number>;
 }
@@ -65,6 +63,9 @@ export class ScoreCalculator {
   readonly dataProcessing: ScoreItem;
   readonly reasoning: ScoreItem;
   readonly transfer: ScoreItem;
+  readonly codingSkills: ScoreItem;
+  readonly timeDiscipline: ScoreItem;
+  readonly timeManagement: ScoreItem;
   readonly totalScore: ScoreItem;
   readonly WEIGHTS: any = {
     RESULTS_WEIGHT: 2, //2 is weight of inputs
@@ -159,8 +160,11 @@ export class ScoreCalculator {
     this.dataProcessing = this.getDataProcessingScore();
     this.reasoning = this.getReasoningScore();
     this.transfer = this.getTransferScore();
+    this.codingSkills = this.getCodingSkillsScore();
 
     // should be last
+    this.timeDiscipline = this.getTimeDisciplineScore();
+    this.timeManagement = this.getTimeManagerScore();
     this.totalScore = this.getTotalScore();
   }
 
@@ -630,9 +634,120 @@ export class ScoreCalculator {
     return score;
   };
   ///////////////////////////////////////////////////////////////////////////////
+  private getCodingSkillsScore = () => {
+    let score: ScoreItem;
+    try {
+      const post = this.exercise.postQuiz;
+      const marks =
+        ((post.questions.filter((c) => c.isCorrect === true)?.length ?? 0) /
+          this.WEIGHTS.POSTQUIZ_WEIGHT) *
+        3;
+      const duration = post.time.end - post.time.start;
+      const percentage = (marks / this.WEIGHTS.POSTQUIZ_WEIGHT) * 100;
+      score = {
+        questions: post.questions.length,
+        percentage: this.roundPercentage(percentage),
+        errors: this.WEIGHTS.POSTQUIZ_WEIGHT - marks,
+        duration,
+        marks,
+        weight: this.WEIGHTS.POSTQUIZ_WEIGHT,
+        showBadge: percentage >= BADGE__PERCENTAGE,
+        achievements: {
+          assesStudent: marks,
+        },
+      };
+    } catch (error) {
+      return emptyScore;
+    }
+    return score;
+  };
+  ///////////////////////////////////////////////////////////////////////////////
+  private getTimeManagerScore = () => {
+    let score: ScoreItem;
+    try {
+      let timeMark = 0;
+      const duration =
+        this.technicalSkills.duration +
+        this.application.duration +
+        this.scientificThinking.duration +
+        this.dataAnalysis.duration;
+
+      let timeManagerPercentage: number = 25;
+      if (duration / 60 <= TIME_REF.ESTIMATED_TIME) {
+        timeMark = TIME_REF.WEIGHT;
+        timeManagerPercentage = this.exploration.showBadge ? 100 : 75;
+      } else {
+        TIME_REF.CORRESPONDING_DROP.some((d) => {
+          if (
+            TIME_REF.WEIGHT &&
+            duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes
+          ) {
+            timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
+            timeManagerPercentage = 100 - d.dropPercentage;
+            return true;
+          }
+          return false;
+        });
+      }
+      score = {
+        marks: timeMark,
+        showBadge: TIME_REF.WEIGHT
+          ? timeManagerPercentage >= BADGE__PERCENTAGE
+          : false,
+        percentage: TIME_REF.WEIGHT
+          ? this.roundPercentage(timeManagerPercentage)
+          : undefined,
+      };
+    } catch (error) {
+      return emptyScore;
+    }
+    return score;
+  };
+  ///////////////////////////////////////////////////////////////////////////////
+  private getTimeDisciplineScore = () => {
+    let score: ScoreItem;
+    try {
+      let timeMark = 0;
+      const duration =
+        this.technicalSkills.duration +
+        this.application.duration +
+        this.scientificThinking.duration +
+        this.dataAnalysis.duration;
+
+      let timeManagerPercentage: number = 25;
+      if (duration / 60 <= TIME_REF.ESTIMATED_TIME) {
+        timeMark = TIME_REF.WEIGHT;
+        timeManagerPercentage = this.exploration.showBadge ? 100 : 75;
+      } else {
+        TIME_REF.CORRESPONDING_DROP.some((d) => {
+          if (
+            TIME_REF.WEIGHT &&
+            duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes
+          ) {
+            timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
+            timeManagerPercentage = 100 - d.dropPercentage;
+            return true;
+          }
+          return false;
+        });
+      }
+      score = {
+        marks: timeMark,
+        showBadge: TIME_REF.WEIGHT
+          ? timeManagerPercentage >= BADGE__PERCENTAGE
+          : false,
+        percentage: TIME_REF.WEIGHT
+          ? this.roundPercentage(timeManagerPercentage)
+          : undefined,
+      };
+    } catch (error) {
+      return emptyScore;
+    }
+    return score;
+  };
+  ///////////////////////////////////////////////////////////////////////////////
 
   private getTotalScore() {
-    let timeMark = 0;
     if (this.appVersion === 'v2') {
       return this.get5EsTotalScore();
     }
@@ -656,23 +771,6 @@ export class ScoreCalculator {
       this.application.marks +
       this.scientificThinking.marks +
       this.dataAnalysis.marks;
-    let TimeManagerPercentage: number = 25;
-    if (duration / 60 <= TIME_REF.ESTIMATED_TIME) {
-      timeMark = TIME_REF.WEIGHT;
-      TimeManagerPercentage = this.exploration?.showBadge ? 100 : 75;
-    } else {
-      TIME_REF.CORRESPONDING_DROP.some((d) => {
-        if (
-          TIME_REF.WEIGHT &&
-          duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes
-        ) {
-          timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
-          TimeManagerPercentage = 100 - d.dropPercentage;
-          return true;
-        }
-        return false;
-      });
-    }
 
     const percentage =
       (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
@@ -683,7 +781,7 @@ export class ScoreCalculator {
         this.scientificThinking.percentage +
       (this.DATA_ANALYSIS_WEIGHT / this.TOTAL_WEIGHT) *
         this.dataAnalysis.percentage +
-      (timeMark / this.TOTAL_WEIGHT) * 100;
+      (this.timeManagement.marks / this.TOTAL_WEIGHT) * 100;
 
     const score: ScoreItem = {
       questions,
@@ -691,12 +789,6 @@ export class ScoreCalculator {
       errors,
       duration,
       marks,
-      timeManagerBadge: TIME_REF.WEIGHT
-        ? TimeManagerPercentage >= BADGE__PERCENTAGE
-        : false,
-      TimeManagerPercentage: TIME_REF.WEIGHT
-        ? this.roundPercentage(TimeManagerPercentage)
-        : undefined,
       weight: this.TOTAL_WEIGHT,
       disciplineBadge:
         differenceInMinutes(
@@ -757,6 +849,9 @@ export class ScoreCalculator {
       scientificThinking: this.scientificThinking,
       dataAnalysis: this.dataAnalysis,
       exploration: this.exploration,
+      codingSkills: this.codingSkills,
+      timeDiscipline:this.timeDiscipline,
+      timeManagement:this.timeManagement,
       totalScore: this.totalScore,
       exercise: this.exercise,
     };
