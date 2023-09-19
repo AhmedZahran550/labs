@@ -660,7 +660,7 @@ export class ScoreCalculator {
     let TimeManagerPercentage: number = 25;
     if (duration / 60 <= TIME_REF.ESTIMATED_TIME) {
       timeMark = TIME_REF.WEIGHT;
-      TimeManagerPercentage = this.exploration.showBadge ? 100 : 75;
+      TimeManagerPercentage = this.exploration?.showBadge ? 100 : 75;
     } else {
       TIME_REF.CORRESPONDING_DROP.some((d) => {
         if (
