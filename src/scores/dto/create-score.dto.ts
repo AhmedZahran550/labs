@@ -14,6 +14,7 @@ import { ScoreItem } from '../../exercises/score.calculator';
 
 export class ScoreSummary {
   @IsNumber()
+  @IsOptional()
   questions: number;
   @IsNumber()
   percentage: number;
@@ -31,9 +32,6 @@ export class ScoreSummary {
   @IsNumber()
   @IsOptional()
   showBadge?: boolean;
-  @IsNumber()
-  @IsOptional()
-  timeManagerBadge?: boolean;
   @IsNumber()
   @IsOptional()
   disciplineBadge?: boolean;
@@ -68,6 +66,21 @@ export class CreateScoreDto {
   @IsNotEmpty()
   @Type(() => ScoreSummary)
   application: ScoreSummary;
+
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => ScoreSummary)
+  codingSkills: ScoreSummary;
+
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => ScoreSummary)
+  timeManagement: ScoreSummary;
+
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => ScoreSummary)
+  timeDiscipline: ScoreSummary;
 
   @ValidateNested()
   @IsNotEmpty()

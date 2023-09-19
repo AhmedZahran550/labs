@@ -154,6 +154,12 @@ export class CreateExerciseDto {
 
   @ValidateNested()
   @IsNotEmpty()
+  @Type(() => ExcerciseItem)
+  codingSkills: ExcerciseItem;
+ 
+
+  @ValidateNested()
+  @IsNotEmpty()
   @Type(() => Application)
   application: Application;
 

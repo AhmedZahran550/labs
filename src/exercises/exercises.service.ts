@@ -118,7 +118,7 @@ export class ExercisesService extends FirestoreService<
       excercise?.courseId,
       excercise?.experimentId,
     );
-    const calculator = new ScoreCalculator(excercise, course, lab);
+    const calculator = new ScoreCalculator(excercise, lab,course);
     return calculator.score;
   }
 }
