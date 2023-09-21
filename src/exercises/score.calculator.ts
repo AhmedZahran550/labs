@@ -74,6 +74,8 @@ export class ScoreCalculator {
     PREQUIZ_WEIGHT: 3,
     COMPONENTS_WEIGHT: 3,
     POSTQUIZ_WEIGHT: 3,
+    CODING_WEIGHT: 3,
+    EXPLORATION_WEIGHT: 2,
     BACKGROUNDINFO_WEIGHT: 3,
     RESEARCH_WEIGHT: 1,
   };
@@ -101,6 +103,8 @@ export class ScoreCalculator {
       this.WEIGHTS.PREQUIZ_WEIGHT = course.weights.prequiz;
       this.WEIGHTS.COMPONENTS_WEIGHT = course.weights.components;
       this.WEIGHTS.POSTQUIZ_WEIGHT = course.weights.postquiz;
+      this.WEIGHTS.CODING_WEIGHT = course.weights.codingSkills;
+      this.WEIGHTS.EXPLORATION_WEIGHT = course.weights.exploration;
       // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
       // this.WEIGHTS.RESEARCH_WEIGHT =
     }
@@ -232,7 +236,7 @@ export class ScoreCalculator {
     }
     return score;
   };
-
+  ///////////////////////////////////////////////////////////////////////////////
   private getTechnicalSkillsScore = () => {
     if (!this.WEIGHTS.CONNECTIONS_WEIGHT) {
       return {
@@ -277,7 +281,7 @@ export class ScoreCalculator {
     }
     return score;
   };
-
+  ///////////////////////////////////////////////////////////////////////////////
   private getScientificThinkingScore = () => {
     if (!this.WEIGHTS.COMPONENTS_WEIGHT || !this.WEIGHTS.PREQUIZ_WEIGHT) {
       return {
@@ -290,28 +294,23 @@ export class ScoreCalculator {
       const preQuiz = this.exercise.scientificThinking.questions;
       const components = this.exercise.technicalSkills.components;
 
-      const preQuizErrors = preQuiz.filter((c) => !c.isCorrect);
-      const preQuizErrorsCount =
-        preQuiz.filter((c) => !c.isCorrect)?.length ?? 0;
+      const preQuizCorrect = preQuiz.filter((c) => c.isCorrect)?.length ?? 0;
+      const preQuizPerCent = preQuizCorrect / preQuiz?.length;
 
       const wrongComponents = components.filter((c) => !c.isCorrect)?.length;
       const rightComponentsCount = components.length - wrongComponents;
-
-      const errors = preQuizErrors.length + wrongComponents;
+      const componentsPercent = rightComponentsCount / components?.length;
 
       const duration = 0;
+
+      const percentage = (0.5 * preQuizPerCent + 0.5 * componentsPercent) * 100;
       const marks =
-        this.WEIGHTS.PREQUIZ_WEIGHT -
-        preQuizErrorsCount * 1 +
-        (rightComponentsCount / (rightComponentsCount + wrongComponents)) *
-          this.WEIGHTS.COMPONENTS_WEIGHT; //3 and 3 are this.weights for prequiz and components
-
-      const percentage = (marks / this.SCIENTIFIC_THINKING_WEIGHT) * 100; //6 is total weight
-
+        preQuizPerCent * this.WEIGHTS.PREQUIZ_WEIGHT +
+        componentsPercent * this.WEIGHTS.COMPONENTS_WEIGHT;
       score = {
         questions: preQuiz.length + components.length,
         percentage: this.roundPercentage(percentage),
-        errors,
+        errors: preQuiz?.length - preQuizCorrect + wrongComponents,
         duration,
         marks,
         weight: this.SCIENTIFIC_THINKING_WEIGHT,
@@ -333,15 +332,18 @@ export class ScoreCalculator {
     let score: ScoreItem;
     try {
       const dataAnalysis = this.exercise.dataAnalysis;
-      const errors = dataAnalysis.questions.filter((c) => !c.isCorrect);
+      const postquizCorrect =
+        dataAnalysis.questions.filter((c) => c.isCorrect)?.length ?? 0;
       const duration = dataAnalysis.time.end - dataAnalysis.time.start;
       //const percentage = 100 - errors.length * 33.3; //Getting postquiz percentage
-      const marks = this.WEIGHTS.POSTQUIZ_WEIGHT - errors.length; //3 is weight of postquiz
+      const marks =
+        (postquizCorrect / dataAnalysis?.questions?.length) *
+        this.WEIGHTS.POSTQUIZ_WEIGHT; //3 is weight of postquiz
       const percentage = (marks / this.WEIGHTS.POSTQUIZ_WEIGHT) * 100;
       score = {
         questions: dataAnalysis.questions.length,
         percentage: this.roundPercentage(percentage),
-        errors: errors.length,
+        errors: dataAnalysis.questions.length - postquizCorrect,
         duration,
         marks,
         weight: this.DATA_ANALYSIS_WEIGHT,
@@ -359,7 +361,8 @@ export class ScoreCalculator {
     const percentage = (mindUp.opened / mindUp.total) * 100;
     try {
       const score: ScoreItem = {
-        marks: mindUp.opened,
+        marks: (mindUp.opened / mindUp.total) * this.WEIGHTS.EXPLORATION_WEIGHT,
+        errors: mindUp.total - mindUp.opened,
         questions: mindUp.total,
         percentage,
         showBadge: mindUp.opened === mindUp.total,
@@ -646,12 +649,14 @@ export class ScoreCalculator {
         ? coding?.time?.end - coding?.time?.start
         : 0;
       const isCorrect = coding.questions.filter((q) => q.isCorrect)?.length;
+      const marks =
+        (isCorrect / coding.questions?.length) * this.WEIGHTS.CODING_WEIGHT;
       const percentage = (isCorrect / coding.questions?.length) * 100;
       score = {
         questions: coding?.questions?.length,
         percentage: this.roundPercentage(percentage),
         duration,
-        marks:coding?.questions?.length,
+        marks,
         showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {

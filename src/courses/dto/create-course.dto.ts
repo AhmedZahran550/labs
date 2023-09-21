@@ -35,6 +35,10 @@ export class Weights {
   inputs: string;
   @IsNumber()
   components: string;
+  @IsNumber()
+  codingSkills: string;
+  @IsNumber()
+  exploration: string;
 }
 export class TimeRef {
   @IsNumber()
