@@ -20,7 +20,6 @@ export interface ScoreItem {
   marks: number;
   weight?: number;
   showBadge?: boolean;
-  disciplineBadge?: boolean;
   achievements?: Record<string, number>;
 }
 
@@ -52,6 +51,23 @@ const TIME_REF = {
     },
   ],
 };
+const DISCIPLINE_OPTIONS = {
+  DISCIPLINE_TIME: 0,
+  DROP_LEVELS: [
+    {
+      delayPercentage: 30,
+      dropPercentage: 0,
+    },
+    {
+      delayPercentage: 60,
+      dropPercentage: 30,
+    },
+    {
+      delayPercentage: 90,
+      dropPercentage: 60,
+    },
+  ],
+};
 export class ScoreCalculator {
   readonly application: ScoreItem;
   readonly technicalSkills: ScoreItem;
@@ -76,6 +92,7 @@ export class ScoreCalculator {
     POSTQUIZ_WEIGHT: 3,
     CODING_WEIGHT: 3,
     EXPLORATION_WEIGHT: 2,
+    DISCIPLINE_WEIGHT: 2,
     BACKGROUNDINFO_WEIGHT: 3,
     RESEARCH_WEIGHT: 1,
   };
@@ -105,6 +122,7 @@ export class ScoreCalculator {
       this.WEIGHTS.POSTQUIZ_WEIGHT = course.weights.postquiz;
       this.WEIGHTS.CODING_WEIGHT = course.weights.codingSkills;
       this.WEIGHTS.EXPLORATION_WEIGHT = course.weights.exploration;
+      this.WEIGHTS.DISCIPLINE_WEIGHT = course.weights.discipline;
       // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
       // this.WEIGHTS.RESEARCH_WEIGHT =
     }
@@ -121,6 +139,11 @@ export class ScoreCalculator {
           ),
         ]);
     }
+    !!course?.disciplineOption?.dropLevels?.length && (DISCIPLINE_OPTIONS.DROP_LEVELS = [
+      ...course.disciplineOption.dropLevels.sort(
+        (a, b) => a.delayPercentage - b.delayPercentage,
+      ),
+    ]);
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
     this.APPLICATION_WEIGHT = this.WEIGHTS.RESULTS_WEIGHT;
     this.SCIENTIFIC_THINKING_WEIGHT =
@@ -710,38 +733,25 @@ export class ScoreCalculator {
   private getTimeDisciplineScore = () => {
     let score: ScoreItem;
     try {
-      let timeMark = 0;
-      const duration =
-        this.technicalSkills.duration +
-        this.application.duration +
-        this.scientificThinking.duration +
-        this.dataAnalysis.duration;
-
-      let timeManagerPercentage: number = 25;
-      if (duration / 60 <= TIME_REF.ESTIMATED_TIME) {
-        timeMark = TIME_REF.WEIGHT;
-        timeManagerPercentage = this.exploration.showBadge ? 100 : 75;
-      } else {
-        TIME_REF.CORRESPONDING_DROP.some((d) => {
-          if (
-            TIME_REF.WEIGHT &&
-            duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes
-          ) {
-            timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
-            timeManagerPercentage = 100 - d.dropPercentage;
-            return true;
-          }
-          return false;
-        });
-      }
+      const timeDiscipline =
+        this.course?.disciplineOption.disciplineTime ??
+        DISCIPLINE_OPTIONS.DISCIPLINE_TIME;
+      const delayTime = differenceInMinutes(
+        (this.exercise as any).createdAt,
+        this.Lab?.startDate,
+      );
+      let percentage = 10;
+      DISCIPLINE_OPTIONS.DROP_LEVELS.some((level) => {
+        if (delayTime <= level.delayPercentage * timeDiscipline) {
+          percentage = 100 - level.dropPercentage;
+          return true;
+        }
+        return false;
+      });
       score = {
-        marks: timeMark,
-        showBadge: TIME_REF.WEIGHT
-          ? timeManagerPercentage >= BADGE__PERCENTAGE
-          : false,
-        percentage: TIME_REF.WEIGHT
-          ? this.roundPercentage(timeManagerPercentage)
-          : undefined,
+        marks: percentage * this.WEIGHTS.DISCIPLINE_WEIGHT,
+        percentage: this.roundPercentage(percentage),
+        showBadge: percentage >= BADGE__PERCENTAGE,
       };
     } catch (error) {
       return emptyScore;
@@ -792,12 +802,6 @@ export class ScoreCalculator {
       duration,
       marks,
       weight: this.TOTAL_WEIGHT,
-      disciplineBadge:
-        differenceInMinutes(
-          (this.exercise as any).createdAt,
-          this.Lab?.startDate,
-        ) <=
-        this.course?.disciplineTime * 60,
     };
     return score;
   }

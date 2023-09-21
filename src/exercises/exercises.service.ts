@@ -59,7 +59,7 @@ export class ExercisesService extends FirestoreService<
         createExerciseDto.courseId
       }:${(createExerciseDto as any)?.user?.id}`;
 
-      const name = (await this.experimentsService.findAll()).find(
+      const name = (await this.experimentsService.findAll())?.find(
         (e) => e.id === createExerciseDto.experimentId,
       )?.name;
       const scoreDto: CreateScoreDto = {

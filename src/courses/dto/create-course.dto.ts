@@ -26,19 +26,21 @@ export class CourseUser {
 }
 export class Weights {
   @IsNumber()
-  steps: string;
+  steps: number;
   @IsNumber()
-  prequiz: string;
+  prequiz: number;
   @IsNumber()
-  postquiz: string;
+  postquiz: number;
   @IsNumber()
-  inputs: string;
+  inputs: number;
   @IsNumber()
-  components: string;
+  components: number;
   @IsNumber()
-  codingSkills: string;
+  codingSkills: number;
   @IsNumber()
-  exploration: string;
+  exploration: number;
+  @IsNumber()
+  discipline: number;
 }
 export class TimeRef {
   @IsNumber()
@@ -49,6 +51,16 @@ export class TimeRef {
   @ValidateNested()
   delayOptions: {
     delayTimeInMinutes: number;
+    dropPercentage: number;
+  }[];
+}
+export class DisciplineOption {
+  @IsNumber()
+  disciplineTime: number;
+  @IsArray()
+  @ValidateNested()
+  dropLevels: {
+    delayPercentage: number;
     dropPercentage: number;
   }[];
 }
@@ -111,9 +123,12 @@ export class CreateCourseDto {
   @ValidateNested({ each: true })
   scorePerTrail: ScorePerTrail;
 
-  @IsOptional()
-  @IsNumber()
-  disciplineTime: number;
+  @IsObject()
+  @Type(() => DisciplineOption)
+  @ValidateNested({ each: true })
+  disciplineOption: DisciplineOption;
+
+
 
   @IsOptional()
   @Type(() => TimeRef)
