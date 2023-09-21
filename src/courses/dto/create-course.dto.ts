@@ -56,7 +56,7 @@ export class TimeRef {
 }
 export class DisciplineOption {
   @IsNumber()
-  disciplineTime: number;
+  disciplineTimeInHours: number;
   @IsArray()
   @ValidateNested()
   dropLevels: {
