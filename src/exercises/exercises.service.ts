@@ -34,7 +34,7 @@ export class ExercisesService extends FirestoreService<
       newDto?.courseId,
       newDto?.experimentId,
     );
-    const calc = new ScoreCalculator(newDto, course, lab).score;
+    const calc = new ScoreCalculator(newDto, lab,course).score;
     try {
       const scoreId = `${createExerciseDto.courseId}:${
         createExerciseDto.experimentId
@@ -54,12 +54,12 @@ export class ExercisesService extends FirestoreService<
         newDto?.courseId,
         newDto?.experimentId,
       );
-      const calc = new ScoreCalculator(newDto, course, lab).score;
+      const calc = new ScoreCalculator(newDto, lab ,course).score;
       const scoreId = `${createExerciseDto.experimentId}:${
         createExerciseDto.courseId
       }:${(createExerciseDto as any)?.user?.id}`;
 
-      const name = (await this.experimentsService.findAll()).find(
+      const name = (await this.experimentsService.findAll())?.find(
         (e) => e.id === createExerciseDto.experimentId,
       )?.name;
       const scoreDto: CreateScoreDto = {
@@ -99,7 +99,7 @@ export class ExercisesService extends FirestoreService<
         updatedDto?.courseId,
         updatedDto?.experimentId,
       );
-      const calc = new ScoreCalculator(updatedDto, course, lab).score;
+      const calc = new ScoreCalculator(updatedDto, lab,course).score;
       const scoreId = `${updatedDto.experimentId}:${updatedDto.courseId}:${
         (updatedDto as any)?.user?.id
       }`;

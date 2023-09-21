@@ -17,12 +17,14 @@ export class Banner {
 export class LabScene {
   @IsString()
   id: string;
+  @IsString()
+  type:  'image' | 'video';
   @IsOptional()
   @IsBoolean()
   visibility: Boolean;
   @ValidateNested({ each: true })
   @Type(() => Banner)
-  image: Banner;
+  media: Banner;
 }
 
 export class AdsObj {

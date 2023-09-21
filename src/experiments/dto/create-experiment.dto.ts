@@ -54,6 +54,9 @@ export class CreateExperimentDto {
         },
       ];
     };
+    timeRef?:{
+      estimatedTime:number;
+    };
   };
 
   infograph: {
@@ -88,16 +91,17 @@ export class CreateExperimentDto {
   };
 
   ads: {
-    scenes: AdScene[];
+    labScene: LabScene[];
   };
 }
 
-export interface AdScene {
-  speed: number;
-  afterStep: number;
-  banners: {
+export interface LabScene {
+  id: string;
+  type:'image' | 'video';
+  visibility?: Boolean;
+  media: {
     url: string;
-  }[];
+  };
 }
 export interface PostGraph {
   questionEn: string;
