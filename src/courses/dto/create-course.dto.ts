@@ -54,7 +54,7 @@ export class TimeRef {
     dropPercentage: number;
   }[];
 }
-export class DisciplineOption {
+export class DisciplineOptions {
   @IsNumber()
   disciplineTimeInHours: number;
   @IsArray()
@@ -124,9 +124,9 @@ export class CreateCourseDto {
   scorePerTrail: ScorePerTrail;
 
   @IsObject()
-  @Type(() => DisciplineOption)
+  @Type(() => DisciplineOptions)
   @ValidateNested({ each: true })
-  disciplineOption: DisciplineOption;
+  disciplineOptions: DisciplineOptions;
 
 
 
