@@ -52,7 +52,7 @@ const TIME_REF = {
   ],
 };
 const DISCIPLINE_OPTIONS = {
-  DISCIPLINE_TIME:1,
+  DISCIPLINE_TIME: 1,
   DROP_LEVELS: [
     {
       delayPercentage: 30,
@@ -115,14 +115,22 @@ export class ScoreCalculator {
     readonly course?: CreateCourseDto,
   ) {
     if (course?.weights) {
-      this.WEIGHTS.RESULTS_WEIGHT = course.weights.inputs;
-      this.WEIGHTS.CONNECTIONS_WEIGHT = course.weights.steps;
-      this.WEIGHTS.PREQUIZ_WEIGHT = course.weights.prequiz;
-      this.WEIGHTS.COMPONENTS_WEIGHT = course.weights.components;
-      this.WEIGHTS.POSTQUIZ_WEIGHT = course.weights.postquiz;
-      this.WEIGHTS.CODING_WEIGHT = course.weights.codingSkills;
-      this.WEIGHTS.EXPLORATION_WEIGHT = course.weights.exploration;
-      this.WEIGHTS.DISCIPLINE_WEIGHT = course.weights.discipline;
+      !!course.weights.inputs &&
+        (this.WEIGHTS.RESULTS_WEIGHT = course.weights.inputs);
+      !!course.weights.inputs &&
+        (this.WEIGHTS.CONNECTIONS_WEIGHT = course.weights.steps);
+      !!course.weights.inputs &&
+        (this.WEIGHTS.PREQUIZ_WEIGHT = course.weights.prequiz);
+      !!course.weights.inputs &&
+        (this.WEIGHTS.COMPONENTS_WEIGHT = course.weights.components);
+      !!course.weights.inputs &&
+        (this.WEIGHTS.POSTQUIZ_WEIGHT = course.weights.postquiz);
+      !!course.weights.inputs &&
+        (this.WEIGHTS.CODING_WEIGHT = course.weights.codingSkills);
+      !!course.weights.inputs &&
+        (this.WEIGHTS.EXPLORATION_WEIGHT = course.weights.exploration);
+      !!course.weights.inputs &&
+        (this.WEIGHTS.DISCIPLINE_WEIGHT = course.weights.discipline);
       // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
       // this.WEIGHTS.RESEARCH_WEIGHT =
     }
@@ -139,11 +147,12 @@ export class ScoreCalculator {
           ),
         ]);
     }
-    !!course?.disciplineOption?.dropLevels?.length && (DISCIPLINE_OPTIONS.DROP_LEVELS = [
-      ...course.disciplineOption.dropLevels.sort(
-        (a, b) => a.delayPercentage - b.delayPercentage,
-      ),
-    ]);
+    !!course?.disciplineOptions?.dropLevels?.length &&
+      (DISCIPLINE_OPTIONS.DROP_LEVELS = [
+        ...course.disciplineOptions.dropLevels.sort(
+          (a, b) => a.delayPercentage - b.delayPercentage,
+        ),
+      ]);
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
     this.APPLICATION_WEIGHT = this.WEIGHTS.RESULTS_WEIGHT;
     this.SCIENTIFIC_THINKING_WEIGHT =
@@ -734,7 +743,7 @@ export class ScoreCalculator {
     let score: ScoreItem;
     try {
       const timeDiscipline =
-        this.course?.disciplineOption?.disciplineTimeInHours ??
+        this.course?.disciplineOptions?.disciplineTimeInHours ??
         DISCIPLINE_OPTIONS.DISCIPLINE_TIME;
       const delayTime = differenceInMinutes(
         (this.exercise as any).createdAt,
@@ -742,14 +751,14 @@ export class ScoreCalculator {
       );
       let percentage = 10;
       DISCIPLINE_OPTIONS.DROP_LEVELS.some((level) => {
-        if (delayTime <= (level.delayPercentage * timeDiscipline*60)/100) {
+        if (delayTime <= (level.delayPercentage * timeDiscipline * 60) / 100) {
           percentage = 100 - level.dropPercentage;
           return true;
         }
         return false;
       });
       score = {
-        marks: (percentage/100) * this.WEIGHTS.DISCIPLINE_WEIGHT,
+        marks: (percentage / 100) * this.WEIGHTS.DISCIPLINE_WEIGHT,
         percentage: this.roundPercentage(percentage),
         showBadge: percentage >= BADGE__PERCENTAGE,
       };
