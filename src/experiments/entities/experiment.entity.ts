@@ -66,6 +66,9 @@ export class Experiment {
         },
       ];
     };
+    timeRef?:{
+      estimatedTime:number;
+    }
   };
 
   infograph: {

@@ -6,6 +6,7 @@ import {
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
 import { differenceInMinutes } from 'date-fns';
+import { CourseLabDto } from '../courses/dto/create-CourseLab.dto';
 
 export interface Statistics {
   percentage: number;
@@ -91,7 +92,7 @@ export class ScoreCalculator {
 
   constructor(
     readonly exercise: CreateExerciseDto,
-    readonly Lab: any,
+    readonly Lab: CourseLabDto,
     readonly course?: CreateCourseDto,
   ) {
     if (course?.weights) {
