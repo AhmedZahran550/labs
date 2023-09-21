@@ -52,7 +52,7 @@ const TIME_REF = {
   ],
 };
 const DISCIPLINE_OPTIONS = {
-  DISCIPLINE_TIME: 0,
+  DISCIPLINE_TIME:1,
   DROP_LEVELS: [
     {
       delayPercentage: 30,
@@ -734,7 +734,7 @@ export class ScoreCalculator {
     let score: ScoreItem;
     try {
       const timeDiscipline =
-        this.course?.disciplineOption.disciplineTime ??
+        this.course?.disciplineOption?.disciplineTimeInHours ??
         DISCIPLINE_OPTIONS.DISCIPLINE_TIME;
       const delayTime = differenceInMinutes(
         (this.exercise as any).createdAt,
@@ -742,14 +742,14 @@ export class ScoreCalculator {
       );
       let percentage = 10;
       DISCIPLINE_OPTIONS.DROP_LEVELS.some((level) => {
-        if (delayTime <= level.delayPercentage * timeDiscipline) {
+        if (delayTime <= (level.delayPercentage * timeDiscipline*60)/100) {
           percentage = 100 - level.dropPercentage;
           return true;
         }
         return false;
       });
       score = {
-        marks: percentage * this.WEIGHTS.DISCIPLINE_WEIGHT,
+        marks: (percentage/100) * this.WEIGHTS.DISCIPLINE_WEIGHT,
         percentage: this.roundPercentage(percentage),
         showBadge: percentage >= BADGE__PERCENTAGE,
       };
