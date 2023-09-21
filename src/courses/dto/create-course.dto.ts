@@ -85,7 +85,6 @@ export class CreateCourseDto {
   endDate: Date;
 
   @IsNumber()
-  @IsObject()
   badgePercent: number;
 
   @ValidateNested({ each: true })

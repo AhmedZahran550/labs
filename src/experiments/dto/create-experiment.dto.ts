@@ -54,6 +54,9 @@ export class CreateExperimentDto {
         },
       ];
     };
+    timeRef?:{
+      estimatedTime:number;
+    };
   };
 
   infograph: {
