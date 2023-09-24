@@ -66,9 +66,9 @@ export class Experiment {
         },
       ];
     };
-    timeRef?:{
-      estimatedTime:number;
-    }
+    timeRef?: {
+      estimatedTimeInMinutes: number;
+    };
   };
 
   infograph: {
@@ -125,7 +125,7 @@ export enum ProgrammingType {
 
 export interface LabScene {
   id: string;
-  type:'image' | 'video';
+  type: 'image' | 'video';
   visibility?: Boolean;
   media: {
     url: string;

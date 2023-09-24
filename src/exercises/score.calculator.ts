@@ -34,8 +34,6 @@ const emptyScore: ScoreItem = {
 
 let BADGE__PERCENTAGE = 90;
 const TIME_REF = {
-  WEIGHT: 0,
-  ESTIMATED_TIME: 0,
   CORRESPONDING_DROP: [
     {
       delayTimeInMinutes: 5,
@@ -93,6 +91,7 @@ export class ScoreCalculator {
     CODING_WEIGHT: 3,
     EXPLORATION_WEIGHT: 2,
     DISCIPLINE_WEIGHT: 2,
+    TIME_MANAGEMENT: 2,
     BACKGROUNDINFO_WEIGHT: 3,
     RESEARCH_WEIGHT: 1,
   };
@@ -117,36 +116,34 @@ export class ScoreCalculator {
     if (course?.weights) {
       !!course.weights.inputs &&
         (this.WEIGHTS.RESULTS_WEIGHT = course.weights.inputs);
-      !!course.weights.inputs &&
+      !!course.weights.steps &&
         (this.WEIGHTS.CONNECTIONS_WEIGHT = course.weights.steps);
-      !!course.weights.inputs &&
+      !!course.weights.prequiz &&
         (this.WEIGHTS.PREQUIZ_WEIGHT = course.weights.prequiz);
-      !!course.weights.inputs &&
+      !!course.weights.components &&
         (this.WEIGHTS.COMPONENTS_WEIGHT = course.weights.components);
-      !!course.weights.inputs &&
+      !!course.weights.postquiz &&
         (this.WEIGHTS.POSTQUIZ_WEIGHT = course.weights.postquiz);
-      !!course.weights.inputs &&
+      !!course.weights.codingSkills &&
         (this.WEIGHTS.CODING_WEIGHT = course.weights.codingSkills);
-      !!course.weights.inputs &&
+      !!course.weights.exploration &&
         (this.WEIGHTS.EXPLORATION_WEIGHT = course.weights.exploration);
-      !!course.weights.inputs &&
+      !!course.weights.discipline &&
         (this.WEIGHTS.DISCIPLINE_WEIGHT = course.weights.discipline);
+      !!course.weights.timeManagement &&
+        (this.WEIGHTS.TIME_MANAGEMENT = course.weights.timeManagement);
       // this.WEIGHTS.BACKGROUNDINFO_WEIGHT =
       // this.WEIGHTS.RESEARCH_WEIGHT =
     }
     if (course?.badgePercent > 65) {
       BADGE__PERCENTAGE = course.badgePercent;
     }
-    if (course?.timeRef) {
-      TIME_REF.ESTIMATED_TIME = course.timeRef.estimatedTime ?? 0;
-      TIME_REF.WEIGHT = course.timeRef.weight ?? 0;
-      !!course.timeRef?.delayOptions?.length &&
-        (TIME_REF.CORRESPONDING_DROP = [
-          ...course.timeRef.delayOptions.sort(
-            (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,
-          ),
-        ]);
-    }
+    !!course.timeRef?.delayOptions?.length &&
+      (TIME_REF.CORRESPONDING_DROP = [
+        ...course.timeRef.delayOptions.sort(
+          (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,
+        ),
+      ]);
     !!course?.disciplineOptions?.dropLevels?.length &&
       (DISCIPLINE_OPTIONS.DROP_LEVELS = [
         ...course.disciplineOptions.dropLevels.sort(
@@ -164,7 +161,7 @@ export class ScoreCalculator {
       this.APPLICATION_WEIGHT +
       this.SCIENTIFIC_THINKING_WEIGHT +
       this.DATA_ANALYSIS_WEIGHT +
-      TIME_REF.WEIGHT;
+      this.WEIGHTS.TIME_MANAGEMENT;
 
     this.INQUIRY_WEIGHT =
       this.WEIGHTS.BACKGROUNDINFO_WEIGHT +
@@ -700,38 +697,33 @@ export class ScoreCalculator {
   private getTimeManagerScore = () => {
     let score: ScoreItem;
     try {
-      let timeMark = 0;
+      let marks = 0.25 * this.WEIGHTS.TIME_MANAGEMENT;
+      const estimatedTime =
+        this.Lab?.metadata?.timeRef?.estimatedTimeInMinutes ?? 15;
       const duration =
         this.technicalSkills.duration +
         this.application.duration +
         this.scientificThinking.duration +
         this.dataAnalysis.duration;
-
-      let timeManagerPercentage: number = 25;
-      if (duration / 60 <= TIME_REF.ESTIMATED_TIME) {
-        timeMark = TIME_REF.WEIGHT;
-        timeManagerPercentage = this.exploration.showBadge ? 100 : 75;
+      if (duration / 60 <= estimatedTime) {
+        marks = this.WEIGHTS.TIME_MANAGEMENT;
       } else {
         TIME_REF.CORRESPONDING_DROP.some((d) => {
-          if (
-            TIME_REF.WEIGHT &&
-            duration / 60 <= TIME_REF.ESTIMATED_TIME + d.delayTimeInMinutes
-          ) {
-            timeMark = (TIME_REF.WEIGHT * (100 - d.dropPercentage)) / 100;
-            timeManagerPercentage = 100 - d.dropPercentage;
+          if (duration / 60 <= estimatedTime + d.delayTimeInMinutes) {
+            marks =
+              (this.WEIGHTS.TIME_MANAGEMENT * (100 - d.dropPercentage)) / 100;
             return true;
           }
           return false;
         });
       }
+      const percentage =
+        (0.3 * this.exploration.marks) / this.WEIGHTS.EXPLORATION_WEIGHT +
+        (0.7 * marks) / this.WEIGHTS.TIME_MANAGEMENT;
       score = {
-        marks: timeMark,
-        showBadge: TIME_REF.WEIGHT
-          ? timeManagerPercentage >= BADGE__PERCENTAGE
-          : false,
-        percentage: TIME_REF.WEIGHT
-          ? this.roundPercentage(timeManagerPercentage)
-          : undefined,
+        marks,
+        percentage: this.roundPercentage(percentage * 100),
+        showBadge: percentage * 100 >= BADGE__PERCENTAGE,
       };
     } catch (error) {
       return emptyScore;
