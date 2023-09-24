@@ -687,6 +687,7 @@ export class ScoreCalculator {
         duration,
         marks,
         showBadge: percentage >= BADGE__PERCENTAGE,
+        weight: this.WEIGHTS.CODING_WEIGHT,
       };
     } catch (error) {
       return emptyScore;
@@ -717,6 +718,11 @@ export class ScoreCalculator {
           return false;
         });
       }
+      console.log({
+        estimatedTime,
+        CORRESPONDING_DROP: TIME_REF.CORRESPONDING_DROP,
+        duration: duration / 60,
+      });
       const percentage =
         (0.3 * this.exploration.marks) / this.WEIGHTS.EXPLORATION_WEIGHT +
         (0.7 * marks) / this.WEIGHTS.TIME_MANAGEMENT;
@@ -724,6 +730,8 @@ export class ScoreCalculator {
         marks,
         percentage: this.roundPercentage(percentage * 100),
         showBadge: percentage * 100 >= BADGE__PERCENTAGE,
+        duration: duration / 60,
+        weight: this.WEIGHTS.TIME_MANAGEMENT,
       };
     } catch (error) {
       return emptyScore;
@@ -753,6 +761,7 @@ export class ScoreCalculator {
         marks: (percentage / 100) * this.WEIGHTS.DISCIPLINE_WEIGHT,
         percentage: this.roundPercentage(percentage),
         showBadge: percentage >= BADGE__PERCENTAGE,
+        weight: this.WEIGHTS.DISCIPLINE_WEIGHT,
       };
     } catch (error) {
       return emptyScore;
