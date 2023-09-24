@@ -97,6 +97,9 @@ export class Experiment {
     accessibilityMode: {
       enabled: boolean;
     };
+    assessmentMode: {
+      enabled: boolean;
+    };
   };
 
   ads: {

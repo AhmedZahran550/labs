@@ -81,6 +81,10 @@ export class ExperimentOptions extends Experiment {
   @ValidateNested({ each: true })
   @Type(() => ViewOnlyCondition)
   viewOnlyCondition?: ViewOnlyCondition;
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ViewOnlyCondition)
+  assessmentCondition?: ViewOnlyCondition;
 }
 
 export class CreateCourseDto {

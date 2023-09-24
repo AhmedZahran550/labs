@@ -42,6 +42,16 @@ export class ExperimentMerger {
           ? (updatedExp.modes.viewOnlyMode.enabled = true)
           : (updatedExp.modes.viewOnlyMode.enabled = false);
       }
+      if (updatedExp.assessmentCondition && updatedExp.modes.assessmentMode.enabled) {
+        updatedExp.assessmentCondition?.retries <=
+          this._Score?.scoreHistory?.length &&
+        this._Score?.scoreHistory?.every(
+          (s) => s.percentage >= updatedExp.assessmentCondition?.threshold,
+        )
+          ? (updatedExp.modes.assessmentMode.enabled = true)
+          : (updatedExp.modes.assessmentMode.enabled = false);
+      }
+    
       return updatedExp;
     } catch (error) {
       return this.exp;
