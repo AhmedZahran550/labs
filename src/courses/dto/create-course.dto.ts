@@ -41,12 +41,10 @@ export class Weights {
   exploration: number;
   @IsNumber()
   discipline: number;
+  @IsNumber()
+  timeManagement: number;
 }
 export class TimeRef {
-  @IsNumber()
-  weight: number;
-  @IsNumber()
-  estimatedTime: number;
   @IsArray()
   @ValidateNested()
   delayOptions: {
