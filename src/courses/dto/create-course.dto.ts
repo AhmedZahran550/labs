@@ -44,17 +44,6 @@ export class Weights {
   @IsNumber()
   timeManagement: number;
 }
-export class TimeRef {
-  @IsObject()
-  @Type(() => DisciplineOptions)
-  @ValidateNested({ each: true }) 
-  timeDisciplineOptions: DisciplineOptions;
-
-  @IsObject()
-  @Type(() => timeManagementOptions)
-  @ValidateNested({ each: true })
-  timeManagementOptions: timeManagementOptions;
-}
 export class DisciplineOptions {
   @IsNumber()
   disciplineTimeInHours: number;
@@ -73,6 +62,18 @@ export class timeManagementOptions {
     dropPercentage: number;
   }[];
 }
+export class TimeRef {
+  @IsObject()
+  @Type(() => DisciplineOptions)
+  @ValidateNested({ each: true }) 
+  timeDisciplineOptions: DisciplineOptions;
+
+  @IsObject()
+  @Type(() => timeManagementOptions)
+  @ValidateNested({ each: true })
+  timeManagementOptions: timeManagementOptions;
+}
+
 
 export class ScorePerTrail {
   @IsNumber()
