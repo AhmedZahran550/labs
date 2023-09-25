@@ -47,7 +47,7 @@ export class Weights {
 export class TimeRef {
   @IsObject()
   @Type(() => DisciplineOptions)
-  @ValidateNested({ each: true })
+  @ValidateNested({ each: true }) 
   timeDisciplineOptions: DisciplineOptions;
 
   @IsObject()
