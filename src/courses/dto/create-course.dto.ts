@@ -45,12 +45,15 @@ export class Weights {
   timeManagement: number;
 }
 export class TimeRef {
-  @IsArray()
-  @ValidateNested()
-  delayOptions: {
-    delayTimeInMinutes: number;
-    dropPercentage: number;
-  }[];
+  @IsObject()
+  @Type(() => DisciplineOptions)
+  @ValidateNested({ each: true })
+  timeDisciplineOptions: DisciplineOptions;
+
+  @IsObject()
+  @Type(() => timeManagementOptions)
+  @ValidateNested({ each: true })
+  timeManagementOptions: timeManagementOptions;
 }
 export class DisciplineOptions {
   @IsNumber()
@@ -59,6 +62,14 @@ export class DisciplineOptions {
   @ValidateNested()
   dropLevels: {
     delayPercentage: number;
+    dropPercentage: number;
+  }[];
+}
+export class timeManagementOptions {
+  @IsArray()
+  @ValidateNested()
+  delayOptions: {
+    delayTimeInMinutes: number;
     dropPercentage: number;
   }[];
 }
@@ -124,13 +135,6 @@ export class CreateCourseDto {
   @Type(() => ScorePerTrail)
   @ValidateNested({ each: true })
   scorePerTrail: ScorePerTrail;
-
-  @IsObject()
-  @Type(() => DisciplineOptions)
-  @ValidateNested({ each: true })
-  disciplineOptions: DisciplineOptions;
-
-
 
   @IsOptional()
   @Type(() => TimeRef)

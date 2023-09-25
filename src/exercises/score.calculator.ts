@@ -138,15 +138,15 @@ export class ScoreCalculator {
     if (course?.badgePercent > 65) {
       BADGE__PERCENTAGE = course.badgePercent;
     }
-    !!course.timeRef?.delayOptions?.length &&
+    !!course.timeRef?.timeManagementOptions?.delayOptions?.length &&
       (TIME_REF.CORRESPONDING_DROP = [
-        ...course.timeRef.delayOptions.sort(
+        ...course.timeRef?.timeManagementOptions?.delayOptions.sort(
           (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,
         ),
       ]);
-    !!course?.disciplineOptions?.dropLevels?.length &&
+    !!course?.timeRef?.timeDisciplineOptions?.dropLevels?.length &&
       (DISCIPLINE_OPTIONS.DROP_LEVELS = [
-        ...course.disciplineOptions.dropLevels.sort(
+        ...course.timeRef?.timeDisciplineOptions?.dropLevels.sort(
           (a, b) => a.delayPercentage - b.delayPercentage,
         ),
       ]);
@@ -743,7 +743,7 @@ export class ScoreCalculator {
     let score: ScoreItem;
     try {
       const timeDiscipline =
-        this.course?.disciplineOptions?.disciplineTimeInHours ??
+        this.course?.timeRef?.timeDisciplineOptions?.disciplineTimeInHours ??
         DISCIPLINE_OPTIONS.DISCIPLINE_TIME;
       const delayTime = differenceInMinutes(
         (this.exercise as any).createdAt,
