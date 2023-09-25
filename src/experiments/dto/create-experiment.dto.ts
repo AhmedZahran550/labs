@@ -85,7 +85,7 @@ export class CreateExperimentDto {
     accessibilityMode: {
       enabled: boolean;
     };
-    assessmentMode: {
+    testMode: {
       enabled: boolean;
     };
   };

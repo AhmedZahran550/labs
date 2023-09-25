@@ -138,15 +138,15 @@ export class ScoreCalculator {
     if (course?.badgePercent > 65) {
       BADGE__PERCENTAGE = course.badgePercent;
     }
-    !!course.timeRef?.delayOptions?.length &&
+    !!course.timeRef?.timeManagementOptions?.delayOptions?.length &&
       (TIME_REF.CORRESPONDING_DROP = [
-        ...course.timeRef.delayOptions.sort(
+        ...course.timeRef?.timeManagementOptions?.delayOptions.sort(
           (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,
         ),
       ]);
-    !!course?.disciplineOptions?.dropLevels?.length &&
+    !!course?.timeRef?.timeDisciplineOptions?.dropLevels?.length &&
       (DISCIPLINE_OPTIONS.DROP_LEVELS = [
-        ...course.disciplineOptions.dropLevels.sort(
+        ...course.timeRef?.timeDisciplineOptions?.dropLevels.sort(
           (a, b) => a.delayPercentage - b.delayPercentage,
         ),
       ]);
@@ -157,10 +157,14 @@ export class ScoreCalculator {
     this.DATA_ANALYSIS_WEIGHT = this.WEIGHTS.POSTQUIZ_WEIGHT;
 
     this.TOTAL_WEIGHT =
-      this.TECHNICAL_SKILLS_WEIGHT +
-      this.APPLICATION_WEIGHT +
-      this.SCIENTIFIC_THINKING_WEIGHT +
-      this.DATA_ANALYSIS_WEIGHT +
+      this.WEIGHTS.RESULTS_WEIGHT +
+      this.WEIGHTS.CONNECTIONS_WEIGHT +
+      this.WEIGHTS.PREQUIZ_WEIGHT +
+      this.WEIGHTS.COMPONENTS_WEIGHT +
+      this.WEIGHTS.POSTQUIZ_WEIGHT +
+      this.WEIGHTS.CODING_WEIGHT +
+      this.WEIGHTS.EXPLORATION_WEIGHT +
+      this.WEIGHTS.DISCIPLINE_WEIGHT +
       this.WEIGHTS.TIME_MANAGEMENT;
 
     this.INQUIRY_WEIGHT =
@@ -687,6 +691,7 @@ export class ScoreCalculator {
         duration,
         marks,
         showBadge: percentage >= BADGE__PERCENTAGE,
+        weight: this.WEIGHTS.CODING_WEIGHT,
       };
     } catch (error) {
       return emptyScore;
@@ -717,6 +722,7 @@ export class ScoreCalculator {
           return false;
         });
       }
+
       const percentage =
         (0.3 * this.exploration.marks) / this.WEIGHTS.EXPLORATION_WEIGHT +
         (0.7 * marks) / this.WEIGHTS.TIME_MANAGEMENT;
@@ -724,6 +730,8 @@ export class ScoreCalculator {
         marks,
         percentage: this.roundPercentage(percentage * 100),
         showBadge: percentage * 100 >= BADGE__PERCENTAGE,
+        duration: duration / 60,
+        weight: this.WEIGHTS.TIME_MANAGEMENT,
       };
     } catch (error) {
       return emptyScore;
@@ -735,7 +743,7 @@ export class ScoreCalculator {
     let score: ScoreItem;
     try {
       const timeDiscipline =
-        this.course?.disciplineOptions?.disciplineTimeInHours ??
+        this.course?.timeRef?.timeDisciplineOptions?.disciplineTimeInHours ??
         DISCIPLINE_OPTIONS.DISCIPLINE_TIME;
       const delayTime = differenceInMinutes(
         (this.exercise as any).createdAt,
@@ -753,6 +761,7 @@ export class ScoreCalculator {
         marks: (percentage / 100) * this.WEIGHTS.DISCIPLINE_WEIGHT,
         percentage: this.roundPercentage(percentage),
         showBadge: percentage >= BADGE__PERCENTAGE,
+        weight: this.WEIGHTS.DISCIPLINE_WEIGHT,
       };
     } catch (error) {
       return emptyScore;
@@ -781,20 +790,16 @@ export class ScoreCalculator {
       this.scientificThinking.duration +
       this.dataAnalysis.duration;
     const marks =
+      this.codingSkills.marks +
+      this.exploration.marks +
+      this.timeDiscipline.marks +
+      this.timeManagement.marks +
       this.technicalSkills.marks +
       this.application.marks +
       this.scientificThinking.marks +
       this.dataAnalysis.marks;
-    const percentage =
-      (this.TECHNICAL_SKILLS_WEIGHT / this.TOTAL_WEIGHT) *
-        this.technicalSkills.percentage +
-      (this.APPLICATION_WEIGHT / this.TOTAL_WEIGHT) *
-        this.application.percentage +
-      (this.SCIENTIFIC_THINKING_WEIGHT / this.TOTAL_WEIGHT) *
-        this.scientificThinking.percentage +
-      (this.DATA_ANALYSIS_WEIGHT / this.TOTAL_WEIGHT) *
-        this.dataAnalysis.percentage +
-      (this.timeManagement.marks / this.TOTAL_WEIGHT) * 100;
+
+    const percentage = (marks / this.TOTAL_WEIGHT) * 100;
 
     const score: ScoreItem = {
       questions,

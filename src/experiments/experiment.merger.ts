@@ -33,7 +33,10 @@ export class ExperimentMerger {
         updatedExp.programming.type =
           this._course.experimentOptions.programming.type;
       }
-      if (updatedExp.viewOnlyCondition && updatedExp.modes.viewOnlyMode.enabled) {
+      if (
+        updatedExp?.viewOnlyCondition &&
+        updatedExp?.modes?.viewOnlyMode?.enabled
+      ) {
         updatedExp.viewOnlyCondition?.retries <=
           this._Score?.scoreHistory?.length &&
         this._Score?.scoreHistory?.every(
@@ -42,9 +45,23 @@ export class ExperimentMerger {
           ? (updatedExp.modes.viewOnlyMode.enabled = true)
           : (updatedExp.modes.viewOnlyMode.enabled = false);
       }
+
+      if (
+        updatedExp?.testModeCondition &&
+        updatedExp.modes?.testMode?.enabled
+      ) {
+        updatedExp.testModeCondition?.retries <=
+          this._Score?.scoreHistory?.length &&
+        this._Score?.scoreHistory?.every(
+          (s) => s.percentage >= updatedExp.testModeCondition?.threshold,
+        )
+          ? (updatedExp.modes.testMode.enabled = true)
+          : (updatedExp.modes.testMode.enabled = false);
+      }
+
       return updatedExp;
     } catch (error) {
-      return this.exp;
+       return this.exp;
     }
   }
 
