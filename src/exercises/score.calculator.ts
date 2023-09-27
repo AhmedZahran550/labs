@@ -681,10 +681,10 @@ export class ScoreCalculator {
       const duration = coding?.time
         ? coding?.time?.end - coding?.time?.start
         : 0;
-      const isCorrect = coding.questions.filter((q) => q.isCorrect)?.length;
+      const isCorrect = coding.questions?.filter((q) => q.isCorrect)?.length ?? 0;
       const marks =
-        (isCorrect / coding.questions?.length) * this.WEIGHTS.CODING_WEIGHT;
-      const percentage = (isCorrect / coding.questions?.length) * 100;
+        (isCorrect / coding.questions?.length) * this.WEIGHTS.CODING_WEIGHT ?? 0;
+      const percentage = (isCorrect / coding.questions?.length) * 100 ?? 0;
       score = {
         questions: coding?.questions?.length,
         percentage: this.roundPercentage(percentage),
