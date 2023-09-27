@@ -37,11 +37,9 @@ export class ExperimentMerger {
         updatedExp?.viewOnlyCondition &&
         updatedExp?.modes?.viewOnlyMode?.enabled
       ) {
-        updatedExp.viewOnlyCondition?.retries <=
-          this._Score?.scoreHistory?.length &&
-        this._Score?.scoreHistory?.every(
+        this._Score?.scoreHistory?.filter(
           (s) => s.percentage < updatedExp.viewOnlyCondition?.threshold,
-        )
+        )?.length >= updatedExp?.viewOnlyCondition.retries
           ? (updatedExp.modes.viewOnlyMode.enabled = true)
           : (updatedExp.modes.viewOnlyMode.enabled = false);
       }
@@ -50,18 +48,16 @@ export class ExperimentMerger {
         updatedExp?.testModeCondition &&
         updatedExp.modes?.testMode?.enabled
       ) {
-        updatedExp.testModeCondition?.retries <=
-          this._Score?.scoreHistory?.length &&
-        this._Score?.scoreHistory?.every(
+        this._Score?.scoreHistory?.filter(
           (s) => s.percentage >= updatedExp.testModeCondition?.threshold,
-        )
+        )?.length >= updatedExp.testModeCondition?.retries
           ? (updatedExp.modes.testMode.enabled = true)
           : (updatedExp.modes.testMode.enabled = false);
       }
 
       return updatedExp;
     } catch (error) {
-       return this.exp;
+      return this.exp;
     }
   }
 
