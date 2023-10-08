@@ -271,7 +271,7 @@ export class ScoreCalculator {
   };
   ///////////////////////////////////////////////////////////////////////////////
   private getTechnicalSkillsScore = () => {
-    if (!this.WEIGHTS.CONNECTIONS_WEIGHT) {
+    if (!this.WEIGHTS.CONNECTIONS_WEIGHT || !this.exercise?.application?.connections?.length ) {
       return {
         ...emptyScore,
         questions: 0,
