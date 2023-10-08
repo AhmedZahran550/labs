@@ -1,5 +1,63 @@
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsBoolean,
+  IsObject,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import { Resistor } from '../experiments.service';
 
+export class Banner {
+  @IsString()
+  url: string;
+}
+export class LabScene {
+  @IsString()
+  id: string;
+  @IsString()
+  type: 'image' | 'video';
+  @IsOptional()
+  @IsBoolean()
+  visibility: Boolean;
+  @ValidateNested({ each: true })
+  @Type(() => Banner)
+  media: Banner;
+}
+
+export class AdsObj {
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @IsArray()
+  @Type(() => LabScene)
+  labScenes: LabScene[];
+}
+
+class Tobii {
+  @IsBoolean()
+  @IsOptional()
+  enabled?: boolean;
+}
+
+class VoiceCommand {
+  @IsBoolean()
+  @IsOptional()
+  enabled?: boolean;
+}
+
+export class AccessibilityDto {
+  @IsBoolean()
+  enabled: boolean;
+
+  @ValidateNested()
+  @Type(() => Tobii)
+  tobii?: Tobii;
+
+  @ValidateNested()
+  @Type(() => VoiceCommand)
+  voiceCommand?: VoiceCommand;
+}
 export class Experiment {
   id: string;
   code: string;
@@ -84,6 +142,7 @@ export class Experiment {
     observation: PostQuiz;
     conclusion: PostQuiz;
   };
+@IsObject()
   modes: {
     viewOnlyMode: {
       enabled: boolean;
@@ -101,22 +160,15 @@ export class Experiment {
       enabled: boolean;
     };
   };
-
-  ads: {
-    labScenes: LabScene[];
-  };
-
-  accessibility?: {
-    enabled: boolean;
-    tobii?: {
-      enabled: boolean;
-    };
-    voiceCommand?: {
-      enabled: boolean;
-    };
-  };
+  @ValidateNested({ each: true })
+  @Type(() => AdsObj)
+  ads?: AdsObj;
+  @ValidateNested({ each: true })
+  @Type(() => AccessibilityDto)
+  accessibility?:AccessibilityDto;
+  
   codingSkills?: boolean;
-
+  @IsObject()
   programming?: any;
 }
 
@@ -126,14 +178,6 @@ export enum ProgrammingType {
   SCRATCH = 'scratch',
 }
 
-export interface LabScene {
-  id: string;
-  type: 'image' | 'video';
-  visibility?: Boolean;
-  media: {
-    url: string;
-  };
-}
 export interface PostGraph {
   questionEn: string;
   questionAr: string;

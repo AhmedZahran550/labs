@@ -775,7 +775,8 @@ export class ScoreCalculator {
     if (this.appVersion === 'v2') {
       return this.get5EsTotalScore();
     }
-    const questions =
+    try {
+      const questions =
       this.technicalSkills.questions +
       this.application.questions +
       this.scientificThinking.questions +
@@ -791,14 +792,14 @@ export class ScoreCalculator {
       this.scientificThinking.duration +
       this.dataAnalysis.duration;
     const marks =
-      this.codingSkills.marks +
-      this.exploration.marks +
-      this.timeDiscipline.marks +
-      this.timeManagement.marks +
-      this.technicalSkills.marks +
-      this.application.marks +
-      this.scientificThinking.marks +
-      this.dataAnalysis.marks;
+      this.codingSkills?.marks +
+      this.exploration?.marks +
+      this.timeDiscipline?.marks +
+      this.timeManagement?.marks +
+      this.technicalSkills?.marks +
+      this.application?.marks +
+      this.scientificThinking?.marks +
+      this.dataAnalysis?.marks;
 
     const percentage = (marks / this.TOTAL_WEIGHT) * 100;
 
@@ -811,6 +812,11 @@ export class ScoreCalculator {
       weight: this.TOTAL_WEIGHT,
     };
     return score;
+    } catch (error) {
+      console.error(error)
+      return emptyScore ;
+    }
+   
   }
   private get5EsTotalScore() {
     const questions =
