@@ -199,10 +199,7 @@ export class ScoreCalculator {
   }
   ///////////////////////////////////////////////////////////////////////////////
   private getApplicationScore = () => {
-    if (
-      !this.WEIGHTS.RESULTS_WEIGHT ||
-      !this.exercise.application?.connections
-    ) {
+    if (!this.WEIGHTS.RESULTS_WEIGHT) {
       return {
         ...emptyScore,
         questions: 0,
@@ -213,6 +210,11 @@ export class ScoreCalculator {
       const connectionResults = this.exercise.application?.connections?.filter(
         (c) => c.type?.toLowerCase() === 'reading',
       );
+      if (!connectionResults.length)
+        return {
+          ...emptyScore,
+          questions: 0,
+        };
       let inputsScoreCount = 0;
 
       const readingErrors =
@@ -396,7 +398,7 @@ export class ScoreCalculator {
         errors: mindUp.total - mindUp.opened,
         questions: mindUp.total,
         percentage,
-        weight:this.WEIGHTS.EXPLORATION_WEIGHT,
+        weight: this.WEIGHTS.EXPLORATION_WEIGHT,
         showBadge: mindUp.opened === mindUp.total,
       };
       return score;
