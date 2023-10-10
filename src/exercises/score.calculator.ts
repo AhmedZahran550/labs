@@ -211,7 +211,10 @@ export class ScoreCalculator {
   }
   ///////////////////////////////////////////////////////////////////////////////
   private getApplicationScore = () => {
-    if (!this.WEIGHTS.RESULTS_WEIGHT) {
+    if (
+      !this.WEIGHTS.RESULTS_WEIGHT ||
+      !this.exercise.application?.connections
+    ) {
       return {
         ...emptyScore,
         questions: 0,
@@ -271,7 +274,10 @@ export class ScoreCalculator {
   };
   ///////////////////////////////////////////////////////////////////////////////
   private getTechnicalSkillsScore = () => {
-    if (!this.WEIGHTS.CONNECTIONS_WEIGHT || !this.exercise?.application?.connections?.length ) {
+    if (
+      !this.WEIGHTS.CONNECTIONS_WEIGHT ||
+      !this.exercise?.application?.connections?.length
+    ) {
       return {
         ...emptyScore,
         questions: 0,
@@ -316,7 +322,10 @@ export class ScoreCalculator {
   };
   ///////////////////////////////////////////////////////////////////////////////
   private getScientificThinkingScore = () => {
-    if (!this.WEIGHTS.COMPONENTS_WEIGHT || !this.WEIGHTS.PREQUIZ_WEIGHT) {
+    if (
+      !this.exercise.scientificThinking?.questions ||
+      !this.exercise.technicalSkills?.components
+    ) {
       return {
         ...emptyScore,
         questions: 0,
@@ -330,7 +339,8 @@ export class ScoreCalculator {
       const preQuizCorrect = preQuiz.filter((c) => c.isCorrect)?.length ?? 0;
       const preQuizPerCent = preQuizCorrect / preQuiz?.length;
 
-      const wrongComponents = components.filter((c) => !c.isCorrect)?.length;
+      const wrongComponents =
+        components.filter((c) => !c.isCorrect)?.length ?? 0;
       const rightComponentsCount = components.length - wrongComponents;
       const componentsPercent = rightComponentsCount / components?.length;
 
@@ -356,7 +366,7 @@ export class ScoreCalculator {
   };
   ///////////////////////////////////////////////////////////////////////////////
   private getDataAnalysisScore = () => {
-    if (!this.WEIGHTS.POSTQUIZ_WEIGHT) {
+    if (!this.WEIGHTS.POSTQUIZ_WEIGHT || !this.exercise.dataAnalysis) {
       return {
         ...emptyScore,
         questions: 0,
@@ -390,7 +400,7 @@ export class ScoreCalculator {
   ///////////////////////////////////////////////////////////////////////////////
   private getExplorationScore = () => {
     const mindUp = this.exercise.extras?.mindUp;
-    if (!mindUp) return;
+    if (!mindUp) return emptyScore;
     const percentage = (mindUp.opened / mindUp.total) * 100;
     try {
       const score: ScoreItem = {
@@ -684,7 +694,8 @@ export class ScoreCalculator {
       const isCorrect =
         coding.questions?.filter((q) => q.isCorrect)?.length || 0;
       const marks =
-        (isCorrect / coding.questions?.length) * this.WEIGHTS.CODING_WEIGHT ||0;
+        (isCorrect / coding.questions?.length) * this.WEIGHTS.CODING_WEIGHT ||
+        0;
       const percentage = (isCorrect / coding.questions?.length) * 100 || 0;
       score = {
         questions: coding?.questions?.length,
@@ -777,46 +788,54 @@ export class ScoreCalculator {
     }
     try {
       const questions =
-      this.technicalSkills.questions +
-      this.application.questions +
-      this.scientificThinking.questions +
-      this.dataAnalysis.questions;
-    const errors =
-      this.technicalSkills.errors +
-      this.application.errors +
-      this.scientificThinking.errors +
-      this.dataAnalysis.errors;
-    const duration =
-      this.technicalSkills.duration +
-      this.application.duration +
-      this.scientificThinking.duration +
-      this.dataAnalysis.duration;
-    const marks =
-      this.codingSkills?.marks +
-      this.exploration?.marks +
-      this.timeDiscipline?.marks +
-      this.timeManagement?.marks +
-      this.technicalSkills?.marks +
-      this.application?.marks +
-      this.scientificThinking?.marks +
-      this.dataAnalysis?.marks;
+        this.technicalSkills.questions +
+        this.application.questions +
+        this.scientificThinking.questions +
+        this.dataAnalysis.questions;
+      const errors =
+        this.technicalSkills.errors +
+        this.application.errors +
+        this.scientificThinking.errors +
+        this.dataAnalysis.errors;
+      const duration =
+        this.technicalSkills.duration +
+        this.application.duration +
+        this.scientificThinking.duration +
+        this.dataAnalysis.duration;
+      const marks =
+        this.codingSkills?.marks +
+        this.exploration?.marks +
+        this.timeDiscipline?.marks +
+        this.timeManagement?.marks +
+        this.technicalSkills?.marks +
+        this.application?.marks +
+        this.scientificThinking?.marks +
+        this.dataAnalysis?.marks;
+      let totalWeight = this.TOTAL_WEIGHT;
+      if (this.exercise.closeMode === 'finish') {
+        !this.codingSkills?.marks
+          ? (totalWeight = totalWeight - this.WEIGHTS.CODING_WEIGHT)
+          : '';
+        !this.application?.marks
+          ? (totalWeight = totalWeight - this.WEIGHTS.RESULTS_WEIGHT)
+          : '';
+      }
 
-    const percentage = (marks / this.TOTAL_WEIGHT) * 100;
+      const percentage = (marks / totalWeight) * 100;
 
-    const score: ScoreItem = {
-      questions,
-      percentage: this.roundPercentage(percentage),
-      errors,
-      duration,
-      marks,
-      weight: this.TOTAL_WEIGHT,
-    };
-    return score;
+      const score: ScoreItem = {
+        questions,
+        percentage: this.roundPercentage(percentage),
+        errors,
+        duration,
+        marks,
+        weight: this.TOTAL_WEIGHT,
+      };
+      return score;
     } catch (error) {
-      console.error(error)
-      return emptyScore ;
+      console.error(error);
+      return emptyScore;
     }
-   
   }
   private get5EsTotalScore() {
     const questions =
