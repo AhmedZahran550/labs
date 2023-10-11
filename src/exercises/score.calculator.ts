@@ -199,7 +199,10 @@ export class ScoreCalculator {
   }
   ///////////////////////////////////////////////////////////////////////////////
   private getApplicationScore = () => {
-    if (!this.WEIGHTS.RESULTS_WEIGHT) {
+    if (
+      !this.WEIGHTS.RESULTS_WEIGHT ||
+      !this.exercise.application?.connections
+    ) {
       return {
         ...emptyScore,
         questions: 0,
@@ -814,6 +817,7 @@ export class ScoreCalculator {
         this.dataAnalysis?.weight;
 
       const percentage = (marks / TOTAL_WEIGHT) * 100;
+
 
       const score: ScoreItem = {
         questions,
