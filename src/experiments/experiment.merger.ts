@@ -38,7 +38,7 @@ export class ExperimentMerger {
         updatedExp?.modes?.viewOnlyMode?.enabled
       ) {
         this._Score?.scoreHistory?.filter(
-          (s) => s.percentage < updatedExp.viewOnlyCondition?.threshold,
+          (s) => s.totalScore < updatedExp.viewOnlyCondition?.threshold,
         )?.length >= updatedExp?.viewOnlyCondition.retries
           ? (updatedExp.modes.viewOnlyMode.enabled = true)
           : (updatedExp.modes.viewOnlyMode.enabled = false);
@@ -49,7 +49,7 @@ export class ExperimentMerger {
         updatedExp.modes?.testMode?.enabled
       ) {
         this._Score?.scoreHistory?.filter(
-          (s) => s.percentage >= updatedExp.testModeCondition?.threshold,
+          (s) => s.totalScore >= updatedExp.testModeCondition?.threshold,
         )?.length >= updatedExp.testModeCondition?.retries
           ? (updatedExp.modes.testMode.enabled = true)
           : (updatedExp.modes.testMode.enabled = false);
@@ -66,3 +66,4 @@ export class ExperimentMerger {
     return updatedexp;
   }
 }
+ 

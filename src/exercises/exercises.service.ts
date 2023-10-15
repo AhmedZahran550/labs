@@ -34,7 +34,7 @@ export class ExercisesService extends FirestoreService<
       newDto?.courseId,
       newDto?.experimentId,
     );
-    const calc = new ScoreCalculator(newDto, lab,course).score;
+    const calc = new ScoreCalculator(newDto, lab, course).score;
     try {
       const scoreId = `${createExerciseDto.courseId}:${
         createExerciseDto.experimentId
@@ -54,7 +54,8 @@ export class ExercisesService extends FirestoreService<
         newDto?.courseId,
         newDto?.experimentId,
       );
-      const calc = new ScoreCalculator(newDto, lab ,course).score;
+      const calc = new ScoreCalculator(newDto, lab, course)
+        .score as CreateScoreDto;
       const scoreId = `${createExerciseDto.experimentId}:${
         createExerciseDto.courseId
       }:${(createExerciseDto as any)?.user?.id}`;
@@ -77,7 +78,16 @@ export class ExercisesService extends FirestoreService<
       const scoreHistory = score ? [...score?.scoreHistory] : [];
       scoreHistory.push({
         exerciseId: id,
-        percentage: calc?.totalScore?.percentage,
+        totalScore: calc?.totalScore?.percentage,
+        application: calc?.application?.percentage,
+        codingSkills: calc?.codingSkills?.percentage,
+        dataAnalysis: calc?.dataAnalysis?.percentage,
+        exploration: calc?.exploration?.percentage,
+        scientificThinking: calc?.scientificThinking?.percentage,
+        technicalSkills: calc?.technicalSkills?.percentage,
+        timeDiscipline: calc?.timeDiscipline?.percentage,
+        timeManagement: calc?.timeManagement?.percentage,
+        mode: createExerciseDto.mode,
       });
       this.scoresService.set(scoreId, {
         ...scoreDto,
@@ -99,12 +109,12 @@ export class ExercisesService extends FirestoreService<
         updatedDto?.courseId,
         updatedDto?.experimentId,
       );
-      const calc = new ScoreCalculator(updatedDto, lab,course).score;
+      const calc = new ScoreCalculator(updatedDto, lab, course).score;
       const scoreId = `${updatedDto.experimentId}:${updatedDto.courseId}:${
         (updatedDto as any)?.user?.id
       }`;
       const scoreDto = calc;
-      this.scoresService.updateScore(scoreId, scoreDto,id);
+      this.scoresService.updateScore(scoreId, scoreDto, id);
       return result;
     } catch (error) {
       console.error(error);
@@ -118,7 +128,7 @@ export class ExercisesService extends FirestoreService<
       excercise?.courseId,
       excercise?.experimentId,
     );
-    const calculator = new ScoreCalculator(excercise, lab,course);
+    const calculator = new ScoreCalculator(excercise, lab, course);
     return calculator.score;
   }
 }
