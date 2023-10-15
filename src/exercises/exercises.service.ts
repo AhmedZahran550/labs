@@ -87,7 +87,9 @@ export class ExercisesService extends FirestoreService<
         technicalSkills: calc?.technicalSkills?.percentage,
         timeDiscipline: calc?.timeDiscipline?.percentage,
         timeManagement: calc?.timeManagement?.percentage,
-        mode: createExerciseDto.mode,
+        duration: calc?.totalScore.duration,
+        timeStamp: newDto.timestamp,
+        mode: newDto.mode,
       });
       this.scoresService.set(scoreId, {
         ...scoreDto,

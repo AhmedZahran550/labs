@@ -68,7 +68,7 @@ export class FirestoreService<T, R> {
     !!this.cacheManager &&
       !!options?.cache?.enabled &&
       (await this.cacheManager?.del(this.collectionName));
-    return { ...createDto, id };
+    return { ...createDto, id ,timestamp };
   }
 
   async update(id: string, updateDto: R) {

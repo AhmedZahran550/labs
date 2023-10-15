@@ -11,6 +11,7 @@ import { Course } from 'src/courses/entities/course.entity';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { User } from 'src/auth/entities/user.entity';
 import { ScoreItem } from '../../exercises/score.calculator';
+import { Timestamp } from 'firebase-admin/firestore';
 
 export class ScoreSummary {
   @IsNumber()
@@ -63,6 +64,11 @@ export class ScoreHistory {
   @IsString()
   @IsOptional()
   mode?: string;
+  @IsString()
+  @IsOptional()
+  duration?: number;
+  @IsString()
+  timeStamp?: Timestamp;
 }
 
 export class CreateScoreDto {

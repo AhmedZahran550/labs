@@ -35,6 +35,7 @@ export class ScoresService extends FirestoreService<
             h.technicalSkills = updateDto?.technicalSkills?.percentage;
             h.timeDiscipline = updateDto?.timeDiscipline?.percentage;
             h.timeManagement = updateDto?.timeManagement?.percentage;
+            h.duration = updateDto?.totalScore?.duration;
           }
           return h;
         });
