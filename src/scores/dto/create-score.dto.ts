@@ -11,6 +11,7 @@ import { Course } from 'src/courses/entities/course.entity';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { User } from 'src/auth/entities/user.entity';
 import { ScoreItem } from '../../exercises/score.calculator';
+import { Timestamp } from 'firebase-admin/firestore';
 
 export class ScoreSummary {
   @IsNumber()
@@ -43,7 +44,31 @@ export class ScoreHistory {
   @IsString()
   exerciseId: string;
   @IsNumber()
-  percentage: number;
+  totalScore: number;
+  @IsNumber()
+  codingSkills: number;
+  @IsNumber()
+  technicalSkills: number;
+  @IsNumber()
+  scientificThinking: number;
+  @IsNumber()
+  dataAnalysis: number;
+  @IsNumber()
+  application: number;
+  @IsNumber()
+  exploration: number;
+  @IsNumber()
+  timeManagement: number;
+  @IsNumber()
+  timeDiscipline: number;
+  @IsString()
+  @IsOptional()
+  mode?: string;
+  @IsString()
+  @IsOptional()
+  duration?: number;
+  @IsString()
+  timeStamp?: Timestamp;
 }
 
 export class CreateScoreDto {
@@ -86,6 +111,11 @@ export class CreateScoreDto {
   @IsNotEmpty()
   @Type(() => ScoreSummary)
   totalScore: ScoreSummary;
+
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => ScoreSummary)
+  exploration: ScoreSummary;
 
   @ValidateNested()
   @IsNotEmpty()

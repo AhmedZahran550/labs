@@ -67,22 +67,22 @@ const DISCIPLINE_OPTIONS = {
   ],
 };
 export class ScoreCalculator {
-  readonly application: ScoreItem;
-  readonly technicalSkills: ScoreItem;
-  readonly dataAnalysis: ScoreItem;
-  readonly scientificThinking: ScoreItem;
-  readonly exploration: ScoreItem;
-  readonly inquiry: ScoreItem;
-  readonly plan: ScoreItem;
-  readonly handling: ScoreItem;
-  readonly dataProcessing: ScoreItem;
-  readonly reasoning: ScoreItem;
-  readonly transfer: ScoreItem;
-  readonly codingSkills: ScoreItem;
-  readonly timeDiscipline: ScoreItem;
-  readonly timeManagement: ScoreItem;
-  readonly totalScore: ScoreItem;
-  readonly WEIGHTS: any = {
+  private application: ScoreItem;
+  private technicalSkills: ScoreItem;
+  private dataAnalysis: ScoreItem;
+  private scientificThinking: ScoreItem;
+  private exploration: ScoreItem;
+  private inquiry: ScoreItem;
+  private plan: ScoreItem;
+  private handling: ScoreItem;
+  private dataProcessing: ScoreItem;
+  private reasoning: ScoreItem;
+  private transfer: ScoreItem;
+  private codingSkills: ScoreItem;
+  private timeDiscipline: ScoreItem;
+  private timeManagement: ScoreItem;
+  private totalScore: ScoreItem;
+  private WEIGHTS: any = {
     RESULTS_WEIGHT: 2, //2 is weight of inputs
     CONNECTIONS_WEIGHT: 4, //2 is weight of connections
     PREQUIZ_WEIGHT: 3,
@@ -95,22 +95,24 @@ export class ScoreCalculator {
     BACKGROUNDINFO_WEIGHT: 3,
     RESEARCH_WEIGHT: 1,
   };
-  readonly TECHNICAL_SKILLS_WEIGHT;
-  readonly APPLICATION_WEIGHT;
-  readonly SCIENTIFIC_THINKING_WEIGHT;
-  readonly DATA_ANALYSIS_WEIGHT;
-  readonly INQUIRY_WEIGHT;
-  readonly PLAN_WEIGHT;
-  readonly HANDLING_WEIGHT;
-  readonly REASONING_WEIGHT;
-  readonly DATA_PROCESSING_WEIGHT;
-  readonly TRANSFER_WEIGHT;
-  readonly TOTAL_5Es_WEIGHT;
+  private TOTAL_WEIGHT: number;
+  private TECHNICAL_SKILLS_WEIGHT: number;
+  private APPLICATION_WEIGHT: number;
+  private SCIENTIFIC_THINKING_WEIGHT: number;
+  private DATA_ANALYSIS_WEIGHT: number;
+  private INQUIRY_WEIGHT: number;
+  private PLAN_WEIGHT: number;
+  private HANDLING_WEIGHT: number;
+  private REASONING_WEIGHT: number;
+  private DATA_PROCESSING_WEIGHT: number;
+  private TRANSFER_WEIGHT: number;
+  private TOTAL_5Es_WEIGHT: number;
+
 
   constructor(
-    readonly exercise: CreateExerciseDto,
-    readonly Lab: CourseLabDto,
-    readonly course?: CreateCourseDto,
+    private exercise: CreateExerciseDto,
+    private Lab: CourseLabDto,
+    private course?: CreateCourseDto,
   ) {
     if (course?.weights) {
       !!course.weights.inputs &&
@@ -165,6 +167,17 @@ export class ScoreCalculator {
     this.REASONING_WEIGHT = 1;
     this.DATA_PROCESSING_WEIGHT = 6;
     this.TRANSFER_WEIGHT = this.WEIGHTS.POSTQUIZ_WEIGHT;
+
+    this.TOTAL_WEIGHT =
+      this.WEIGHTS.RESULTS_WEIGHT +
+      this.WEIGHTS.CONNECTIONS_WEIGHT +
+      this.WEIGHTS.PREQUIZ_WEIGHT +
+      this.WEIGHTS.COMPONENTS_WEIGHT +
+      this.WEIGHTS.POSTQUIZ_WEIGHT +
+      this.WEIGHTS.CODING_WEIGHT +
+      this.WEIGHTS.EXPLORATION_WEIGHT +
+      this.WEIGHTS.DISCIPLINE_WEIGHT +
+      this.WEIGHTS.TIME_MANAGEMENT;
 
     this.TOTAL_5Es_WEIGHT =
       this.INQUIRY_WEIGHT +
@@ -805,19 +818,18 @@ export class ScoreCalculator {
         this.application?.marks +
         this.scientificThinking?.marks +
         this.dataAnalysis?.marks;
-
-      const TOTAL_WEIGHT =
-        this.codingSkills?.weight +
-        this.exploration?.weight +
-        this.timeDiscipline?.weight +
-        this.timeManagement?.weight +
-        this.technicalSkills?.weight +
-        this.application?.weight +
-        this.scientificThinking?.weight +
-        this.dataAnalysis?.weight;
-
-      const percentage = (marks / TOTAL_WEIGHT) * 100;
-
+      if (this.exercise.closeMode === 'finish') {
+        this.TOTAL_WEIGHT =
+          this.codingSkills?.weight +
+          this.exploration?.weight +
+          this.timeDiscipline?.weight +
+          this.timeManagement?.weight +
+          this.technicalSkills?.weight +
+          this.application?.weight +
+          this.scientificThinking?.weight +
+          this.dataAnalysis?.weight;
+      }
+      const percentage = (marks / this.TOTAL_WEIGHT) * 100;
 
       const score: ScoreItem = {
         questions,
@@ -825,7 +837,7 @@ export class ScoreCalculator {
         errors,
         duration,
         marks,
-        weight: TOTAL_WEIGHT,
+        weight: this.TOTAL_WEIGHT,
       };
       return score;
     } catch (error) {

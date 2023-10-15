@@ -25,9 +25,18 @@ export class ScoresService extends FirestoreService<
       const score = await this.findOne(id);
       if (score?.scoreHistory?.length) {
         updateDto.scoreHistory = score.scoreHistory.map((h) => {
-          h.exerciseId === exerciseId
-            ? (h.percentage = updateDto.totalScore?.percentage)
-            : '';
+          if (h.exerciseId === exerciseId) {
+            h.totalScore = updateDto.totalScore?.percentage;
+            h.application = updateDto?.application?.percentage;
+            h.codingSkills = updateDto?.codingSkills?.percentage;
+            h.dataAnalysis = updateDto?.dataAnalysis?.percentage;
+            h.exploration = updateDto?.exploration?.percentage;
+            h.scientificThinking = updateDto?.scientificThinking?.percentage;
+            h.technicalSkills = updateDto?.technicalSkills?.percentage;
+            h.timeDiscipline = updateDto?.timeDiscipline?.percentage;
+            h.timeManagement = updateDto?.timeManagement?.percentage;
+            h.duration = updateDto?.totalScore?.duration;
+          }
           return h;
         });
       }

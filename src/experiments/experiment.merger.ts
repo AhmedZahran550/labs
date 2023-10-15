@@ -34,14 +34,20 @@ export class ExperimentMerger {
           this._course.experimentOptions.programming.type;
       }
       if (
-        updatedExp?.viewOnlyCondition &&
-        updatedExp?.modes?.viewOnlyMode?.enabled
+        updatedExp?.modes?.viewOnlyMode?.enabled &&
+        (updatedExp?.viewOnlyCondition ||
+          updatedExp?.modes?.accessibilityMode?.enabled)
       ) {
-        this._Score?.scoreHistory?.filter(
-          (s) => s.percentage < updatedExp.viewOnlyCondition?.threshold,
-        )?.length >= updatedExp?.viewOnlyCondition.retries
+        updatedExp?.modes?.accessibilityMode?.enabled
           ? (updatedExp.modes.viewOnlyMode.enabled = true)
-          : (updatedExp.modes.viewOnlyMode.enabled = false);
+          : !this._Score?.scoreHistory ||
+            this._Score?.scoreHistory
+              .slice(0, updatedExp?.viewOnlyCondition.retries)
+              .some(
+                (s) => s.totalScore >= updatedExp.viewOnlyCondition?.threshold,
+              )
+          ? (updatedExp.modes.viewOnlyMode.enabled = false)
+          : (updatedExp.modes.viewOnlyMode.enabled = true);
       }
 
       if (
@@ -49,7 +55,7 @@ export class ExperimentMerger {
         updatedExp.modes?.testMode?.enabled
       ) {
         this._Score?.scoreHistory?.filter(
-          (s) => s.percentage >= updatedExp.testModeCondition?.threshold,
+          (s) => s.totalScore >= updatedExp.testModeCondition?.threshold,
         )?.length >= updatedExp.testModeCondition?.retries
           ? (updatedExp.modes.testMode.enabled = true)
           : (updatedExp.modes.testMode.enabled = false);
