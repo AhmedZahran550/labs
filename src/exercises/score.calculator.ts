@@ -108,6 +108,7 @@ export class ScoreCalculator {
   private TRANSFER_WEIGHT: number;
   private TOTAL_5Es_WEIGHT: number;
 
+
   constructor(
     private exercise: CreateExerciseDto,
     private Lab: CourseLabDto,
@@ -817,7 +818,6 @@ export class ScoreCalculator {
         this.application?.marks +
         this.scientificThinking?.marks +
         this.dataAnalysis?.marks;
-
       if (this.exercise.closeMode === 'finish') {
         this.TOTAL_WEIGHT =
           this.codingSkills?.weight +
@@ -837,7 +837,7 @@ export class ScoreCalculator {
         errors,
         duration,
         marks,
-        weight: this.TOTAL_WEIGHT,
+        weight: TOTAL_WEIGHT,
       };
       return score;
     } catch (error) {
