@@ -837,7 +837,7 @@ export class ScoreCalculator {
         errors,
         duration,
         marks,
-        weight: TOTAL_WEIGHT,
+        weight: this.TOTAL_WEIGHT,
       };
       return score;
     } catch (error) {
