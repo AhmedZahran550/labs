@@ -87,6 +87,9 @@ class ViewOnlyCondition {
   threshold: number;
   @IsNumber()
   retries: number;
+  @IsNumber()
+  @IsOptional()
+  timesToPlay?: number;
 }
 export class ExperimentOptions extends Experiment {
   @IsOptional()
