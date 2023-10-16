@@ -59,6 +59,7 @@ export class ExperimentMerger {
         );
         if (playTimes &&playTimes?.length >= updatedExp?.testModeCondition.timesToPlay) {
           updatedExp.modes.testMode.enabled = false;
+          updatedExp.modes.excerciseMode.enabled = true ;
         } else {
           !updatedExp.modes?.accessibilityMode?.enabled &&
           !updatedExp.modes?.excerciseMode?.enabled &&
