@@ -91,7 +91,7 @@ export class ExercisesService extends FirestoreService<
         mode: newDto.mode,
       };
       if (score) {
-        this.scoresService.updateScore(score, scoreDto, scoreHistoryItem);
+        this.scoresService.updateScore(scoreDto, scoreHistoryItem,score);
       } else {
         this.scoresService.setScore(
           scoreId,
@@ -138,7 +138,7 @@ export class ExercisesService extends FirestoreService<
         duration: calc?.totalScore.duration,
         mode: updatedDto.mode,
       };
-      this.scoresService.updateScore(score, scoreDto, scoreHistoryItem);
+      this.scoresService.updateScore( scoreDto, scoreHistoryItem ,score);
       return result;
     } catch (error) {
       console.error(error);

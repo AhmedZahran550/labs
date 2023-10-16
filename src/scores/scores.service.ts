@@ -34,19 +34,19 @@ export class ScoresService extends FirestoreService<
   }
 
   async updateScore(
-    score: CreateScoreDto,
     updateDto: UpdateScoreDto,
     scoreHistoryItem: ScoreHistory,
-  ) {
+    score?: CreateScoreDto,
+    ) {
     try {
       if ((updateDto as any).timestamp) {
         delete (updateDto as any).timestamp;
       }
       const serializedObj = JSON.parse(JSON.stringify(updateDto));
-      const index = score.scoreHistory.findIndex(
+      const index = score?.scoreHistory?.findIndex(
         (s) => s.exerciseId === scoreHistoryItem.exerciseId,
       );
-      if (index === -1) {
+      if (index === -1 || !score?.scoreHistory?.length) {
         await this.collection.doc(score.id).update({
           ...serializedObj,
           scoreHistory: FieldValue.arrayUnion({
