@@ -1,9 +1,9 @@
 import { FirestoreService } from '@common/firestore.service';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateScoreMarksDto } from './dto/create-score-marks-dto';
-import { CreateScoreDto } from './dto/create-score.dto';
+import { CreateScoreDto, ScoreHistory } from './dto/create-score.dto';
 import { UpdateScoreDto } from './dto/update-score.dto';
-import { firestore } from 'src/firebase';
+import { firestore, Timestamp } from 'src/firebase';
 import { FieldValue } from 'firebase-admin/firestore';
 
 export const SCORES = 'scores';
@@ -16,31 +16,54 @@ export class ScoresService extends FirestoreService<
   constructor() {
     super(SCORES);
   }
+  async setScore(
+    id: string,
+    createDto: CreateScoreDto,
+    scoreHistoryItem: ScoreHistory,
+  ) {
+    const timestamp = Timestamp.now();
+    const serializedObj = JSON.parse(JSON.stringify(createDto));
+    await this.collection.doc(id).set({
+      ...serializedObj,
+      scoreHistory: FieldValue.arrayUnion({
+        ...scoreHistoryItem,
+      }),
+      timestamp,
+    });
+    return { ...createDto, id, timestamp };
+  }
 
-  async updateScore(id: string, updateDto: UpdateScoreDto, exerciseId: string) {
+  async updateScore(
+    score: CreateScoreDto,
+    updateDto: UpdateScoreDto,
+    scoreHistoryItem: ScoreHistory,
+  ) {
     try {
       if ((updateDto as any).timestamp) {
         delete (updateDto as any).timestamp;
       }
-      const score = await this.findOne(id);
-      if (score?.scoreHistory?.length) {
-        updateDto.scoreHistory = score.scoreHistory.map((h) => {
-          if (h.exerciseId === exerciseId) {
-            h.totalScore = updateDto.totalScore?.percentage;
-            h.application = updateDto?.application?.percentage;
-            h.codingSkills = updateDto?.codingSkills?.percentage;
-            h.dataAnalysis = updateDto?.dataAnalysis?.percentage;
-            h.exploration = updateDto?.exploration?.percentage;
-            h.scientificThinking = updateDto?.scientificThinking?.percentage;
-            h.technicalSkills = updateDto?.technicalSkills?.percentage;
-            h.timeDiscipline = updateDto?.timeDiscipline?.percentage;
-            h.timeManagement = updateDto?.timeManagement?.percentage;
-            h.duration = updateDto?.totalScore?.duration;
-          }
-          return h;
+      const serializedObj = JSON.parse(JSON.stringify(updateDto));
+      const index = score.scoreHistory.findIndex(
+        (s) => s.exerciseId === scoreHistoryItem.exerciseId,
+      );
+      if (index === -1) {
+        await this.collection.doc(score.id).update({
+          ...serializedObj,
+          scoreHistory: FieldValue.arrayUnion({
+            ...scoreHistoryItem,
+          }),
+        });
+      } else {
+        score.scoreHistory[index] = {
+          ...score.scoreHistory[index],
+          ...scoreHistoryItem,
+        };
+        await this.collection.doc(score.id).update({
+          ...serializedObj,
+          scoreHistory: score.scoreHistory,
         });
       }
-      return this.update(id, updateDto);
+      return { ...updateDto, id: score.id };
     } catch (error) {
       if (error.code === 5) {
         throw new NotFoundException('Resource not found');

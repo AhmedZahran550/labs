@@ -54,9 +54,17 @@ export class ExperimentMerger {
         updatedExp?.testModeCondition &&
         updatedExp.modes?.testMode?.enabled
       ) {
-        this._Score?.scoreHistory?.filter(
-          (s) => s.totalScore >= updatedExp.testModeCondition?.threshold,
-        )?.length >= updatedExp.testModeCondition?.retries
+        !updatedExp.modes?.accessibilityMode?.enabled &&
+        !updatedExp.modes?.excerciseMode?.enabled &&
+        !updatedExp.modes?.viewOnlyMode?.enabled &&
+        !updatedExp.modes?.virtualMode?.enabled
+          ? (updatedExp.modes.testMode.enabled = true)
+          : this._Score?.scoreHistory?.length &&
+            this._Score?.scoreHistory
+              .slice(0, updatedExp?.testModeCondition.retries)
+              .some(
+                (s) => s.totalScore >= updatedExp.testModeCondition?.threshold,
+              )
           ? (updatedExp.modes.testMode.enabled = true)
           : (updatedExp.modes.testMode.enabled = false);
       }

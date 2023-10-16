@@ -2,7 +2,7 @@ import { FirestoreService } from '@common/firestore.service';
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { ExperimentsService } from 'src/experiments/experiments.service';
-import { CreateScoreDto } from 'src/scores/dto/create-score.dto';
+import { CreateScoreDto, ScoreHistory } from 'src/scores/dto/create-score.dto';
 import { ScoresService } from 'src/scores/scores.service';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
@@ -75,8 +75,7 @@ export class ExercisesService extends FirestoreService<
         },
       };
       const score = await this.scoresService.findOne(scoreId);
-      const scoreHistory = score ? [...score?.scoreHistory] : [];
-      scoreHistory.push({
+      let scoreHistoryItem: ScoreHistory = {
         exerciseId: id,
         totalScore: calc?.totalScore?.percentage,
         application: calc?.application?.percentage,
@@ -88,14 +87,22 @@ export class ExercisesService extends FirestoreService<
         timeDiscipline: calc?.timeDiscipline?.percentage,
         timeManagement: calc?.timeManagement?.percentage,
         duration: calc?.totalScore.duration,
-        timeStamp: newDto.timestamp,
+        timestamp: newDto.timestamp,
         mode: newDto.mode,
-      });
-      this.scoresService.set(scoreId, {
-        ...scoreDto,
-        scoreHistory,
-        sessionId: createExerciseDto.sessionId,
-      } as CreateScoreDto);
+      };
+      if (score) {
+        this.scoresService.updateScore(score, scoreDto, scoreHistoryItem);
+      } else {
+        this.scoresService.setScore(
+          scoreId,
+          {
+            ...scoreDto,
+            sessionId: createExerciseDto.sessionId,
+          } as CreateScoreDto,
+          scoreHistoryItem,
+        );
+      }
+      // const scoreHistory = score ? [...score?.scoreHistory] : [];
     } catch (error) {
       console.error(error);
     }
@@ -116,7 +123,22 @@ export class ExercisesService extends FirestoreService<
         (updatedDto as any)?.user?.id
       }`;
       const scoreDto = calc;
-      this.scoresService.updateScore(scoreId, scoreDto, id);
+      const score = await this.scoresService.findOne(scoreId);
+      let scoreHistoryItem: ScoreHistory = {
+        exerciseId: id,
+        totalScore: calc?.totalScore?.percentage,
+        application: calc?.application?.percentage,
+        codingSkills: calc?.codingSkills?.percentage,
+        dataAnalysis: calc?.dataAnalysis?.percentage,
+        exploration: calc?.exploration?.percentage,
+        scientificThinking: calc?.scientificThinking?.percentage,
+        technicalSkills: calc?.technicalSkills?.percentage,
+        timeDiscipline: calc?.timeDiscipline?.percentage,
+        timeManagement: calc?.timeManagement?.percentage,
+        duration: calc?.totalScore.duration,
+        mode: updatedDto.mode,
+      };
+      this.scoresService.updateScore(score, scoreDto, scoreHistoryItem);
       return result;
     } catch (error) {
       console.error(error);
