@@ -139,7 +139,7 @@ export class ScoreCalculator {
     if (course?.badgePercent > 65) {
       BADGE__PERCENTAGE = course.badgePercent;
     }
-    !!course.timeRef?.timeManagementOptions?.delayOptions?.length &&
+    !!course?.timeRef?.timeManagementOptions?.delayOptions?.length &&
       (TIME_REF.CORRESPONDING_DROP = [
         ...course.timeRef?.timeManagementOptions?.delayOptions.sort(
           (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,

@@ -68,10 +68,13 @@ export class ScoreHistory {
   @IsOptional()
   duration?: number;
   @IsString()
-  timeStamp?: Timestamp;
+  timestamp?: Timestamp;
 }
 
 export class CreateScoreDto {
+  @IsOptional()
+  @IsString()
+  id: string;
   @ValidateNested()
   @IsNotEmpty()
   @Type(() => ScoreSummary)
