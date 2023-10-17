@@ -1,14 +1,11 @@
 import { FirestoreService } from '@common/firestore.service';
-import { Inject, Injectable, forwardRef } from '@nestjs/common';
-import { Experiment } from 'src/experiments/entities/experiment.entity';
-import { ExperimentsService } from 'src/experiments/experiments.service';
+import { Injectable } from '@nestjs/common';
 import { CreateScoreDto, ScoreHistory } from 'src/scores/dto/create-score.dto';
 import { ScoresService } from 'src/scores/scores.service';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ScoreCalculator } from './score.calculator';
 import { CoursesService } from 'src/courses/courses.service';
-import { differenceInMinutes } from 'date-fns';
 import { CourseLabsService } from '../courses/courseLabs.service';
 
 export const EXERCISESES = 'exercises';
@@ -19,8 +16,6 @@ export class ExercisesService extends FirestoreService<
 > {
   constructor(
     private readonly scoresService: ScoresService,
-    @Inject(forwardRef(() => ExperimentsService))
-    private readonly experimentsService: ExperimentsService,
     private readonly _CoursesService: CoursesService,
     private readonly _CourseLabsService: CourseLabsService,
   ) {
@@ -48,21 +43,18 @@ export class ExercisesService extends FirestoreService<
 
   async set(id: string, createExerciseDto: Omit<CreateExerciseDto, 'id'>) {
     const newDto = await super.set(id, createExerciseDto);
+    const scoreId = `${createExerciseDto.experimentId}:${
+      createExerciseDto.courseId
+    }:${(createExerciseDto as any)?.user?.id}`;
     try {
-      const course = await this._CoursesService.findOne(newDto?.courseId);
-      const lab = await this._CourseLabsService.findOne(
-        newDto?.courseId,
-        newDto?.experimentId,
-      );
+      const [course, lab] = await Promise.all([
+        this._CoursesService.findOne(newDto?.courseId),
+        this._CourseLabsService.findOne(newDto?.courseId, newDto?.experimentId),
+      ]);
+      const score = await this.scoresService.findOne(scoreId);
       const calc = new ScoreCalculator(newDto, lab, course)
         .score as CreateScoreDto;
-      const scoreId = `${createExerciseDto.experimentId}:${
-        createExerciseDto.courseId
-      }:${(createExerciseDto as any)?.user?.id}`;
-
-      const name = (await this.experimentsService.findAll())?.find(
-        (e) => e.id === createExerciseDto.experimentId,
-      )?.name;
+  
       const scoreDto: CreateScoreDto = {
         ...calc,
         user: createExerciseDto.user,
@@ -71,10 +63,9 @@ export class ExercisesService extends FirestoreService<
         },
         lab: {
           id: createExerciseDto.experimentId,
-          name,
+          name: lab?.name,
         },
       };
-      const score = await this.scoresService.findOne(scoreId);
       let scoreHistoryItem: ScoreHistory = {
         exerciseId: id,
         totalScore: calc?.totalScore?.percentage,
@@ -91,7 +82,7 @@ export class ExercisesService extends FirestoreService<
         mode: newDto.mode,
       };
       if (score) {
-        this.scoresService.updateScore(scoreDto, scoreHistoryItem,score);
+        this.scoresService.updateScore(scoreDto, scoreHistoryItem, score);
       } else {
         this.scoresService.setScore(
           scoreId,
@@ -102,7 +93,6 @@ export class ExercisesService extends FirestoreService<
           scoreHistoryItem,
         );
       }
-      // const scoreHistory = score ? [...score?.scoreHistory] : [];
     } catch (error) {
       console.error(error);
     }
@@ -138,7 +128,7 @@ export class ExercisesService extends FirestoreService<
         duration: calc?.totalScore.duration,
         mode: updatedDto.mode,
       };
-      this.scoresService.updateScore( scoreDto, scoreHistoryItem ,score);
+      this.scoresService.updateScore(scoreDto, scoreHistoryItem, score);
       return result;
     } catch (error) {
       console.error(error);
