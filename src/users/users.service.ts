@@ -1,41 +1,38 @@
+import { FirestoreService } from '@common/firestore.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateRequest } from 'firebase-admin/auth';
-import { DocumentSnapshot } from 'firebase-admin/firestore';
-import { CreateUserDto } from 'src/auth/dto/create-user.dto';
+import { DocumentData, DocumentSnapshot } from 'firebase-admin/firestore';
+import { User } from 'src/auth/entities/user.entity';
 import { mapError } from '../common/firebaseErrors';
-import { PageDto } from '../common/paging/page.dto';
 import { Timestamp, auth, firestore } from '../firebase';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 const USERS = 'users';
 @Injectable()
-export class UsersService {
+export class UsersService extends FirestoreService<User> {
+  constructor() {
+    super(USERS);
+  }
   collection = firestore.collection(USERS);
 
-  async findAll(pageDto: PageDto) {
-    try {
-      const dbUsers = await this.collection.limit(100).get();
-      return dbUsers.docs.map(this.mapper);
-    } catch (error) {
-      console.error(error);
-      throw error;
-    }
+  async create(user: User): Promise<User> {
+    const properties = this.getRequestProperties(user);
+    const record = await auth.createUser(properties);
+    user.showPrivacyApproval = true;
+    return this.set(record.uid, user);
+  }
+  private getRequestProperties(user: User) {
+    const properties: CreateRequest = {
+      email: user.email,
+      displayName: user.displayName,
+      emailVerified: user.emailVerified,
+      password: user.password,
+      disabled: user.disabled,
+    };
+    return properties;
   }
 
-  async findOne(id: string) {
-    try {
-      const userDoc = await this.collection.doc(id).get();
-      if (userDoc.exists) {
-        const user = this.mapper(userDoc);
-        return user;
-      }
-    } catch (error) {
-      // console.error(error);
-      throw error;
-    }
-  }
-
-  async set(createUserDto: CreateUserDto) {
+  async set(id: string, createUserDto: User): Promise<User> {
     try {
       const properties: CreateRequest = {
         email: createUserDto.email,
@@ -45,13 +42,7 @@ export class UsersService {
         disabled: createUserDto.disabled,
       };
 
-      let record;
-      if (createUserDto.id) {
-        record = await auth.updateUser(createUserDto.id, properties);
-      } else {
-        record = await auth.createUser(properties);
-        createUserDto.showPrivacyApproval = true;
-      }
+      const record = await auth.updateUser(id, properties);
       const profile: any = {
         createdAt: Date.now(),
         firstName: createUserDto.firstName,
@@ -71,20 +62,20 @@ export class UsersService {
       !!createUserDto.policies && (claims.policies = createUserDto.policies);
       await auth.setCustomUserClaims(record.uid, claims);
       const timestamp = Timestamp.now();
-      const userDoc = {
-        id: record.uid,
+      const newUser = new User({
         ...createUserDto,
+        id: record.uid,
         timestamp,
         password: '',
         customer: {
           id: createUserDto.customer.id,
         },
-      };
+      });
       !!createUserDto.policies &&
-        (userDoc.policies = JSON.parse(JSON.stringify(createUserDto.policies)));
-      delete userDoc.password;
-      await this.collection.doc(record.uid).set(userDoc);
-      return userDoc;
+        (newUser.policies = JSON.parse(JSON.stringify(createUserDto.policies)));
+      delete newUser.password;
+      await super.set(record.uid, newUser);
+      return newUser;
     } catch (error) {
       if (error.code?.includes('auth/')) {
         throw new BadRequestException(error.message, error.code);
@@ -146,10 +137,8 @@ export class UsersService {
 
   async remove(id: string) {
     try {
-      await this.collection.doc(id).delete({
-        exists: true,
-      });
       await auth.deleteUser(id);
+      return await this.remove(id);
     } catch (error) {
       if (Array.isArray(error.code) && error.code?.includes('auth/')) {
         throw new BadRequestException(error.message, error.code);
@@ -158,7 +147,7 @@ export class UsersService {
     }
   }
 
-  mapper(doc: DocumentSnapshot) {
+  mapper(doc: DocumentSnapshot<DocumentData>) {
     const user = {
       ...doc.data(),
       id: doc.id,
@@ -169,6 +158,6 @@ export class UsersService {
     } catch (error) {
       console.error(error);
     }
-    return user;
+    return user as User;
   }
 }

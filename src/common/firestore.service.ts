@@ -10,7 +10,7 @@ import { APIOptions } from './api.options';
 
 const DEFAULT_CACHE_TTL = 1000 * 60 * 5;
 
-export class FirestoreService<T, R> {
+export class FirestoreService<T, R = T> {
   collection: CollectionReference<DocumentData>;
 
   constructor(
@@ -61,14 +61,14 @@ export class FirestoreService<T, R> {
     return { ...createDto, id: doc.id } as T;
   }
 
-  async set(id: string, createDto: T, options?: APIOptions) {
+  async set(id: string, createDto: T, options?: APIOptions): Promise<T> {
     const timestamp = Timestamp.now();
     const serializedObj = JSON.parse(JSON.stringify(createDto));
     await this.collection.doc(id).set({ ...serializedObj, timestamp });
     !!this.cacheManager &&
       !!options?.cache?.enabled &&
       (await this.cacheManager?.del(this.collectionName));
-    return { ...createDto, id ,timestamp };
+    return { ...createDto, id, timestamp } as T;
   }
 
   async update(id: string, updateDto: R) {

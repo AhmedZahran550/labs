@@ -54,7 +54,7 @@ export class ExercisesService extends FirestoreService<
       const score = await this.scoresService.findOne(scoreId);
       const calc = new ScoreCalculator(newDto, lab, course)
         .score as CreateScoreDto;
-  
+
       const scoreDto: CreateScoreDto = {
         ...calc,
         user: createExerciseDto.user,
@@ -66,7 +66,7 @@ export class ExercisesService extends FirestoreService<
           name: lab?.name,
         },
       };
-      let scoreHistoryItem: ScoreHistory = {
+      const scoreHistoryItem: ScoreHistory = {
         exerciseId: id,
         totalScore: calc?.totalScore?.percentage,
         application: calc?.application?.percentage,
@@ -78,7 +78,7 @@ export class ExercisesService extends FirestoreService<
         timeDiscipline: calc?.timeDiscipline?.percentage,
         timeManagement: calc?.timeManagement?.percentage,
         duration: calc?.totalScore.duration,
-        timestamp: newDto.timestamp,
+        timestamp: (newDto as any).timestamp,
         mode: newDto.mode,
       };
       if (score) {
@@ -114,7 +114,7 @@ export class ExercisesService extends FirestoreService<
       }`;
       const scoreDto = calc;
       const score = await this.scoresService.findOne(scoreId);
-      let scoreHistoryItem: ScoreHistory = {
+      const scoreHistoryItem: ScoreHistory = {
         exerciseId: id,
         totalScore: calc?.totalScore?.percentage,
         application: calc?.application?.percentage,

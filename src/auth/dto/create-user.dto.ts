@@ -93,7 +93,7 @@ export class CreateUserDto {
 
   @IsOptional()
   @IsBoolean()
-  showPrivacyApproval: Boolean;
+  showPrivacyApproval: boolean;
 
   @IsOptional()
   @IsBoolean()

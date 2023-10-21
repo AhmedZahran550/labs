@@ -3,6 +3,7 @@ import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { UsersService } from 'src/users/users.service';
 import { firestore } from '../firebase';
+import { User } from 'src/auth/entities/user.entity';
 
 const USERS = 'users';
 @Injectable()
@@ -35,11 +36,11 @@ export class CustomerUsersService {
   }
 
   async set(createUserDto: CreateUserDto) {
-    return this.usersService.set(createUserDto);
+    return this.usersService.create(new User({ ...createUserDto }));
   }
 
   async update(id: string, updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id, updateUserDto);
+    return this.usersService.update(id, new User({ ...updateUserDto }));
   }
 
   async remove(id: string) {

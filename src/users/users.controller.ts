@@ -28,13 +28,13 @@ export class UsersController {
 
   @Post()
   create(@Body() userDto: CreateUserDto) {
-    return this.usersService.set(userDto);
+    return this.usersService.create(new User({ ...userDto }));
   }
 
   @Put(':id')
   set(@Param('id') id: string, @Body() userDto: CreateUserDto) {
     userDto.id = id;
-    return this.usersService.set(userDto);
+    return this.usersService.set(id, new User({ ...userDto }));
   }
 
   @Patch(':id')
@@ -66,7 +66,7 @@ export class UsersController {
   @Get()
   @Roles(Role.MANAGER, Role.ADMIN)
   findAll(@Query() paging: PageDto) {
-    return this.usersService.findAll(paging);
+    return this.usersService.findAll();
   }
 
   @Get(':id')

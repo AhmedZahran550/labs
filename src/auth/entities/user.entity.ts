@@ -25,8 +25,14 @@ export class User {
   customer: UserCustomer;
   disabled: boolean;
   expireAt: number;
+  timestamp: any;
   get displayName() {
     return this.firstName + ' ' + this.lastName;
   }
   policies: Policy[];
+  showPrivacyApproval: boolean;
+
+  constructor(user: Partial<User>) {
+    Object.assign(this, user);
+  }
 }
