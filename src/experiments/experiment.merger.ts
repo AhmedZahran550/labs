@@ -33,51 +33,30 @@ export class ExperimentMerger {
         updatedExp.programming.type =
           this._course.experimentOptions.programming.type;
       }
-      if (
-        updatedExp?.modes?.viewOnlyMode?.enabled &&
-        (updatedExp?.viewOnlyCondition ||
-          updatedExp?.modes?.accessibilityMode?.enabled)
-      ) {
-        updatedExp?.modes?.accessibilityMode?.enabled
-          ? (updatedExp.modes.viewOnlyMode.enabled = true)
-          : !this._Score?.scoreHistory ||
-            this._Score?.scoreHistory
-              .slice(0, updatedExp?.viewOnlyCondition.retries)
-              .some(
-                (s) => s.totalScore >= updatedExp.viewOnlyCondition?.threshold,
-              )
-          ? (updatedExp.modes.viewOnlyMode.enabled = false)
-          : (updatedExp.modes.viewOnlyMode.enabled = true);
-      }
+      const exerciseModePlayTimes =
+        this._Score?.scoreHistory?.filter((ex) => ex.mode === 'exercise') ?? [];
 
-      if (
-        updatedExp?.testModeCondition &&
-        updatedExp.modes?.testMode?.enabled
-      ) {
-        const playTimes = this._Score?.scoreHistory?.filter(
-          (T) => T.mode === 'test',
-        );
-        if (playTimes &&playTimes?.length >= updatedExp?.testModeCondition.timesToPlay) {
-          updatedExp.modes.testMode.enabled = false;
-          updatedExp.modes.excerciseMode.enabled = true ;
+      if (exerciseModePlayTimes?.length >= updatedExp?.exercisePlayTImes) {
+        updatedExp.modes.excerciseMode.enabled = false;
+        if (
+          this._Score?.scoreHistory?.some(
+            (h) => h.totalScore >= updatedExp?.testModeCondition?.threshold,
+          ) &&
+          this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test').length <
+            updatedExp?.testModeCondition?.timesToPlay
+        ) {
+          updatedExp.modes.testMode.enabled = true;
+          !updatedExp.modes.accessibilityMode.enabled &&
+            (updatedExp.modes.viewOnlyMode.enabled = false);
         } else {
-          !updatedExp.modes?.accessibilityMode?.enabled &&
-          !updatedExp.modes?.excerciseMode?.enabled &&
-          !updatedExp.modes?.viewOnlyMode?.enabled &&
-          !updatedExp.modes?.virtualMode?.enabled
-            ? (updatedExp.modes.testMode.enabled = true)
-            : this._Score?.scoreHistory?.length &&
-              this._Score?.scoreHistory
-                .slice(0, updatedExp?.testModeCondition.retries)
-                .some(
-                  (s) =>
-                    s.totalScore >= updatedExp.testModeCondition?.threshold,
-                )
-            ? (updatedExp.modes.testMode.enabled = true)
-            : (updatedExp.modes.testMode.enabled = false);
+          updatedExp.modes.testMode.enabled = false;
+          updatedExp.modes.viewOnlyMode.enabled = true;
         }
+      } else {
+        !updatedExp.modes.accessibilityMode.enabled &&
+          (updatedExp.modes.viewOnlyMode.enabled = false);
+        updatedExp.modes.testMode.enabled = false;
       }
-
       return updatedExp;
     } catch (error) {
       return this.exp;
