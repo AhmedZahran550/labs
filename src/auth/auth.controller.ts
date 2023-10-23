@@ -1,4 +1,10 @@
-import { Controller, ForbiddenException, Param, Post } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  ForbiddenException,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { Role } from './auth.model';
 import { AuthService } from './auth.service';
 import { AuthUser, Roles } from './decorator';
@@ -13,19 +19,19 @@ export class AuthController {
     return this.authService.impersonate(id);
   }
 
-  @Post(':id/postLogin')
+  @Post(':id/session/renew')
   postLogin(@Param('id') id: string, @AuthUser() user: User) {
     if (id !== user.id) {
       throw new ForbiddenException();
     }
-    return this.authService.postLogin(user);
+    return this.authService.renewSession(user);
   }
 
-  @Post(':id/postLogout')
-  postLogout(@Param('id') id: string, @AuthUser() user: User) {
+  @Delete(':id/session')
+  deleteSession(@Param('id') id: string, @AuthUser() user: User) {
     if (id !== user.id) {
       throw new ForbiddenException();
     }
-    return this.authService.postLogout(user);
+    return this.authService.deleteSession(user);
   }
 }

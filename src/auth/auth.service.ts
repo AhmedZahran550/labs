@@ -12,7 +12,7 @@ export class AuthService {
     private usersService: UsersService,
   ) {}
 
-  async postLogin(user: User) {
+  async renewSession(user: User) {
     const sixtyMinutesAfter = new Date().getTime() + 60 * 60000;
     const expiry =
       this.sessionsService.fromMillisToTimestamp(sixtyMinutesAfter);
@@ -21,7 +21,7 @@ export class AuthService {
     });
   }
 
-  async postLogout(user: User) {
+  async deleteSession(user: User) {
     await this.sessionsService.remove(user.id);
   }
 
