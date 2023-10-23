@@ -11,8 +11,6 @@ import {
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { PartialType } from '@nestjs/mapped-types';
 
-
-
 export class CreateCustomerDto {
   id: string;
   @IsString()
@@ -24,5 +22,8 @@ export class CreateCustomerDto {
 
   @ValidateNested({ each: true })
   @Type(() => PartialType(Experiment))
-  experimentOptions?:Partial<Experiment>;
+  experimentOptions?: Partial<Experiment>;
+
+  maxConcurrentUsers: number;
+  concurrentUsers: string[];
 }

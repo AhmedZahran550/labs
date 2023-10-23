@@ -37,7 +37,7 @@ export class ClientsController {
 
   @Put(':id')
   put(@Param('id') id: string, @Body() createClientDto: CreateClientDto) {
-    return this.clientsService.set(id, createClientDto);
+    return this.clientsService.set(id, { ...createClientDto });
   }
 
   @Patch(':id')

@@ -21,27 +21,10 @@ export class UsersService extends FirestoreService<User> {
     user.showPrivacyApproval = true;
     return this.set(record.uid, user);
   }
-  private getRequestProperties(user: User) {
-    const properties: CreateRequest = {
-      email: user.email,
-      displayName: user.displayName,
-      emailVerified: user.emailVerified,
-      password: user.password,
-      disabled: user.disabled,
-    };
-    return properties;
-  }
 
   async set(id: string, createUserDto: User): Promise<User> {
     try {
-      const properties: CreateRequest = {
-        email: createUserDto.email,
-        displayName: createUserDto.displayName,
-        emailVerified: createUserDto.emailVerified,
-        password: createUserDto.password,
-        disabled: createUserDto.disabled,
-      };
-
+      const properties = this.getRequestProperties(createUserDto);
       const record = await auth.updateUser(id, properties);
       const profile: any = {
         createdAt: Date.now(),
@@ -145,6 +128,17 @@ export class UsersService extends FirestoreService<User> {
       }
       mapError(error);
     }
+  }
+
+  private getRequestProperties(user: User) {
+    const properties: CreateRequest = {
+      email: user.email,
+      displayName: user.displayName,
+      emailVerified: user.emailVerified,
+      password: user.password,
+      disabled: user.disabled,
+    };
+    return properties;
   }
 
   mapper(doc: DocumentSnapshot<DocumentData>) {

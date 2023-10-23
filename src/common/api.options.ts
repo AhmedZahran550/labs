@@ -43,4 +43,6 @@ export class APIOptions {
     max?: number;
     key?: string; // default to collection name
   };
+
+  serializeObject?: boolean;
 }

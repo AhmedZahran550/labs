@@ -25,22 +25,27 @@ export class StepsController {
   @Get(':stepId')
   @UseNotFoundInterceptor()
   findOne(
-    @Param('id') id: string,
+    @Param('id') expId: string,
     @Param('stepId') stepId: string,
     @Query('mode') mode: string,
   ) {
-    return this.stepsService.findOne(id, stepId, mode);
+    return this.stepsService.findOne(expId, stepId, mode);
   }
 
   @Get()
   @Roles(Role.LEARNER, Role.USER)
-  async findAll(@Param('id') id: string, @Query('mode') mode: string) {
-    return await this.stepsService.findAll(id, mode);
+  async findAll(@Param('id') expId: string, @Query('mode') mode: string) {
+    return await this.stepsService.findAll(expId, mode);
   }
 
   @Post()
-  add(@Param('id') id: string, @Body() step: Step) {
-    return this.stepsService.add(id, step);
+  add(@Param('id') expId: string, @Body() step: Step) {
+    return this.stepsService.add(expId, step);
+  }
+
+  @Post('bulk')
+  addbulk(@Param('id') expId: string, @Body() steps: Step[]) {
+    return this.stepsService.addBulk(expId, steps);
   }
 
   @Patch(':stepId')
@@ -54,7 +59,7 @@ export class StepsController {
   }
 
   @Delete(':stepId')
-  delete(@Param('id') id: string, @Param('stepId') stepId: string) {
-    return this.stepsService.delete(id, stepId);
+  delete(@Param('id') expId: string, @Param('stepId') stepId: string) {
+    return this.stepsService.delete(expId, stepId);
   }
 }

@@ -4,7 +4,7 @@ import { MyLoggerService } from './logger.service';
 
 @Global()
 @Module({
-  providers: [EmailService,MyLoggerService],
-  exports: [EmailService,MyLoggerService],
+  providers: [EmailService, MyLoggerService],
+  exports: [EmailService, MyLoggerService],
 })
 export class CommonModule {}

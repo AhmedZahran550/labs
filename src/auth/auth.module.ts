@@ -11,6 +11,7 @@ import { FirebaseAuthStrategy } from './firebase-auth.strategy';
 import { FirebaseAuthGuard } from './guard';
 import { PoliciesGuard } from './guard/policies.guard';
 import { RolesGuard } from './guard/roles.guard';
+import { SessionsModule } from 'src/sessions/sessions.module';
 
 @Module({
   exports: [CaslAbilityFactory],
@@ -19,6 +20,7 @@ import { RolesGuard } from './guard/roles.guard';
     CustomersModule,
     forwardRef(() => CoursesModule),
     PassportModule.register({ defaultStrategy: 'firebase-auth' }),
+    SessionsModule,
   ],
   controllers: [AuthController],
   providers: [

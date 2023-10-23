@@ -18,16 +18,15 @@ import { ExperimentsModule } from './experiments/experiments.module';
 import { SurveysModule } from './surveys/surveys.module';
 import { UsersModule } from './users/users.module';
 
-import { DraftsModule } from './drafts/drafts.module';
-import { FeedbacksModule } from './feedbacks/feedbacks.module';
 import { MailerModule } from '@nestjs-modules/mailer';
-import { ScoresModule } from './scores/scores.module';
-import { ReportsModule } from './reports/reports.module';
-import { QueriesModule } from './queries/queries.module';
 import { ComponentsModule } from './components/components.module';
 import { ContentModule } from './content/content.module';
-
-
+import { DraftsModule } from './drafts/drafts.module';
+import { FeedbacksModule } from './feedbacks/feedbacks.module';
+import { QueriesModule } from './queries/queries.module';
+import { ReportsModule } from './reports/reports.module';
+import { ScoresModule } from './scores/scores.module';
+import { SessionsModule } from './sessions/sessions.module';
 
 @Module({
   controllers: [AppController],
@@ -64,6 +63,7 @@ import { ContentModule } from './content/content.module';
     QueriesModule,
     ComponentsModule,
     ContentModule,
+    SessionsModule,
   ],
   providers: [
     {

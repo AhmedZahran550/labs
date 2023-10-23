@@ -44,10 +44,9 @@ export class ExercisesController {
     @Headers('sessionId') sessionId: string,
   ) {
     createExerciseDto.sessionId = sessionId;
-    return this.exercisesService.set(
-      id,
-      this.addUserData(createExerciseDto, user),
-    );
+    return this.exercisesService.set(id, {
+      ...this.addUserData(createExerciseDto, user),
+    });
   }
 
   @Patch(':id')

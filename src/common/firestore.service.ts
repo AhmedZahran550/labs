@@ -4,6 +4,7 @@ import {
   CollectionReference,
   DocumentData,
   DocumentSnapshot,
+  getFirestore,
 } from 'firebase-admin/firestore';
 import { firestore, Timestamp } from 'src/firebase';
 import { APIOptions } from './api.options';
@@ -63,7 +64,9 @@ export class FirestoreService<T, R = T> {
 
   async set(id: string, createDto: T, options?: APIOptions): Promise<T> {
     const timestamp = Timestamp.now();
-    const serializedObj = JSON.parse(JSON.stringify(createDto));
+    const serializedObj = options.serializeObject
+      ? JSON.parse(JSON.stringify(createDto))
+      : createDto;
     await this.collection.doc(id).set({ ...serializedObj, timestamp });
     !!this.cacheManager &&
       !!options?.cache?.enabled &&
@@ -142,6 +145,10 @@ export class FirestoreService<T, R = T> {
 
   toTimestamp(date: Date) {
     return Timestamp.fromDate(date);
+  }
+
+  fromMillisToTimestamp(milliseconds: number) {
+    return Timestamp.fromMillis(milliseconds);
   }
 
   fromTimestamp(timestamp: Timestamp): Date {

@@ -24,6 +24,18 @@ export class StepsService {
     }
   }
 
+  async addBulk(expirementId: string, steps: Step[]) {
+    try {
+      const stepsRef = this.getStepsCollection(expirementId);
+      for (const step of steps) {
+        await stepsRef.add(step);
+      }
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
+  }
+
   async set(expirementId: string, stepId: string, step: Step) {
     try {
       const stepsRef = this.getStepsCollection(expirementId);
