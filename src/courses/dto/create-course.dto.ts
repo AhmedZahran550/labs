@@ -65,7 +65,7 @@ export class timeManagementOptions {
 export class TimeRef {
   @IsObject()
   @Type(() => DisciplineOptions)
-  @ValidateNested({ each: true }) 
+  @ValidateNested({ each: true })
   timeDisciplineOptions: DisciplineOptions;
 
   @IsObject()
@@ -74,7 +74,6 @@ export class TimeRef {
   timeManagementOptions: timeManagementOptions;
 }
 
-
 export class ScorePerTrail {
   @IsNumber()
   secondTrail: number;
@@ -82,24 +81,19 @@ export class ScorePerTrail {
   thirdTrail: number;
 }
 
-class ViewOnlyCondition {
+class TestModeCondition {
   @IsNumber()
   threshold: number;
   @IsNumber()
-  retries: number;
-  @IsNumber()
-  @IsOptional()
-  timesToPlay?: number;
+  timesToPlay: number;
 }
 export class ExperimentOptions extends Experiment {
+  @IsNumber()
+  exercisePlayTImes: number;
   @IsOptional()
   @ValidateNested({ each: true })
-  @Type(() => ViewOnlyCondition)
-  viewOnlyCondition?: ViewOnlyCondition;
-  @IsOptional()
-  @ValidateNested({ each: true })
-  @Type(() => ViewOnlyCondition)
-  testModeCondition?: ViewOnlyCondition;
+  @Type(() => TestModeCondition)
+  testModeCondition?: TestModeCondition;
 }
 
 export class CreateCourseDto {
