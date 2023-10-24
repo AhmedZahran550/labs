@@ -49,23 +49,7 @@ const TIME_REF = {
     },
   ],
 };
-const DISCIPLINE_OPTIONS = {
-  DISCIPLINE_TIME: 1,
-  DROP_LEVELS: [
-    {
-      delayPercentage: 30,
-      dropPercentage: 0,
-    },
-    {
-      delayPercentage: 60,
-      dropPercentage: 30,
-    },
-    {
-      delayPercentage: 90,
-      dropPercentage: 60,
-    },
-  ],
-};
+
 export class ScoreCalculator {
   private application: ScoreItem;
   private technicalSkills: ScoreItem;
@@ -108,7 +92,6 @@ export class ScoreCalculator {
   private TRANSFER_WEIGHT: number;
   private TOTAL_5Es_WEIGHT: number;
 
-
   constructor(
     private exercise: CreateExerciseDto,
     private Lab: CourseLabDto,
@@ -143,12 +126,6 @@ export class ScoreCalculator {
       (TIME_REF.CORRESPONDING_DROP = [
         ...course.timeRef?.timeManagementOptions?.delayOptions.sort(
           (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,
-        ),
-      ]);
-    !!course?.timeRef?.timeDisciplineOptions?.dropLevels?.length &&
-      (DISCIPLINE_OPTIONS.DROP_LEVELS = [
-        ...course.timeRef?.timeDisciplineOptions?.dropLevels.sort(
-          (a, b) => a.delayPercentage - b.delayPercentage,
         ),
       ]);
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
@@ -761,21 +738,26 @@ export class ScoreCalculator {
   private getTimeDisciplineScore = () => {
     let score: ScoreItem;
     try {
-      const timeDiscipline =
-        this.course?.timeRef?.timeDisciplineOptions?.disciplineTimeInHours ??
-        DISCIPLINE_OPTIONS.DISCIPLINE_TIME;
+      let percentage = 10;
       const delayTime = differenceInMinutes(
-        (this.exercise as any).createdAt,
+        (this.exercise as any).createdAt ?? (this.exercise as any).timestamp.toDate(),
         this.Lab?.startDate,
       );
-      let percentage = 10;
-      DISCIPLINE_OPTIONS.DROP_LEVELS.some((level) => {
-        if (delayTime <= (level.delayPercentage * timeDiscipline * 60) / 100) {
-          percentage = 100 - level.dropPercentage;
-          return true;
-        }
-        return false;
-      });
+      const LabTime = differenceInMinutes(
+        this.Lab?.endDate,
+        this.Lab?.startDate,
+      )+1;
+      console.log({delayTime, LabTime ,timeDisciplineDrops:this.course?.timeRef?.timeDisciplineDrops });
+      if (delayTime <= LabTime * 0.3) {
+        percentage =
+          100 - (this.course?.timeRef?.timeDisciplineDrops?.firstDrop ?? 0);
+      } else if (delayTime <= LabTime * 0.6) {
+        percentage =
+          100 - (this.course?.timeRef?.timeDisciplineDrops?.secondDrop ?? 40);
+      } else if (delayTime <= LabTime * 0.9) {
+        percentage =
+          100 - (this.course?.timeRef?.timeDisciplineDrops?.thirdDrop ?? 60);
+      }
       score = {
         marks: (percentage / 100) * this.WEIGHTS.DISCIPLINE_WEIGHT,
         percentage: this.roundPercentage(percentage),

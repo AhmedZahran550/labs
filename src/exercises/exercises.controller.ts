@@ -43,7 +43,7 @@ export class ExercisesController {
     @AuthUser() user: User,
     @Headers('sessionId') sessionId: string,
   ) {
-    createExerciseDto.sessionId = sessionId;
+    sessionId && (createExerciseDto.sessionId = sessionId);
     return this.exercisesService.set(id, {
       ...this.addUserData(createExerciseDto, user),
     });

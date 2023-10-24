@@ -44,15 +44,13 @@ export class Weights {
   @IsNumber()
   timeManagement: number;
 }
-export class DisciplineOptions {
+export class DisciplineDrops {
   @IsNumber()
-  disciplineTimeInHours: number;
-  @IsArray()
-  @ValidateNested()
-  dropLevels: {
-    delayPercentage: number;
-    dropPercentage: number;
-  }[];
+  firstDrop: number;
+  @IsNumber()
+  secondDrop: number;
+  @IsNumber()
+  thirdDrop: number;
 }
 export class timeManagementOptions {
   @IsArray()
@@ -64,9 +62,9 @@ export class timeManagementOptions {
 }
 export class TimeRef {
   @IsObject()
-  @Type(() => DisciplineOptions)
+  @Type(() => DisciplineDrops)
   @ValidateNested({ each: true })
-  timeDisciplineOptions: DisciplineOptions;
+  timeDisciplineDrops: DisciplineDrops;
 
   @IsObject()
   @Type(() => timeManagementOptions)

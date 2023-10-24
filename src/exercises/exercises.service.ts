@@ -136,7 +136,7 @@ export class ExercisesService extends FirestoreService<
   }
 
   async getScore(excerciseId: string) {
-    const excercise = (await this.findOne(excerciseId)) as any;
+    const excercise = await this.findOne(excerciseId);
     const course = await this._CoursesService.findOne(excercise?.courseId);
     const lab = await this._CourseLabsService.findOne(
       excercise?.courseId,
