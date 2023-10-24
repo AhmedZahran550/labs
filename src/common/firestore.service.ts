@@ -64,7 +64,7 @@ export class FirestoreService<T, R = T> {
 
   async set(id: string, createDto: T, options?: APIOptions): Promise<T> {
     const timestamp = Timestamp.now();
-    const serializedObj = options.serializeObject
+    const serializedObj = options?.serializeObject
       ? JSON.parse(JSON.stringify(createDto))
       : createDto;
     await this.collection.doc(id).set({ ...serializedObj, timestamp });

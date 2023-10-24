@@ -1,5 +1,5 @@
 import { FirestoreService } from '@common/firestore.service';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateScoreDto, ScoreHistory } from 'src/scores/dto/create-score.dto';
 import { ScoresService } from 'src/scores/scores.service';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
@@ -136,13 +136,15 @@ export class ExercisesService extends FirestoreService<
   }
 
   async getScore(excerciseId: string) {
-    const excercise = (await this.findOne(excerciseId)) as any;
-    const course = await this._CoursesService.findOne(excercise?.courseId);
-    const lab = await this._CourseLabsService.findOne(
+    const excercise = await this.findOne(excerciseId);
+    const lab = excercise && await this._CourseLabsService.findOne(
       excercise?.courseId,
       excercise?.experimentId,
     );
-    const calculator = new ScoreCalculator(excercise, lab, course);
-    return calculator.score;
+    if (excercise && lab ) {
+      const course =  await this._CoursesService.findOne(excercise?.courseId);
+      const calculator = new ScoreCalculator(excercise, lab, course);
+      return calculator.score;
+    }else throw new NotFoundException()
   }
 }
