@@ -52,13 +52,13 @@ export class DisciplineDrops {
   @IsNumber()
   thirdDrop: number;
 }
-export class timeManagementOptions {
-  @IsArray()
-  @ValidateNested()
-  delayOptions: {
-    delayTimeInMinutes: number;
-    dropPercentage: number;
-  }[];
+export class timeManagementDrops {
+  @IsNumber()
+  firstDrop: number;
+  @IsNumber()
+  secondDrop: number;
+  @IsNumber()
+  thirdDrop: number;
 }
 export class TimeRef {
   @IsObject()
@@ -67,9 +67,9 @@ export class TimeRef {
   timeDisciplineDrops: DisciplineDrops;
 
   @IsObject()
-  @Type(() => timeManagementOptions)
+  @Type(() => timeManagementDrops)
   @ValidateNested({ each: true })
-  timeManagementOptions: timeManagementOptions;
+  timeManagementDrops: timeManagementDrops;
 }
 
 export class ScorePerTrail {

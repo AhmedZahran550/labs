@@ -1,8 +1,3 @@
-import {
-  ScorePerTrail,
-  TimeRef,
-  Weights,
-} from '../courses/dto/create-course.dto';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
 import { differenceInMinutes } from 'date-fns';
@@ -33,22 +28,6 @@ const emptyScore: ScoreItem = {
 };
 
 let BADGE__PERCENTAGE = 90;
-const TIME_REF = {
-  CORRESPONDING_DROP: [
-    {
-      delayTimeInMinutes: 5,
-      dropPercentage: 25,
-    },
-    {
-      delayTimeInMinutes: 10,
-      dropPercentage: 50,
-    },
-    {
-      delayTimeInMinutes: 15,
-      dropPercentage: 75,
-    },
-  ],
-};
 
 export class ScoreCalculator {
   private application: ScoreItem;
@@ -122,12 +101,6 @@ export class ScoreCalculator {
     if (course?.badgePercent > 65) {
       BADGE__PERCENTAGE = course.badgePercent;
     }
-    !!course?.timeRef?.timeManagementOptions?.delayOptions?.length &&
-      (TIME_REF.CORRESPONDING_DROP = [
-        ...course.timeRef?.timeManagementOptions?.delayOptions.sort(
-          (a, b) => a.delayTimeInMinutes - b.delayTimeInMinutes,
-        ),
-      ]);
     this.TECHNICAL_SKILLS_WEIGHT = this.WEIGHTS.CONNECTIONS_WEIGHT;
     this.APPLICATION_WEIGHT = this.WEIGHTS.RESULTS_WEIGHT;
     this.SCIENTIFIC_THINKING_WEIGHT =
@@ -698,7 +671,7 @@ export class ScoreCalculator {
   private getTimeManagerScore = () => {
     let score: ScoreItem;
     try {
-      let marks = 0.25 * this.WEIGHTS.TIME_MANAGEMENT;
+      let TimePercentage = 25;
       const estimatedTime =
         this.Lab?.metadata?.timeRef?.estimatedTimeInMinutes ?? 15;
       const duration =
@@ -706,19 +679,17 @@ export class ScoreCalculator {
         this.application.duration +
         this.scientificThinking.duration +
         this.dataAnalysis.duration;
-      if (duration / 60 <= estimatedTime) {
-        marks = this.WEIGHTS.TIME_MANAGEMENT;
-      } else {
-        TIME_REF.CORRESPONDING_DROP.some((d) => {
-          if (duration / 60 <= estimatedTime + d.delayTimeInMinutes) {
-            marks =
-              (this.WEIGHTS.TIME_MANAGEMENT * (100 - d.dropPercentage)) / 100;
-            return true;
-          }
-          return false;
-        });
+      if (duration <= estimatedTime * 1.3) {
+        TimePercentage =
+          100 - (this.course?.timeRef?.timeManagementDrops?.firstDrop ?? 0);
+      } else if (duration <= estimatedTime * 1.6) {
+        TimePercentage =
+          100 - (this.course?.timeRef?.timeManagementDrops?.secondDrop ?? 40);
+      } else if (duration <= estimatedTime * 1.9) {
+        TimePercentage =
+          100 - (this.course?.timeRef?.timeManagementDrops?.thirdDrop ?? 60);
       }
-
+      const marks = (TimePercentage / 100) * this.WEIGHTS.TIME_MANAGEMENT;
       const percentage =
         (0.3 * this.exploration.marks) / this.WEIGHTS.EXPLORATION_WEIGHT +
         (0.7 * marks) / this.WEIGHTS.TIME_MANAGEMENT;
@@ -740,14 +711,12 @@ export class ScoreCalculator {
     try {
       let percentage = 10;
       const delayTime = differenceInMinutes(
-        (this.exercise as any).createdAt ?? (this.exercise as any).timestamp.toDate(),
+        (this.exercise as any).createdAt ??
+          (this.exercise as any).timestamp.toDate(),
         this.Lab?.startDate,
       );
-      const LabTime = differenceInMinutes(
-        this.Lab?.endDate,
-        this.Lab?.startDate,
-      )+1;
-      console.log({delayTime, LabTime ,timeDisciplineDrops:this.course?.timeRef?.timeDisciplineDrops });
+      const LabTime =
+        differenceInMinutes(this.Lab?.endDate, this.Lab?.startDate) + 1;
       if (delayTime <= LabTime * 0.3) {
         percentage =
           100 - (this.course?.timeRef?.timeDisciplineDrops?.firstDrop ?? 0);
