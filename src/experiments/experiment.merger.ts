@@ -33,29 +33,37 @@ export class ExperimentMerger {
         updatedExp.programming.type =
           this._course.experimentOptions.programming.type;
       }
-      const exerciseModePlayTimes =
-        this._Score?.scoreHistory?.filter((ex) => ex.mode === 'exercise') ?? [];
-
-      if (exerciseModePlayTimes?.length >= updatedExp?.exercisePlayTImes) {
-        updatedExp.modes.excerciseMode.enabled = false;
-        if (
-          this._Score?.scoreHistory?.some(
-            (h) => h.totalScore >= updatedExp?.testModeCondition?.threshold,
-          ) &&
-          this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test').length <
-            updatedExp?.testModeCondition?.timesToPlay
-        ) {
-          updatedExp.modes.testMode.enabled = true;
-          !updatedExp.modes.accessibilityMode.enabled &&
-            (updatedExp.modes.viewOnlyMode.enabled = false);
-        } else {
-          updatedExp.modes.testMode.enabled = false;
-          updatedExp.modes.viewOnlyMode.enabled = true;
-        }
-      } else {
+      if (
+        !updatedExp.modes.excerciseMode.enabled &&
         !updatedExp.modes.accessibilityMode.enabled &&
-          (updatedExp.modes.viewOnlyMode.enabled = false);
+        !updatedExp.modes.virtualMode.enabled
+      ) {
+        updatedExp.modes.viewOnlyMode.enabled = true;
+        updatedExp.modes.testMode.enabled &&
+        this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test')?.length <
+          updatedExp?.testModeCondition?.timesToPlay
+          ? (updatedExp.modes.viewOnlyMode.enabled = false)
+          : (updatedExp.modes.testMode.enabled = false);
+        return updatedExp;
+      }
+      const exerciseModePlayTimes = updatedExp.modes.excerciseMode.enabled
+        ? this._Score?.scoreHistory?.filter((ex) => ex.mode === 'exercise')
+        : undefined;
+      if (exerciseModePlayTimes?.length < updatedExp?.exercisePlayTImes) {
         updatedExp.modes.testMode.enabled = false;
+        updatedExp.modes.viewOnlyMode.enabled = false;
+        return updatedExp;
+      } else {
+        updatedExp.modes.excerciseMode.enabled = false;
+        updatedExp.modes.viewOnlyMode.enabled = true;
+        updatedExp.modes.testMode.enabled &&
+        this._Score?.scoreHistory?.some(
+          (h) => h.totalScore >= updatedExp?.testModeCondition?.threshold,
+        ) &&
+        this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test')?.length <
+          updatedExp?.testModeCondition?.timesToPlay
+          ? (updatedExp.modes.viewOnlyMode.enabled = false)
+          : (updatedExp.modes.testMode.enabled = false);
       }
       return updatedExp;
     } catch (error) {

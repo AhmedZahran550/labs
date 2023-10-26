@@ -44,15 +44,8 @@ export class Weights {
   @IsNumber()
   timeManagement: number;
 }
-export class DisciplineDrops {
-  @IsNumber()
-  firstDrop: number;
-  @IsNumber()
-  secondDrop: number;
-  @IsNumber()
-  thirdDrop: number;
-}
-export class timeManagementDrops {
+
+export class timeDrops {
   @IsNumber()
   firstDrop: number;
   @IsNumber()
@@ -62,14 +55,14 @@ export class timeManagementDrops {
 }
 export class TimeRef {
   @IsObject()
-  @Type(() => DisciplineDrops)
+  @Type(() => timeDrops)
   @ValidateNested({ each: true })
-  timeDisciplineDrops: DisciplineDrops;
+  timeDisciplineDrops: timeDrops;
 
   @IsObject()
-  @Type(() => timeManagementDrops)
+  @Type(() => timeDrops)
   @ValidateNested({ each: true })
-  timeManagementDrops: timeManagementDrops;
+  timeManagementDrops: timeDrops;
 }
 
 export class ScorePerTrail {
