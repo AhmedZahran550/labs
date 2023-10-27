@@ -11,3 +11,4 @@ dist
 *.log
 .env*
 firebase.json
+*.zip
