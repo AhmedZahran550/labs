@@ -66,7 +66,7 @@ export class UsersController {
   @Get()
   @Roles(Role.MANAGER, Role.ADMIN)
   findAll(@Query() paging: PageDto) {
-    return this.usersService.findAll();
+    return this.usersService.findAllPaginated(paging);
   }
 
   @Get(':id')

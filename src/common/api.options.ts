@@ -1,5 +1,11 @@
 import { Transform } from 'class-transformer';
-import { IsArray, IsBoolean, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsObject,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export type FilterOp = '<' | '<=' | '==' | '!=' | '>=' | '>';
 //   | 'array-contains'
@@ -22,9 +28,13 @@ export class APIOptions {
   sort?: Sort[];
 
   @IsOptional()
+  @Transform((params) => {
+   return JSON.parse(params.value);
+  })
   paging?: {
     page: number;
     size: number;
+    order:"asc"|"desc";
   };
   @IsOptional()
   @IsArray()

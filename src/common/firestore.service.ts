@@ -8,6 +8,8 @@ import {
 } from 'firebase-admin/firestore';
 import { firestore, Timestamp } from 'src/firebase';
 import { APIOptions } from './api.options';
+import { paginateFirestore } from './paging/firebase.paging';
+import { PageDto } from './paging/page.dto';
 
 const DEFAULT_CACHE_TTL = 1000 * 60 * 5;
 
@@ -45,6 +47,12 @@ export class FirestoreService<T, R = T> {
         options.cache.ttlInMillis ?? DEFAULT_CACHE_TTL,
       ));
     return items;
+  }
+
+  async findAllPaginated(paging: PageDto) {
+    const coll = this.getCollection();
+    const res = await paginateFirestore<T>(coll, paging, this.mapper);
+    return res;
   }
 
   async findOne(id: string) {

@@ -19,7 +19,7 @@ const decodeCursor = (cursor: string) => {
 export const paginateFirestore = async <T>(
   query: Firestore.Query,
   pageDto: PageDto,
-  mapper: (doc: DocumentSnapshot) => User,
+  mapper: (doc: DocumentSnapshot) => T,
 ): Promise<Page<T>> => {
   // get one more item for hasNextPage
 
