@@ -19,7 +19,7 @@ export class IntegrityInterceptor implements NestInterceptor {
     }
 
     const reqHmac = crypto
-      .createHmac('sha256', process.env.HMAC_PRIATE_KEY)
+      .createHmac('sha256', process.env.HMAC_PRIVATE_KEY)
       .update(JSON.stringify(request.body))
       .digest('hex');
     if (hmac !== reqHmac) {
