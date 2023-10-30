@@ -49,10 +49,13 @@ export class FirestoreService<T, R = T> {
     return items;
   }
 
-  async findAllPaginated(paging: PageDto) {
-    const coll = this.getCollection();
-    const res = await paginateFirestore<T>(coll, paging, this.mapper);
-    return res;
+  async findAllPaginated(paging?: PageDto) {
+    if (!!paging) {
+      const coll = this.getCollection();
+      const res = await paginateFirestore<T>(coll, paging, this.mapper);
+      return res;
+    }
+   return this.findAll() ;
   }
 
   async findOne(id: string) {
