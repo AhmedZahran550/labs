@@ -10,6 +10,7 @@ import {
   Patch,
   Post,
   Put,
+  Query
 } from '@nestjs/common';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
@@ -17,6 +18,8 @@ import { User } from 'src/auth/entities/user.entity';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { CustomerUsersService } from './customerUsers.service';
+import { PageDto } from '../common/paging/page.dto';
+
 
 @Controller('customers/:customerId/users')
 @Roles(Role.ADMIN, Role.LMS_ADMIN)
@@ -25,8 +28,8 @@ export class CustomerUsersController {
 
   @Get()
   @Roles(Role.LMS_ADMIN, Role.INSTRUCTOR)
-  findAll(@Param('customerId') customerId: string) {
-    return this.customerUsersService.findAll(customerId);
+  findAll(@Param('customerId') customerId: string,@Query() paging?: PageDto) {
+    return this.customerUsersService.findAll(customerId,paging);
   }
   @Get(':userId')
   @Roles(Role.LMS_ADMIN, Role.INSTRUCTOR, Role.LEARNER)

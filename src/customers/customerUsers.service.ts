@@ -4,6 +4,8 @@ import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { UsersService } from 'src/users/users.service';
 import { firestore } from '../firebase';
 import { User } from 'src/auth/entities/user.entity';
+import { paginateFirestore } from '../common/paging/firebase.paging';
+import { PageDto } from '../common/paging/page.dto';
 
 const USERS = 'users';
 @Injectable()
@@ -12,11 +14,15 @@ export class CustomerUsersService {
 
   collection = firestore.collection(USERS);
 
-  async findAll(customerId: string) {
+  async findAll(customerId: string, paging?: PageDto) {
     try {
       const query = this.collection.where('customer.id', '==', customerId);
-      const dbUsers = await query.get();
-      return dbUsers.docs.map(this.usersService.mapper);
+      const res = await paginateFirestore<User>(
+        query,
+        paging,
+        this.usersService.mapper,
+      );
+      return res;
     } catch (error) {
       console.error(error);
       throw error;
