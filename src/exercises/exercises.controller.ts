@@ -36,6 +36,7 @@ export class ExercisesController {
   }
 
   @Post(':id')
+  @Roles(Role.INSTRUCTOR,Role.ADMIN,Role.LEARNER)
   createWithId(
     @Param('id') id: string,
     @AnyValidBody() createExerciseDto: CreateExerciseDto,
@@ -49,6 +50,7 @@ export class ExercisesController {
   }
 
   @Patch(':id')
+  @Roles(Role.INSTRUCTOR,Role.ADMIN,Role.LEARNER)
   @HttpCode(HttpStatus.NO_CONTENT)
   async patch(
     @Param('id') id: string,
@@ -84,6 +86,7 @@ export class ExercisesController {
   }
 
   @Get('/:id/score')
+  @Roles(Role.INSTRUCTOR,Role.ADMIN,Role.LEARNER)
   @UseNotFoundInterceptor()
   getScore(@Param('id') id: string) {
     return this.exercisesService.getScore(id);
