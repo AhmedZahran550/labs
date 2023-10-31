@@ -36,7 +36,6 @@ export class ExercisesController {
   }
 
   @Post(':id')
-  @Roles(Role.USER)
   createWithId(
     @Param('id') id: string,
     @AnyValidBody() createExerciseDto: CreateExerciseDto,
@@ -50,7 +49,6 @@ export class ExercisesController {
   }
 
   @Patch(':id')
-  @Roles(Role.USER)
   @HttpCode(HttpStatus.NO_CONTENT)
   async patch(
     @Param('id') id: string,
@@ -87,7 +85,6 @@ export class ExercisesController {
 
   @Get('/:id/score')
   @UseNotFoundInterceptor()
-  @Roles(Role.USER)
   getScore(@Param('id') id: string) {
     return this.exercisesService.getScore(id);
   }
