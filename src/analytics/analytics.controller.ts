@@ -9,7 +9,7 @@ import {
 } from './dto/create-analytics.dto';
 
 @Controller('analytics')
-@Roles(Role.USER)
+@Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 

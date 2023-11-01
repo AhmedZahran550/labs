@@ -19,7 +19,7 @@ export class FeedbacksController {
   constructor(private readonly feedbacksService: FeedbacksService) {}
 
   @Post()
-  @Roles(Role.USER)
+  @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
   create(@Body() createFeedbackDto: CreateFeedbackDto) {
     return this.feedbacksService.create(createFeedbackDto);
   }

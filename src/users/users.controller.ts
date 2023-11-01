@@ -44,7 +44,7 @@ export class UsersController {
   }
 
   @Patch(':id/profile')
-  @Roles(Role.USER)
+  @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
   update(
     @Param('id') userId: string,
     @Body() userDto: UpdateUserDto,

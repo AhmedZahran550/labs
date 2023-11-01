@@ -24,13 +24,13 @@ export class ComponentsController {
   }
 
   @Get()
-  @Roles(Role.USER)
+  @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
   findAll() {
     return this.componentsService.findAll();
   }
 
   @Get(':id')
-  @Roles(Role.USER)
+  @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
   findOne(@Param('id') id: string) {
     return this.componentsService.findOne(id);
   }

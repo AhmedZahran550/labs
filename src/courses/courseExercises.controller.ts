@@ -32,7 +32,7 @@ export class ExercisesController {
   // }
 
   // @Post()
-  // @Roles(Role.USER)
+  // @Roles(Role.LEARNER,Role.INSTRUCTOR,Role.ADMIN)
   // create(
   //   @Param('courseId') courseId: string,
   //   @AnyValidBody() createExerciseDto: CreateExerciseDto,
@@ -45,7 +45,7 @@ export class ExercisesController {
   // }
 
   @Post(':exerciseId')
-  @Roles(Role.USER)
+  @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
   createWithId(
     @Param('courseId') courseId: string,
     @Param('exerciseId') exerciseId: string,
@@ -60,7 +60,7 @@ export class ExercisesController {
   }
 
   @Patch(':exerciseId')
-  @Roles(Role.USER)
+  @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   async patch(
     @Param('courseId') courseId: string,
@@ -73,7 +73,7 @@ export class ExercisesController {
 
   @Get('/:exerciseId/score')
   @UseNotFoundInterceptor()
-  @Roles(Role.USER)
+  @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
   getScore(
     @Param('courseId') courseId: string,
     @Param('exerciseId') exerciseId: string,
