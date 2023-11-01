@@ -46,10 +46,12 @@ export class ExperimentMerger {
           : (updatedExp.modes.testMode.enabled = false);
         return updatedExp;
       }
-      const exerciseModePlayTimes = updatedExp.modes.excerciseMode.enabled
-        ? this._Score?.scoreHistory?.filter((ex) => ex.mode === 'exercise')
-        : undefined;
-      if (exerciseModePlayTimes?.length < updatedExp?.exercisePlayTImes) {
+      const exerciseModePlayTimes =
+        this._Score?.scoreHistory?.filter((ex) => ex.mode === 'exercise') ?? [];
+      if (
+        exerciseModePlayTimes?.length < updatedExp?.exercisePlayTImes &&
+        updatedExp.modes.excerciseMode.enabled
+      ) {
         updatedExp.modes.testMode.enabled = false;
         updatedExp.modes.viewOnlyMode.enabled = false;
         return updatedExp;
