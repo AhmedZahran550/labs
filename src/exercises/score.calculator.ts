@@ -679,15 +679,22 @@ export class ScoreCalculator {
         this.application.duration +
         this.scientificThinking.duration +
         this.dataAnalysis.duration;
-      if (duration <= estimatedTime * 1.3) {
-        TimePercentage =
-          100 - (this.course?.timeRef?.timeManagementDrops?.firstDrop ?? 0);
-      } else if (duration <= estimatedTime * 1.6) {
-        TimePercentage =
-          100 - (this.course?.timeRef?.timeManagementDrops?.secondDrop ?? 40);
-      } else if (duration <= estimatedTime * 1.9) {
-        TimePercentage =
-          100 - (this.course?.timeRef?.timeManagementDrops?.thirdDrop ?? 60);
+      switch (true) {
+        case duration <= estimatedTime:
+          TimePercentage = 100;
+          break;
+        case duration <= estimatedTime * 1.3:
+          TimePercentage =
+            100 - (this.course?.timeRef?.timeManagementDrops?.firstDrop ?? 0);
+          break;
+        case duration <= estimatedTime * 1.6:
+          TimePercentage =
+            100 - (this.course?.timeRef?.timeManagementDrops?.secondDrop ?? 40);
+          break;
+        case duration <= estimatedTime * 1.9:
+          TimePercentage =
+            100 - (this.course?.timeRef?.timeManagementDrops?.thirdDrop ?? 60);
+          break;
       }
       const marks = (TimePercentage / 100) * this.WEIGHTS.TIME_MANAGEMENT;
       const percentage =
