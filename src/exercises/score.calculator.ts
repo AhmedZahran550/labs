@@ -675,10 +675,11 @@ export class ScoreCalculator {
       const estimatedTime =
         this.Lab?.metadata?.timeRef?.estimatedTimeInMinutes ?? 15;
       const duration =
-        this.technicalSkills.duration +
-        this.application.duration +
-        this.scientificThinking.duration +
-        this.dataAnalysis.duration;
+        (this.technicalSkills.duration +
+          this.application.duration +
+          this.scientificThinking.duration +
+          this.dataAnalysis.duration) /
+        60;
       switch (true) {
         case duration <= estimatedTime:
           TimePercentage = 100;
@@ -704,7 +705,7 @@ export class ScoreCalculator {
         marks,
         percentage: this.roundPercentage(percentage * 100),
         showBadge: percentage * 100 >= BADGE__PERCENTAGE,
-        duration: duration / 60,
+        duration: duration * 60,
         weight: this.WEIGHTS.TIME_MANAGEMENT,
       };
     } catch (error) {
