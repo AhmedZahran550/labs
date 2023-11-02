@@ -39,9 +39,11 @@ export class ExperimentMerger {
         !updatedExp.modes.virtualMode.enabled
       ) {
         updatedExp.modes.viewOnlyMode.enabled = true;
+        const Playtimes =
+          this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test')
+            ?.length ?? 0;
         updatedExp.modes.testMode.enabled &&
-        this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test')?.length <
-          updatedExp?.testModeCondition?.timesToPlay
+        Playtimes < updatedExp?.testModeCondition?.timesToPlay
           ? (updatedExp.modes.viewOnlyMode.enabled = false)
           : (updatedExp.modes.testMode.enabled = false);
         return updatedExp;
