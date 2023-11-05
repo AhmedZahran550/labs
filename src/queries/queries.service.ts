@@ -1,9 +1,8 @@
 import { APIOptions } from '@common/api.options';
 import { FirestoreService } from '@common/firestore.service';
 import { Inject, Injectable } from '@nestjs/common';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 
-import { Cache } from 'cache-manager';
 import { CreateQueryDto } from './dto/create-query.dto';
 import { UpdateQueryDto } from './dto/update-query.dto';
 
@@ -14,7 +13,7 @@ export class QueriesService extends FirestoreService<
   CreateQueryDto,
   UpdateQueryDto
 > {
-  constructor(@Inject(CACHE_MANAGER) cacheManager: Cache) {
+  constructor(@Inject(CACHE_MANAGER) cacheManager: CacheStore) {
     super(QUERIES, cacheManager);
   }
 
@@ -23,7 +22,7 @@ export class QueriesService extends FirestoreService<
       ...options,
       cache: {
         enabled: true,
-        ttlInMillis: QUERIES_CACHE_TTL,
+        ttlInSec: QUERIES_CACHE_TTL,
       },
     });
     return queries;

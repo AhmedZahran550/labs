@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
-import { Cache } from 'cache-manager';
+import { CacheStore } from '@nestjs/cache-manager';
+
 import {
   CollectionReference,
   DocumentData,
@@ -11,22 +12,22 @@ import { APIOptions } from './api.options';
 import { paginateFirestore } from './paging/firebase.paging';
 import { PageDto } from './paging/page.dto';
 
-const DEFAULT_CACHE_TTL = 1000 * 60 * 5;
+const DEFAULT_CACHE_TTL = 60 * 60; // Time-to-live in seconds (1 h)
 
 export class FirestoreService<T, R = T> {
   collection: CollectionReference<DocumentData>;
-
+  TTL = process.env.CACHE_STORE === 'redis'?{ ttl: DEFAULT_CACHE_TTL }:DEFAULT_CACHE_TTL*1000;
   constructor(
     public readonly collectionName: string,
-    private readonly cacheManager?: Cache,
+    private readonly cacheManager?: CacheStore,
   ) {
     this.collection = firestore.collection(collectionName);
   }
-
+  
   async findAll(options?: APIOptions) {
-    if (!!options?.cache?.enabled) {
+    if (!!this.cacheManager) {
       const cachedItems = await this.cacheManager.get(
-        options.cache.key ?? this.collectionName,
+        options?.cache?.key ?? this.collectionName,
       );
       if (cachedItems) {
         return cachedItems as T[];
@@ -40,11 +41,11 @@ export class FirestoreService<T, R = T> {
       items = snapshot.docs.map(this.mapper, this);
     }
 
-    options?.cache?.enabled &&
+    !!this.cacheManager &&
       (await this.cacheManager.set(
-        options.cache.key ?? this.collectionName,
+        options?.cache?.key ?? this.collectionName,
         items,
-        options.cache.ttlInMillis ?? DEFAULT_CACHE_TTL,
+        this.TTL
       ));
     return items;
   }
@@ -68,7 +69,6 @@ export class FirestoreService<T, R = T> {
     const timestamp = Timestamp.now();
     const doc = await this.collection.add({ ...serializedObj, timestamp });
     !!this.cacheManager &&
-      !!options?.cache?.enabled &&
       (await this.cacheManager.del(this.collectionName));
     return { ...createDto, id: doc.id } as T;
   }
@@ -80,7 +80,6 @@ export class FirestoreService<T, R = T> {
       : createDto;
     await this.collection.doc(id).set({ ...serializedObj, timestamp });
     !!this.cacheManager &&
-      !!options?.cache?.enabled &&
       (await this.cacheManager?.del(this.collectionName));
     return { ...createDto, id, timestamp } as T;
   }
@@ -90,9 +89,12 @@ export class FirestoreService<T, R = T> {
       if ((updateDto as any).timestamp) {
         delete (updateDto as any).timestamp;
       }
-      return await this.collection
+     const updated = await this.collection
         .doc(id)
         .update(JSON.parse(JSON.stringify(updateDto)));
+        !!this.cacheManager &&
+      (await this.cacheManager.del(this.collectionName));
+      return updated
     } catch (error) {
       if (error.code === 5) {
         throw new NotFoundException('Resource not found');

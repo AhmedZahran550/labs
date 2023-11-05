@@ -3,6 +3,7 @@ import { LoggingInterceptor } from '@interceptors/logger.interceptor';
 import { LoggerMiddleware } from '@middlewares/logger.middleware';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import { CacheModule } from '@nestjs/cache-manager';
+import { redisStore } from 'cache-manager-redis-store';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
@@ -27,14 +28,13 @@ import { QueriesModule } from './queries/queries.module';
 import { ReportsModule } from './reports/reports.module';
 import { ScoresModule } from './scores/scores.module';
 import { SessionsModule } from './sessions/sessions.module';
+import { cacheAsyncOptions } from './common/cacheManager';
 
 @Module({
   controllers: [AppController],
   imports: [
     ConfigModule.forRoot(),
-    CacheModule.register({
-      isGlobal: true,
-    }),
+    CacheModule.registerAsync(cacheAsyncOptions),
     CommonModule,
     AuthModule,
     UsersModule,

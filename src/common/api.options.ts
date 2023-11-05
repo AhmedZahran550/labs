@@ -49,7 +49,7 @@ export class APIOptions {
   @IsOptional()
   cache?: {
     enabled: boolean;
-    ttlInMillis?: number; // 0 means no expiration
+    ttlInSec?: number; // 0 means no expiration
     max?: number;
     key?: string; // default to collection name
   };
