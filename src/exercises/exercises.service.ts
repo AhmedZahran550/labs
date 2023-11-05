@@ -66,23 +66,8 @@ export class ExercisesService extends FirestoreService<
           name: lab?.name,
         },
       };
-      const scoreHistoryItem: ScoreHistory = {
-        exerciseId: id,
-        totalScore: calc?.totalScore?.percentage,
-        application: calc?.application?.percentage,
-        codingSkills: calc?.codingSkills?.percentage,
-        dataAnalysis: calc?.dataAnalysis?.percentage,
-        exploration: calc?.exploration?.percentage,
-        scientificThinking: calc?.scientificThinking?.percentage,
-        technicalSkills: calc?.technicalSkills?.percentage,
-        timeDiscipline: calc?.timeDiscipline?.percentage,
-        timeManagement: calc?.timeManagement?.percentage,
-        duration: calc?.totalScore.duration,
-        timestamp: (newDto as any).timestamp,
-        mode: newDto.mode,
-      };
       if (score) {
-        this.scoresService.updateScore(scoreDto, scoreHistoryItem, score);
+        this.scoresService.updateScore(scoreDto, calc, score);
       } else {
         this.scoresService.setScore(
           scoreId,
@@ -90,7 +75,7 @@ export class ExercisesService extends FirestoreService<
             ...scoreDto,
             sessionId: createExerciseDto.sessionId,
           } as CreateScoreDto,
-          scoreHistoryItem,
+          { ...calc, timestamp: (newDto as any).timestamp },
         );
       }
     } catch (error) {
@@ -103,32 +88,21 @@ export class ExercisesService extends FirestoreService<
     try {
       const result = await super.update(id, exerciseDto);
       const updatedDto = await super.findOne(id);
-      const course = await this._CoursesService.findOne(updatedDto?.courseId);
-      const lab = await this._CourseLabsService.findOne(
-        updatedDto?.courseId,
-        updatedDto?.experimentId,
-      );
+      const [course, lab] = await Promise.all([
+        await this._CoursesService.findOne(updatedDto?.courseId),
+        await this._CourseLabsService.findOne(
+          updatedDto?.courseId,
+          updatedDto?.experimentId,
+        ),
+      ]);
       const calc = new ScoreCalculator(updatedDto, lab, course).score;
-      const scoreId = `${updatedDto.experimentId}:${updatedDto.courseId}:${
-        (updatedDto as any)?.user?.id
-      }`;
+      const scoreId = `${updatedDto.experimentId}:${updatedDto.courseId}:${(
+        updatedDto as any
+      )?.user?.id}`;
       const scoreDto = calc;
       const score = await this.scoresService.findOne(scoreId);
-      const scoreHistoryItem: ScoreHistory = {
-        exerciseId: id,
-        totalScore: calc?.totalScore?.percentage,
-        application: calc?.application?.percentage,
-        codingSkills: calc?.codingSkills?.percentage,
-        dataAnalysis: calc?.dataAnalysis?.percentage,
-        exploration: calc?.exploration?.percentage,
-        scientificThinking: calc?.scientificThinking?.percentage,
-        technicalSkills: calc?.technicalSkills?.percentage,
-        timeDiscipline: calc?.timeDiscipline?.percentage,
-        timeManagement: calc?.timeManagement?.percentage,
-        duration: calc?.totalScore.duration,
-        mode: updatedDto.mode,
-      };
-      this.scoresService.updateScore(scoreDto, scoreHistoryItem, score);
+
+      this.scoresService.updateScore(scoreDto, calc, score);
       return result;
     } catch (error) {
       console.error(error);
@@ -137,14 +111,16 @@ export class ExercisesService extends FirestoreService<
 
   async getScore(excerciseId: string) {
     const excercise = await this.findOne(excerciseId);
-    const lab = excercise && await this._CourseLabsService.findOne(
-      excercise?.courseId,
-      excercise?.experimentId,
-    );
-    if (excercise && lab ) {
-      const course =  await this._CoursesService.findOne(excercise?.courseId);
+    const lab =
+      excercise &&
+      (await this._CourseLabsService.findOne(
+        excercise?.courseId,
+        excercise?.experimentId,
+      ));
+    if (excercise && lab) {
+      const course = await this._CoursesService.findOne(excercise?.courseId);
       const calculator = new ScoreCalculator(excercise, lab, course);
       return calculator.score;
-    }else throw new NotFoundException()
+    } else throw new NotFoundException();
   }
 }

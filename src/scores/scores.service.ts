@@ -16,13 +16,24 @@ export class ScoresService extends FirestoreService<
   constructor() {
     super(SCORES);
   }
-  async setScore(
-    id: string,
-    createDto: CreateScoreDto,
-    scoreHistoryItem: ScoreHistory,
-  ) {
+  async setScore(id: string, createDto: CreateScoreDto, calcScore: any) {
     const timestamp = Timestamp.now();
     const serializedObj = JSON.parse(JSON.stringify(createDto));
+    const scoreHistoryItem: ScoreHistory = {
+      exerciseId: calcScore?.exercise?.id,
+      totalScore: calcScore?.totalScore?.percentage,
+      application: calcScore?.application?.percentage,
+      codingSkills: calcScore?.codingSkills?.percentage,
+      dataAnalysis: calcScore?.dataAnalysis?.percentage,
+      exploration: calcScore?.exploration?.percentage,
+      scientificThinking: calcScore?.scientificThinking?.percentage,
+      technicalSkills: calcScore?.technicalSkills?.percentage,
+      timeDiscipline: calcScore?.timeDiscipline?.percentage,
+      timeManagement: calcScore?.timeManagement?.percentage,
+      duration: calcScore?.totalScore.duration,
+      timestamp: calcScore?.timestamp,
+      mode: calcScore?.exercise?.mode,
+    };
     await this.collection.doc(id).set({
       ...serializedObj,
       scoreHistory: FieldValue.arrayUnion({
@@ -35,13 +46,27 @@ export class ScoresService extends FirestoreService<
 
   async updateScore(
     updateDto: UpdateScoreDto,
-    scoreHistoryItem: ScoreHistory,
-    score?: CreateScoreDto,
-    ) {
+    calcScore: any,
+    score: CreateScoreDto,
+  ) {
     try {
       if ((updateDto as any).timestamp) {
         delete (updateDto as any).timestamp;
       }
+      const scoreHistoryItem: ScoreHistory = {
+        exerciseId: calcScore?.exercise?.id,
+        totalScore: calcScore?.totalScore?.percentage,
+        application: calcScore?.application?.percentage,
+        codingSkills: calcScore?.codingSkills?.percentage,
+        dataAnalysis: calcScore?.dataAnalysis?.percentage,
+        exploration: calcScore?.exploration?.percentage,
+        scientificThinking: calcScore?.scientificThinking?.percentage,
+        technicalSkills: calcScore?.technicalSkills?.percentage,
+        timeDiscipline: calcScore?.timeDiscipline?.percentage,
+        timeManagement: calcScore?.timeManagement?.percentage,
+        duration: calcScore?.totalScore.duration,
+        mode: calcScore?.exercise?.mode,
+      };
       const serializedObj = JSON.parse(JSON.stringify(updateDto));
       const index = score?.scoreHistory?.findIndex(
         (s) => s.exerciseId === scoreHistoryItem.exerciseId,

@@ -96,12 +96,15 @@ export class ExperimentsService {
     try {
       const expDoc = await this.collection.doc(id).get();
       if (expDoc.exists) {
-        const lab = options.courseId
-          ? await this.courseLabsService.findOne(options?.courseId, id)
-          : undefined;
-        const score = await this.scoresService.findOne(
-          `${id}:${options?.courseId}:${user?.id}`,
-        );
+        const [lab, score] = options.courseId
+          ? await Promise.all([
+              await this.courseLabsService.findOne(options?.courseId, id),
+              await this.scoresService.findOne(
+                `${id}:${options?.courseId}:${user?.id}`,
+              ),
+            ])
+          :[];
+
         const exp = this.mapper(expDoc, lab);
         let updatedExp = await this.updateExpWithCustOptions(exp, user);
         updatedExp = await this.updateExpWithCourseOptions(
@@ -119,7 +122,6 @@ export class ExperimentsService {
         return updatedExp;
       }
     } catch (error) {
-      console.error(error);
       throw error;
     }
   }
@@ -150,8 +152,8 @@ export class ExperimentsService {
     const metaResistors = exp.metadata?.resistors;
     if (metaResistors) {
       if (metaResistors.type === 'fixed') {
-        newResistors = resistors?.filter((r) =>
-          metaResistors.items?.map((i) => i.id).includes(r.id),
+        newResistors = resistors?.filter(
+          (r) => metaResistors.items?.map((i) => i.id).includes(r.id),
         );
       } else {
         const randomResistors = resistors
@@ -167,8 +169,8 @@ export class ExperimentsService {
     const metaCapacitors = exp.metadata?.capacitors;
     if (metaCapacitors) {
       if (metaCapacitors.type === 'fixed') {
-        newCapacitors = capacitors?.filter((r) =>
-          metaCapacitors.items?.map((i) => i.id).includes(r.id),
+        newCapacitors = capacitors?.filter(
+          (r) => metaCapacitors.items?.map((i) => i.id).includes(r.id),
         );
       } else {
         const randomCapacitors = capacitors
@@ -193,7 +195,7 @@ export class ExperimentsService {
     if (userInput) {
       exp.userInput = userInput;
     }
-    const components = exp.componentsKeys.map((component) => ({
+    const components = exp?.componentsKeys?.map((component) => ({
       ...component,
       image: {
         url: `${process.env.GC_STORAGE_URL_ROOT}/images/components/${component.key}.png`,
