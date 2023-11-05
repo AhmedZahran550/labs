@@ -47,6 +47,6 @@ export class SurveysController {
   @Post(':id/answers')
   @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
   addAnswers(@Param('id') id: string, @Body() answersDto: CreateAnswersDto) {
-    return this.surveysService.set(id, answersDto);
+    return this.surveysService.set(id, answersDto,{serializeObject:true});
   }
 }
