@@ -1,17 +1,18 @@
 import { FirestoreService } from '@common/firestore.service';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { CreateRequest } from 'firebase-admin/auth';
 import { DocumentData, DocumentSnapshot } from 'firebase-admin/firestore';
 import { User } from 'src/auth/entities/user.entity';
 import { mapError } from '../common/firebaseErrors';
 import { Timestamp, auth, firestore } from '../firebase';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 
 const USERS = 'users';
 @Injectable()
 export class UsersService extends FirestoreService<User> {
-  constructor() {
-    super(USERS);
+  constructor(@Inject(CACHE_MANAGER) cacheManager: CacheStore) {
+    super(USERS,cacheManager);
   }
   collection = firestore.collection(USERS);
 

@@ -121,6 +121,6 @@ export class ExercisesService extends FirestoreService<
       const course = await this._CoursesService.findOne(excercise?.courseId);
       const calculator = new ScoreCalculator(excercise, lab, course);
       return calculator.score;
-    } else throw new NotFoundException();
+    } else throw new NotFoundException("ٌResources Not Found");
   }
 }
