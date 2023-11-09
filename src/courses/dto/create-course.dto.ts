@@ -80,7 +80,7 @@ class TestModeCondition {
 }
 export class ExperimentOptions extends Experiment {
   @IsNumber()
-  exercisePlayTImes: number;
+  exercisePlayTimes: number;
   @IsOptional()
   @ValidateNested({ each: true })
   @Type(() => TestModeCondition)

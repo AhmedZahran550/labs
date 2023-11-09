@@ -51,7 +51,7 @@ export class ExperimentMerger {
       const exerciseModePlayTimes =
         this._Score?.scoreHistory?.filter((ex) => ex.mode === 'exercise') ?? [];
       if (
-        exerciseModePlayTimes?.length < updatedExp?.exercisePlayTImes &&
+        exerciseModePlayTimes?.length < updatedExp?.exercisePlayTimes &&
         updatedExp.modes.excerciseMode.enabled
       ) {
         updatedExp.modes.testMode.enabled = false;
