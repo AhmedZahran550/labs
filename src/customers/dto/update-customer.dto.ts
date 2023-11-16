@@ -5,5 +5,5 @@ import { CreateCustomerDto } from './create-customer.dto';
 export class UpdateCustomerDto extends PartialType(CreateCustomerDto) {
   @IsOptional()
   @IsObject()
-  experiment: any;
+  experiment?: any;
 }

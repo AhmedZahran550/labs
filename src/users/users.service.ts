@@ -1,26 +1,54 @@
 import { FirestoreService } from '@common/firestore.service';
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { CreateRequest } from 'firebase-admin/auth';
-import { DocumentData, DocumentSnapshot } from 'firebase-admin/firestore';
+import {
+  DocumentData,
+  DocumentSnapshot,
+  FieldValue,
+} from 'firebase-admin/firestore';
 import { User } from 'src/auth/entities/user.entity';
 import { mapError } from '../common/firebaseErrors';
 import { Timestamp, auth, firestore } from '../firebase';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
+import { CustomersService } from '../customers/customers.service';
 
 const USERS = 'users';
 @Injectable()
 export class UsersService extends FirestoreService<User> {
-  constructor(@Inject(CACHE_MANAGER) cacheManager: CacheStore) {
-    super(USERS,cacheManager);
+  constructor(
+    @Inject(CACHE_MANAGER) cacheManager: CacheStore,
+    private customerService: CustomersService,
+  ) {
+    super(USERS, cacheManager);
   }
   collection = firestore.collection(USERS);
 
   async create(user: User): Promise<User> {
-    const properties = this.getRequestProperties(user);
-    const record = await auth.createUser(properties);
-    user.showPrivacyApproval = true;
-    return this.set(record.uid, user);
+    try {
+      if (user?.customer?.id) {
+        const customer = await this.customerService.findOne(user?.customer?.id);
+        if (customer.usersIds?.length >= customer.maxUsers)
+          throw new ForbiddenException(
+            ' Unable to add a new user.Maximum user limit reached',
+          );
+      }
+      const properties = this.getRequestProperties(user);
+      const record = await auth.createUser(properties);
+      user.showPrivacyApproval = true;
+      return this.set(record.uid, user);
+    } catch (error) {
+      if (error.code?.includes('auth/')) {
+        throw new BadRequestException(error.message, error.code);
+      }
+      throw error;
+    }
   }
 
   async set(id: string, createUserDto: User): Promise<User> {
@@ -59,6 +87,11 @@ export class UsersService extends FirestoreService<User> {
         (newUser.policies = JSON.parse(JSON.stringify(createUserDto.policies)));
       delete newUser.password;
       await super.set(record.uid, newUser);
+      if (createUserDto.customer?.id) {
+        this.customerService.update(createUserDto.customer?.id, {
+          usersIds: FieldValue.arrayUnion(id) as any,
+        });
+      }
       return newUser;
     } catch (error) {
       if (error.code?.includes('auth/')) {
@@ -71,8 +104,13 @@ export class UsersService extends FirestoreService<User> {
   async deleteAccount(id: string) {
     const properties: CreateRequest = {};
     properties.disabled = true;
-    await auth.updateUser(id, properties);
+    const user = await auth.updateUser(id, properties);
     await this.collection.doc(id).update({ disabled: true });
+    if (user.customClaims?.profile?.customer?.id) {
+      this.customerService.update(user.customClaims?.profile?.customer?.id, {
+        usersIds: FieldValue.arrayRemove(id) as any,
+      });
+    }
   }
 
   async update(id: string, userDto: UpdateUserDto) {

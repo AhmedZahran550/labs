@@ -100,14 +100,15 @@ export class FirestoreService<T, R = T> {
     return { ...createDto, id, timestamp } as T;
   }
 
-  async update(id: string, updateDto: R) {
+  async update(id: string, updateDto: R, options?: APIOptions) {
     try {
       if ((updateDto as any).timestamp) {
         delete (updateDto as any).timestamp;
       }
-      const updated = await this.collection
-        .doc(id)
-        .update(JSON.parse(JSON.stringify(updateDto)));
+      const serializedObj = options?.serializeObject
+        ? JSON.parse(JSON.stringify(updateDto))
+        : updateDto;
+      const updated = await this.collection.doc(id).update(serializedObj);
       !!this.cacheManager && (await this.cacheManager.del(this.collectionName));
       return updated;
     } catch (error) {

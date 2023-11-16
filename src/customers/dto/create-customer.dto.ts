@@ -15,15 +15,20 @@ export class CreateCustomerDto {
   id: string;
   @IsString()
   name: string;
-
   experiment: Partial<Experiment>;
-
+  @IsString()
   vCode: string;
-
   @ValidateNested({ each: true })
   @Type(() => PartialType(Experiment))
   experimentOptions?: Partial<Experiment>;
 
+  @IsArray()
+  @IsOptional()
+  usersIds:string[];
+  @IsNumber()
   maxConcurrentUsers: number;
-  concurrentUsers: string[];
+  @IsNumber()
+  maxUsers: number;
+  @IsBoolean()
+  allowConcurrentLogin: Boolean = false;
 }
