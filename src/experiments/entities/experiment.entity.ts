@@ -58,6 +58,41 @@ export class AccessibilityDto {
   @Type(() => VoiceCommand)
   voiceCommand?: VoiceCommand;
 }
+export class PostAnswer {
+  @IsString()
+  @IsOptional()
+  en: string;
+  @IsString()
+  @IsOptional()
+  ar: string;
+  @IsBoolean()
+  correct: boolean;
+  @IsObject()
+  text: {
+    ar: string;
+    en: string;
+  };
+}
+export class PostQuizQuestion {
+  @IsString()
+  expId: string;
+  @IsObject()
+  text: {
+    ar: string;
+    en: string;
+  };
+  @IsObject()
+  @IsOptional()
+  user: {
+    id: string;
+  };
+  @IsString()
+  questionType: string;
+  @IsArray()
+  @ValidateNested()
+  @Type(() => PostAnswer)
+  answers: PostAnswer[];
+}
 export class Experiment {
   id: string;
   code: string;
@@ -139,10 +174,10 @@ export class Experiment {
   };
   postQuiz: {
     graph: PostGraph;
-    observation: PostQuiz;
-    conclusion: PostQuiz;
+    observation: PostQuizQuestion;
+    conclusion: PostQuizQuestion;
   };
-@IsObject()
+  @IsObject()
   modes: {
     viewOnlyMode: {
       enabled: boolean;
@@ -165,8 +200,8 @@ export class Experiment {
   ads?: AdsObj;
   @ValidateNested({ each: true })
   @Type(() => AccessibilityDto)
-  accessibility?:AccessibilityDto;
-  
+  accessibility?: AccessibilityDto;
+
   codingSkills?: boolean;
   @IsObject()
   programming?: any;
@@ -203,17 +238,6 @@ export interface Question {
   questionAr: string;
 }
 interface Answer {
-  en: string;
-  ar: string;
-  correct: boolean;
-}
-
-export interface PostQuiz {
-  questionAr: string;
-  questionEn: string;
-  answers: PostAnswer[];
-}
-export interface PostAnswer {
   en: string;
   ar: string;
   correct: boolean;

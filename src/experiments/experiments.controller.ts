@@ -25,7 +25,7 @@ export class ExperimentsController {
   constructor(private readonly experimentsService: ExperimentsService) {}
 
   @Get(':id')
-  @Roles(Role.LEARNER, Role.USER)
+  @Roles(Role.LEARNER, Role.ADMIN, Role.INSTRUCTOR)
   @UseNotFoundInterceptor()
   findOne(
     @Param('id') id: string,

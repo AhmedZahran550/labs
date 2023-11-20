@@ -6,11 +6,13 @@ import { StepsController } from './steps.controller';
 import { StepsService } from './steps.service';
 import { CoursesModule } from 'src/courses/courses.module';
 import { ScoresModule } from './../scores/scores.module';
+import { PostquizController } from './postquiz.controller';
+import { PostquizService } from './postquiz.service';
 
 @Module({
   imports: [CustomersModule, forwardRef(() => CoursesModule), ScoresModule],
-  controllers: [StepsController, ExperimentsController],
-  providers: [ExperimentsService, StepsService],
+  controllers: [StepsController, ExperimentsController,PostquizController],
+  providers: [ExperimentsService, StepsService,PostquizService],
   exports: [ExperimentsService],
 })
 export class ExperimentsModule {}

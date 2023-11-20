@@ -25,7 +25,7 @@ export class ClientsController {
   }
 
   @Get(':id')
-  @Roles(Role.USER, Role.LEARNER)
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER)
   findOne(@Param('id') id: string) {
     return this.clientsService.findOne(id);
   }

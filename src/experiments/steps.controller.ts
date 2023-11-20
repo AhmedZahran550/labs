@@ -33,7 +33,7 @@ export class StepsController {
   }
 
   @Get()
-  @Roles(Role.LEARNER, Role.USER)
+  @Roles(Role.LEARNER, Role.ADMIN, Role.INSTRUCTOR)
   async findAll(@Param('id') expId: string, @Query('mode') mode: string) {
     return await this.stepsService.findAll(expId, mode);
   }
