@@ -29,6 +29,8 @@ import { ReportsModule } from './reports/reports.module';
 import { ScoresModule } from './scores/scores.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { cacheAsyncOptions } from './common/cacheManager';
+import { KitsModule } from './kits/kits.module';
+import { KitActivationsModule } from './kit-activations/kit-activations.module';
 
 @Module({
   controllers: [AppController],
@@ -64,6 +66,8 @@ import { cacheAsyncOptions } from './common/cacheManager';
     ComponentsModule,
     ContentModule,
     SessionsModule,
+    KitsModule,
+    KitActivationsModule,
   ],
   providers: [
     {

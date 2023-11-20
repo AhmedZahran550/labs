@@ -156,14 +156,14 @@ export class FirestoreService<T, R = T> {
   private getCollection(options?: APIOptions) {
     if (!options || !options.filters || options.filters.length === 0)
       return this.collection;
-    let coll;
+    let coll: CollectionReference<DocumentData> = this.collection;
     for (let index = 0; index < options.filters.length; index++) {
       const filter = options.filters[index];
-      coll = this.collection.where(
+      coll = coll.where(
         filter.field,
         filter.operation ?? '==',
         filter.value,
-      );
+      )as CollectionReference<DocumentData>;
     }
     return coll as CollectionReference<DocumentData>;
   }
