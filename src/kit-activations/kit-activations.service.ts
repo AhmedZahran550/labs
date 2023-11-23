@@ -27,7 +27,7 @@ export class KitActivationsService extends FirestoreService<
   async activate(createDto: Omit<ActivationBody, 'id'>, user: User) {
     const [kit] = await this.kitsService.findAll({
       filters: [
-        { field: 'customer.id', value: user?.customer?.id },
+        // { field: 'customer.id', value: user?.customer?.id },
         { field: 'code', value: createDto.code },
       ],
     });
