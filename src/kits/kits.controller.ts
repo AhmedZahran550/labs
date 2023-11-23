@@ -15,6 +15,11 @@ export class KitsController {
     return this.kitsService.create(createKitDto);
   }
 
+  @Post("bulk")
+  addBulk(@Body() kits: CreateKitDto[]) {
+    return this.kitsService.addBulk(kits);
+  }
+
   @Get()
   findAll() {
     return this.kitsService.findAll();

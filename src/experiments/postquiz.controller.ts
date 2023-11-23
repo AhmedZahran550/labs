@@ -11,7 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { Role } from '../auth/auth.model';
-import { Roles } from '../auth/decorator';
+import { AuthUser, Roles } from '../auth/decorator';
 import { PostquizService } from './postquiz.service';
 import { PostQuizQuestion } from './entities/experiment.entity';
 
@@ -20,10 +20,11 @@ import { PostQuizQuestion } from './entities/experiment.entity';
 export class PostquizController {
   constructor(private readonly postquizService: PostquizService) {}
 
-
   @Get()
   @Roles(Role.LEARNER, Role.ADMIN, Role.INSTRUCTOR)
-  async findAll(@Param('id') expId: string) {
+  async findAll(
+    @Param('id') expId: string
+  ) {
     return await this.postquizService.findAll(expId);
   }
 
@@ -36,7 +37,4 @@ export class PostquizController {
   addBulk(@Param('id') expId: string, @Body() questions: PostQuizQuestion[]) {
     return this.postquizService.addBulk(expId, questions);
   }
-
-
-
 }

@@ -1,14 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { mapError } from '../common/firebaseErrors';
 import { firestore } from '../firebase';
 import { PostQuizQuestion } from './entities/experiment.entity';
+import { DocumentData, DocumentSnapshot } from 'firebase-admin/firestore';
+import { CourseLabPostQuizService } from '../courses/course-lab-post-quiz/course-lab-post-quiz.service';
 
 const EXPERIEMENTS = 'experiments';
 const POSTQUIZ = 'postquiz';
 @Injectable()
 export class PostquizService {
   collection = firestore.collection(EXPERIEMENTS);
-
+  constructor() {}
   private getPostquizCollection(expId: string) {
     return this.collection.doc(expId).collection(POSTQUIZ);
   }
@@ -36,7 +37,11 @@ export class PostquizService {
     }
   }
 
-  async set(experimentId: string, questionId: string, question: PostQuizQuestion) {
+  async set(
+    experimentId: string,
+    questionId: string,
+    question: PostQuizQuestion,
+  ) {
     try {
       const postquizRef = this.getPostquizCollection(experimentId);
       postquizRef.doc(questionId).set(question);
@@ -45,17 +50,25 @@ export class PostquizService {
     }
   }
 
- 
-
   async findAll(experimentId: string) {
     const postquizRef = this.getPostquizCollection(experimentId);
     const snapshot = await postquizRef.get();
     if (!snapshot.empty) {
-      return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      return snapshot.docs.map(this.mapper);
     }
-    return [];
   }
 
-
   
+
+  private mapper(doc: DocumentSnapshot<DocumentData>) {
+    const obj = { ...doc.data(), id: doc.id };
+    if (doc.data().timestamp)
+      try {
+        (obj as any).createdAt = doc.data().timestamp.toDate();
+        delete (obj as any).timestamp;
+      } catch (error) {
+        console.warn('error while parsing timestamp in', doc.id);
+      }
+    return obj as any as PostQuizQuestion;
+  }
 }

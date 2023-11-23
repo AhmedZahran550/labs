@@ -1,10 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import {
   DocumentSnapshot,
-  QueryDocumentSnapshot,
 } from 'firebase-admin/firestore';
 import { firestore } from '../firebase';
-import { CourseLabDto } from './dto/create-CourseLab.dto';
 
 const COURSES = 'courses';
 const Labs = 'labs';
@@ -23,6 +21,8 @@ export class CourseLabsService {
       return this.mapper(doc as any);
     }
   }
+
+  
 
   private mapper(doc: DocumentSnapshot<any>) {
     const obj = { ...doc.data(), id: doc.id };

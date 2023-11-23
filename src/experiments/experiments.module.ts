@@ -13,6 +13,6 @@ import { PostquizService } from './postquiz.service';
   imports: [CustomersModule, forwardRef(() => CoursesModule), ScoresModule],
   controllers: [StepsController, ExperimentsController,PostquizController],
   providers: [ExperimentsService, StepsService,PostquizService],
-  exports: [ExperimentsService],
+  exports: [ExperimentsService,PostquizService],
 })
 export class ExperimentsModule {}

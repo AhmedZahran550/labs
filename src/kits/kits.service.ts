@@ -9,4 +9,14 @@ export class KitsService extends FirestoreService<CreateKitDto,UpdateKitDto> {
   constructor () {
     super(KITS)
   }
+  async addBulk(kits: CreateKitDto[]) {
+    try {
+      for (const kit of kits) {
+        await this.create(kit);
+      }
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
+  }
 }

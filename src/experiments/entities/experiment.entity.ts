@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsNumber,
   IsObject,
   IsOptional,
   IsString,
@@ -58,6 +59,12 @@ export class AccessibilityDto {
   @Type(() => VoiceCommand)
   voiceCommand?: VoiceCommand;
 }
+export class Point {
+  @IsNumber()
+  X: number;
+  @IsNumber()
+  Y: number;
+}
 export class PostAnswer {
   @IsString()
   @IsOptional()
@@ -68,10 +75,16 @@ export class PostAnswer {
   @IsBoolean()
   correct: boolean;
   @IsObject()
+  @IsOptional()
   text: {
     ar: string;
     en: string;
   };
+  @IsArray()
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => Point)
+  points: Point[];
 }
 export class PostQuizQuestion {
   @IsString()
@@ -83,11 +96,17 @@ export class PostQuizQuestion {
   };
   @IsObject()
   @IsOptional()
+  label: {
+    x: string;
+    y: string;
+  };
+  @IsObject()
+  @IsOptional()
   user: {
     id: string;
   };
   @IsString()
-  questionType: string;
+  questionType: 'graph' | 'mcq';
   @IsArray()
   @ValidateNested()
   @Type(() => PostAnswer)
@@ -243,10 +262,6 @@ interface Answer {
   correct: boolean;
 }
 
-export interface Point {
-  x: number;
-  y: number;
-}
 export interface Graph {
   points: Point[];
 }

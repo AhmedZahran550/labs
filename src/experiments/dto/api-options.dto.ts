@@ -1,4 +1,5 @@
-import { IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsOptional, IsString } from 'class-validator';
 
 export class ApiOptionsDto {
   @IsOptional()
@@ -12,4 +13,11 @@ export class ApiOptionsDto {
   @IsOptional()
   @IsString()
   courseId: string;
+
+  @Transform((params) => {
+    return params.value === 'true';
+  })
+  @IsOptional()
+  @IsBoolean()
+  unity: boolean;
 }
