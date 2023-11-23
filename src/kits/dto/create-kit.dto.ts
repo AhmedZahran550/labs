@@ -5,9 +5,7 @@ import {
   IsOptional,
   IsString,
   Length,
-  MIN,
-  Max,
-  Min,
+ 
 } from 'class-validator';
 
 export class CreateKitDto {
