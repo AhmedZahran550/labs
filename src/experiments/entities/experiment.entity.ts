@@ -65,44 +65,49 @@ export class Point {
   @IsNumber()
   Y: number;
 }
+export class Localize {
+  @IsString()
+  @IsOptional()
+  ar?: string;
+  @IsString()
+  @IsOptional()
+  en?: string;
+}
 export class PostAnswer {
   @IsString()
   @IsOptional()
-  en: string;
+  en?: string;
   @IsString()
   @IsOptional()
-  ar: string;
+  ar?: string;
   @IsBoolean()
   correct: boolean;
   @IsObject()
-  @IsOptional()
-  text: {
-    ar: string;
-    en: string;
-  };
+  @ValidateNested()
+  @Type(() => Localize)
+  text: Localize;
   @IsArray()
   @IsOptional()
   @ValidateNested()
   @Type(() => Point)
-  points: Point[];
+  points?: Point[];
 }
 export class PostQuizQuestion {
   @IsString()
   expId: string;
   @IsObject()
-  text: {
-    ar: string;
-    en: string;
-  };
+  @ValidateNested()
+  @Type(() => Localize)
+  text: Localize;
   @IsObject()
   @IsOptional()
-  label: {
+  label?: {
     x: string;
     y: string;
   };
   @IsObject()
   @IsOptional()
-  user: {
+  user?: {
     id: string;
   };
   @IsString()
