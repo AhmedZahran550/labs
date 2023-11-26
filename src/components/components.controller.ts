@@ -40,7 +40,7 @@ export class ComponentsController {
     @Param('id') id: string,
     @Body() updateComponentDto: UpdateComponentDto,
   ) {
-    return this.componentsService.update(id, updateComponentDto);
+    return this.componentsService.update(id, { ...updateComponentDto });
   }
 
   @Delete(':id')

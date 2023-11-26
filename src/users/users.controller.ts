@@ -40,7 +40,7 @@ export class UsersController {
   @Patch(':id')
   patch(@Param('id') userId: string, @Body() userDto: UpdateUserDto) {
     userDto.id = userId;
-    return this.usersService.update(userId, userDto);
+    return this.usersService.update(userId, { ...userDto });
   }
 
   @Patch(':id/profile')

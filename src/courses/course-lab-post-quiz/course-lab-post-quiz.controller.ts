@@ -63,12 +63,9 @@ export class CourseLabPostQuizController {
     @Param('id') id: string,
     @Body() updateCourseLabPostQuizDto: Partial<PostQuizQuestion>,
   ) {
-    return this.courseLabPostQuizService.update(
-      courseId,
-      labId,
-      id,
-      updateCourseLabPostQuizDto,
-    );
+    return this.courseLabPostQuizService.update(courseId, labId, id, {
+      ...updateCourseLabPostQuizDto,
+    });
   }
 
   @Delete(':id')

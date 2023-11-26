@@ -36,7 +36,7 @@ export class SurveysController {
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateSurveyDto: UpdateSurveyDto) {
-    return this.surveysService.update(id, updateSurveyDto);
+    return this.surveysService.update(id, { ...updateSurveyDto });
   }
 
   @Delete(':id')
@@ -47,6 +47,6 @@ export class SurveysController {
   @Post(':id/answers')
   @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
   addAnswers(@Param('id') id: string, @Body() answersDto: CreateAnswersDto) {
-    return this.surveysService.set(id, answersDto,{serializeObject:true});
+    return this.surveysService.set(id, answersDto, { serializeObject: true });
   }
 }

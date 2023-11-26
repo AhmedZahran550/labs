@@ -55,7 +55,7 @@ export class ExperimentsController {
     @AnyValidBody()
     updateExperimentDto: UpdateExperimentDto,
   ) {
-    await this.experimentsService.update(id, updateExperimentDto);
+    await this.experimentsService.update(id, { ...updateExperimentDto });
   }
 
   @Delete(':id')

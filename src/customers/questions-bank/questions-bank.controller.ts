@@ -60,11 +60,9 @@ export class QuestionsBankController {
     @Body() updateQuestionsBankDto: PostQuizQuestion,
   ) {
     this.checkAccess(customerId, user);
-    return this.questionsBankService.update(
-      customerId,
-      id,
-      updateQuestionsBankDto,
-    );
+    return this.questionsBankService.update(customerId, id, {
+      ...updateQuestionsBankDto,
+    });
   }
 
   @Roles(Role.ADMIN, Role.INSTRUCTOR)

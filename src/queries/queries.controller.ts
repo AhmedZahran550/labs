@@ -35,7 +35,7 @@ export class QueriesController {
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateQueryDto: UpdateQueryDto) {
-    return this.queriesService.update(id, updateQueryDto);
+    return this.queriesService.update(id, { ...updateQueryDto });
   }
 
   @Delete(':id')

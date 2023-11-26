@@ -36,7 +36,7 @@ export class DraftsController {
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateDraftDto: UpdateDraftDto) {
-    return this.draftsService.update(id, updateDraftDto);
+    return this.draftsService.update(id, { ...updateDraftDto });
   }
 
   @Delete(':id')

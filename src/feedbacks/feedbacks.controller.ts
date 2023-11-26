@@ -39,7 +39,7 @@ export class FeedbacksController {
     @Param('id') id: string,
     @Body() updateFeedbackDto: UpdateFeedbackDto,
   ) {
-    return this.feedbacksService.update(id, updateFeedbackDto);
+    return this.feedbacksService.update(id, { ...updateFeedbackDto });
   }
 
   @Delete(':id')

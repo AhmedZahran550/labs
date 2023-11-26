@@ -36,6 +36,6 @@ export class KitActivationsController {
     @Param('id') id: string,
     @Body() updateActivationDto: UpdateActivationDto,
   ) {
-    return this.kitActivationsService.update(id, updateActivationDto);
+    return this.kitActivationsService.update(id, { ...updateActivationDto });
   }
 }

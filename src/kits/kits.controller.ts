@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { KitsService } from './kits.service';
 import { CreateKitDto } from './dto/create-kit.dto';
 import { UpdateKitDto } from './dto/update-kit.dto';
@@ -15,7 +23,7 @@ export class KitsController {
     return this.kitsService.create(createKitDto);
   }
 
-  @Post("bulk")
+  @Post('bulk')
   addBulk(@Body() kits: CreateKitDto[]) {
     return this.kitsService.addBulk(kits);
   }
@@ -32,7 +40,7 @@ export class KitsController {
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateKitDto: UpdateKitDto) {
-    return this.kitsService.update(id, updateKitDto);
+    return this.kitsService.update(id, { ...updateKitDto });
   }
 
   @Delete(':id')
