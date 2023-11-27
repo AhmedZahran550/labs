@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ConflictException } from '@nestjs/common';
 import { firestore } from '../../firebase';
 import { PostQuizQuestion } from '../../experiments/entities/experiment.entity';
 import { mapError } from '../../common/firebaseErrors';
@@ -30,6 +30,12 @@ export class CourseLabPostQuizService {
     id?: string,
   ) {
     try {
+      if (labId !== question.expId) {
+        throw new ConflictException(
+          'the request conflicts with the current state of the resource.',
+          'Conflict',
+        );
+      }
       const postquizRef = this.getLabPostquizCollection(courseId, labId);
       const timestamp = Timestamp.now();
       const serialized = JSON.parse(JSON.stringify(question));
@@ -41,7 +47,6 @@ export class CourseLabPostQuizService {
       }
       return postquizRef.add({ ...serialized, timestamp });
     } catch (error) {
-      console.error(error);
       throw error;
     }
   }
@@ -55,6 +60,12 @@ export class CourseLabPostQuizService {
       const postquizRef = this.getLabPostquizCollection(courseId, labId);
       const timestamp = Timestamp.now();
       questions.map((question) => {
+        if (labId !== question.expId) {
+          throw new ConflictException(
+            'the request conflicts with the current state of the resource.',
+            'Conflict',
+          );
+        }
         const serialized = JSON.parse(JSON.stringify(question));
         const id = question.id;
         if (id) {
@@ -66,7 +77,6 @@ export class CourseLabPostQuizService {
         return postquizRef.add({ ...serialized, timestamp });
       });
     } catch (error) {
-      console.error(error);
       throw error;
     }
   }
