@@ -6,6 +6,7 @@ import { Timestamp } from 'src/firebase';
 import { DocumentData, DocumentSnapshot } from 'firebase-admin/firestore';
 import { ApiOptionsDto } from '../../experiments/dto/api-options.dto';
 import { PostquizService } from '../../experiments/postquiz.service';
+import { AddBulkPostquizDto } from './dto/create-labPostQuiz.dto';
 
 const COURSES = 'courses';
 const Labs = 'labs';
@@ -22,17 +23,54 @@ export class CourseLabPostQuizService {
       .collection(POSTQUIZ);
   }
 
-  async create(courseId: string, labId: string, question: PostQuizQuestion) {
+  async set(
+    courseId: string,
+    labId: string,
+    question: PostQuizQuestion,
+    id?: string,
+  ) {
     try {
       const postquizRef = this.getLabPostquizCollection(courseId, labId);
       const timestamp = Timestamp.now();
       const serialized = JSON.parse(JSON.stringify(question));
-      postquizRef.add({ ...serialized, timestamp });
+      if (id) {
+        delete question.id;
+        return postquizRef
+          .doc(id)
+          .set({ ...JSON.parse(JSON.stringify(question)), timestamp });
+      }
+      return postquizRef.add({ ...serialized, timestamp });
     } catch (error) {
       console.error(error);
       throw error;
     }
   }
+
+  async setBulk(
+    courseId: string,
+    labId: string,
+    questions: AddBulkPostquizDto['question'],
+  ) {
+    try {
+      const postquizRef = this.getLabPostquizCollection(courseId, labId);
+      const timestamp = Timestamp.now();
+      questions.map((question) => {
+        const serialized = JSON.parse(JSON.stringify(question));
+        const id = question.id;
+        if (id) {
+          delete question.id;
+          return postquizRef
+            .doc(id)
+            .set({ ...JSON.parse(JSON.stringify(question)), timestamp });
+        }
+        return postquizRef.add({ ...serialized, timestamp });
+      });
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
+  }
+
   async findAll(courseId: string, labId: string, options: ApiOptionsDto) {
     const postquizRef = this.getLabPostquizCollection(courseId, labId);
     let snapshot = await postquizRef.get();

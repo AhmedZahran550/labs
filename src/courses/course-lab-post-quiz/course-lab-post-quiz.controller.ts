@@ -8,6 +8,7 @@ import {
   Delete,
   Query,
   ForbiddenException,
+  ConflictException,
 } from '@nestjs/common';
 import { CourseLabPostQuizService } from './course-lab-post-quiz.service';
 import { Role } from '../../auth/auth.model';
@@ -15,6 +16,7 @@ import { AuthUser, Roles } from '../../auth/decorator';
 import { PostQuizQuestion } from '../../experiments/entities/experiment.entity';
 import { User } from '../../auth/entities/user.entity';
 import { ApiOptionsDto } from '../../experiments/dto/api-options.dto';
+import { AddBulkPostquizDto } from './dto/create-labPostQuiz.dto';
 
 @Controller('courses/:courseId/labs/:labId/postquiz')
 @Roles(Role.ADMIN, Role.INSTRUCTOR)
@@ -30,10 +32,25 @@ export class CourseLabPostQuizController {
     @Param('labId') labId: string,
     @Body() createCourseLabPostQuizDto: PostQuizQuestion,
   ) {
-    return this.courseLabPostQuizService.create(
+    return this.courseLabPostQuizService.set(
       courseId,
       labId,
       createCourseLabPostQuizDto,
+      createCourseLabPostQuizDto.id,
+    );
+  }
+
+  @Post("bulk")
+  addBulk(
+    @AuthUser() user: User,
+    @Param('courseId') courseId: string,
+    @Param('labId') labId: string,
+    @Body() postQuizQuestions: AddBulkPostquizDto,
+  ) {
+    return this.courseLabPostQuizService.setBulk(
+      courseId,
+      labId,
+      postQuizQuestions.question,
     );
   }
 
