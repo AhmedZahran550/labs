@@ -84,6 +84,7 @@ export class PostAnswer {
   correct: boolean;
   @IsObject()
   @ValidateNested()
+  @IsOptional()
   @Type(() => Localize)
   text: Localize;
   @IsArray()
@@ -93,6 +94,9 @@ export class PostAnswer {
   points?: Point[];
 }
 export class PostQuizQuestion {
+  @IsString()
+  @IsOptional()
+  id: string;
   @IsString()
   expId: string;
   @IsObject()
