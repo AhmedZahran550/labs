@@ -5,5 +5,5 @@ import { Type } from 'class-transformer';
 export class AddBulkPostquizDto {
   @IsArray()
   @Type(() => PostQuizQuestion)
-  question: PostQuizQuestion[];
+  data: PostQuizQuestion[];
 }

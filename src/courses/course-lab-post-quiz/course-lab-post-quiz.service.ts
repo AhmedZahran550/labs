@@ -54,7 +54,7 @@ export class CourseLabPostQuizService {
   async setBulk(
     courseId: string,
     labId: string,
-    questions: AddBulkPostquizDto['question'],
+    questions: AddBulkPostquizDto['data'],
   ) {
     try {
       const postquizRef = this.getLabPostquizCollection(courseId, labId);

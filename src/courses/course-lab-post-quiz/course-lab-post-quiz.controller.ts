@@ -49,7 +49,7 @@ export class CourseLabPostQuizController {
     return this.courseLabPostQuizService.setBulk(
       courseId,
       labId,
-      postQuizQuestions.question,
+      postQuizQuestions.data,
     );
   }
 
