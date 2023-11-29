@@ -13,7 +13,6 @@ import { PostQuizQuestion } from '../../experiments/entities/experiment.entity';
 import { User } from '../../auth/entities/user.entity';
 import { AuthUser, Roles } from '../../auth/decorator';
 import { Role } from '../../auth/auth.model';
-import { AnyValidBody } from '../../common/decorators/anyValidBody.decorator';
 
 @Controller('customers/:customerId/questionBank')
 @Roles(Role.ADMIN)
@@ -24,7 +23,7 @@ export class QuestionsBankController {
   @Post()
   create(
     @Param('customerId') customerId: string,
-    @AnyValidBody() PostQuizQuestion: PostQuizQuestion,
+    @Body() PostQuizQuestion: PostQuizQuestion,
     @AuthUser() user: User,
   ) {
     this.checkAccess(customerId, user);
@@ -58,7 +57,7 @@ export class QuestionsBankController {
     @AuthUser() user: User,
     @Param('id') id: string,
     @Param('customerId') customerId: string,
-    @AnyValidBody() updateQuestionsBankDto: PostQuizQuestion,
+    @Body() updateQuestionsBankDto: PostQuizQuestion,
   ) {
     this.checkAccess(customerId, user);
     return this.questionsBankService.update(customerId, id, {
