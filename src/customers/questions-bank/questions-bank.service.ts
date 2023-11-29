@@ -1,7 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PostQuizQuestion } from '../../experiments/entities/experiment.entity';
 import { Timestamp, firestore } from '../../firebase';
-import { DocumentSnapshot } from 'firebase-admin/firestore';
+import {
+  CollectionReference,
+  DocumentData,
+  DocumentSnapshot,
+} from 'firebase-admin/firestore';
+import { PostQuizQuery } from './dto/postQuizQuery.dto';
 
 const CUSTOMERS = 'customers';
 const POSTQUIZ_BANK = 'postquizBank';
@@ -21,8 +26,22 @@ export class QuestionsBankService {
     return;
   }
 
-  async findAll(customerId: string) {
-    const bankRef = this.getBankCollection(customerId);
+  async findAll(customerId: string, query?: PostQuizQuery) {
+    let bankRef = this.getBankCollection(customerId);
+    if (query.labId) {
+      bankRef = bankRef.where(
+        'expId',
+        '==',
+        query.labId,
+      ) as CollectionReference<DocumentData>;
+    }
+    if (query.userId) {
+      bankRef = bankRef.where(
+        'user.id',
+        '==',
+        query.userId,
+      ) as CollectionReference<DocumentData>;
+    }
     const snapshot = await bankRef.get();
     if (!snapshot.empty) {
       return snapshot.docs.map(this.mapper);
