@@ -16,6 +16,7 @@ import { PostQuizQuestion } from '../../experiments/entities/experiment.entity';
 import { User } from '../../auth/entities/user.entity';
 import { ApiOptionsDto } from '../../experiments/dto/api-options.dto';
 import { AddBulkPostquizDto } from './dto/create-labPostQuiz.dto';
+import { AnyValidBody } from '../../common/decorators/anyValidBody.decorator';
 
 @Controller('courses/:courseId/labs/:labId/postquiz')
 @Roles(Role.ADMIN, Role.INSTRUCTOR)
@@ -29,7 +30,7 @@ export class CourseLabPostQuizController {
     @AuthUser() user: User,
     @Param('courseId') courseId: string,
     @Param('labId') labId: string,
-    @Body() createCourseLabPostQuizDto: PostQuizQuestion,
+    @AnyValidBody() createCourseLabPostQuizDto: PostQuizQuestion,
   ) {
     return this.courseLabPostQuizService.set(
       courseId,
@@ -39,7 +40,7 @@ export class CourseLabPostQuizController {
     );
   }
 
-  @Post("bulk")
+  @Post('bulk')
   addBulk(
     @AuthUser() user: User,
     @Param('courseId') courseId: string,
@@ -77,7 +78,7 @@ export class CourseLabPostQuizController {
     @Param('courseId') courseId: string,
     @Param('labId') labId: string,
     @Param('id') id: string,
-    @Body() updateCourseLabPostQuizDto: Partial<PostQuizQuestion>,
+    @AnyValidBody() updateCourseLabPostQuizDto: Partial<PostQuizQuestion>,
   ) {
     return this.courseLabPostQuizService.update(courseId, labId, id, {
       ...updateCourseLabPostQuizDto,
