@@ -7,12 +7,14 @@ import {
   Param,
   Delete,
   ForbiddenException,
+  Query,
 } from '@nestjs/common';
 import { QuestionsBankService } from './questions-bank.service';
 import { PostQuizQuestion } from '../../experiments/entities/experiment.entity';
 import { User } from '../../auth/entities/user.entity';
 import { AuthUser, Roles } from '../../auth/decorator';
 import { Role } from '../../auth/auth.model';
+import { PostQuizQuery } from './dto/postQuizQuery.dto';
 
 @Controller('customers/:customerId/questionBank')
 @Roles(Role.ADMIN)
@@ -35,9 +37,9 @@ export class QuestionsBankController {
 
   @Roles(Role.ADMIN, Role.INSTRUCTOR)
   @Get()
-  findAll(@AuthUser() user: User, @Param('customerId') customerId: string) {
+  findAll(@AuthUser() user: User, @Param('customerId') customerId: string,@Query()query:PostQuizQuery) {
     this.checkAccess(customerId, user);
-    return this.questionsBankService.findAll(customerId);
+    return this.questionsBankService.findAll(customerId,query);
   }
 
   @Roles(Role.ADMIN, Role.INSTRUCTOR)
