@@ -1,15 +1,14 @@
+import { PartialType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
-  IsIn,
   IsNumber,
   IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
-import { PartialType } from '@nestjs/mapped-types';
 
 export class CreateCustomerDto {
   id: string;
@@ -24,11 +23,11 @@ export class CreateCustomerDto {
 
   @IsArray()
   @IsOptional()
-  usersIds:string[];
+  usersIds: string[];
   @IsNumber()
   maxConcurrentUsers: number;
   @IsNumber()
   maxUsers: number;
   @IsBoolean()
-  allowConcurrentLogin: Boolean = false;
+  allowConcurrentLogin: boolean = false;
 }

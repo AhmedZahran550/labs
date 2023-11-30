@@ -43,7 +43,12 @@ export class CustomersController {
     @Param('id') id: string,
     @Body() updateCustomerDto: UpdateCustomerDto,
   ) {
-    return this.customersService.update(id, { ...updateCustomerDto });
+    try {
+      const serializedDTO = JSON.parse(JSON.stringify(updateCustomerDto));
+      return this.customersService.update(id, serializedDTO);
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   @Delete(':id')
