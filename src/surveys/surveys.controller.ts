@@ -1,20 +1,19 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
   Headers,
+  Param,
+  Patch,
+  Post,
 } from '@nestjs/common';
-import { SurveysService } from './surveys.service';
+import { Role } from 'src/auth/auth.model';
+import { AuthUser, Roles } from 'src/auth/decorator';
+import { User } from 'src/auth/entities/user.entity';
 import { CreateSurveyDto } from './dto/create-survey.dto';
 import { UpdateSurveyDto } from './dto/update-survey.dto';
-import { AuthUser, Roles } from 'src/auth/decorator';
-import { Role } from 'src/auth/auth.model';
-import { CreateAnswersDto } from './dto/create-answers.dto';
-import { User } from 'src/auth/entities/user.entity';
+import { SurveysService } from './surveys.service';
 
 @Controller('surveys')
 @Roles(Role.ADMIN)
@@ -59,7 +58,14 @@ export class SurveysController {
 
   @Post(':id/answers')
   @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
-  addAnswers(@Param('id') id: string, @Body() answersDto: CreateAnswersDto) {
+  addAnswers(
+    @Param('id') id: string,
+    @Body() answersDto: CreateSurveyDto,
+    @AuthUser() user,
+  ) {
+    answersDto.user = {
+      id: user.id,
+    };
     return this.surveysService.set(id, answersDto, { serializeObject: true });
   }
 }
