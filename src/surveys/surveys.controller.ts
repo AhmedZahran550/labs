@@ -6,13 +6,15 @@ import {
   Patch,
   Param,
   Delete,
+  Headers,
 } from '@nestjs/common';
 import { SurveysService } from './surveys.service';
 import { CreateSurveyDto } from './dto/create-survey.dto';
 import { UpdateSurveyDto } from './dto/update-survey.dto';
-import { Roles } from 'src/auth/decorator';
+import { AuthUser, Roles } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
 import { CreateAnswersDto } from './dto/create-answers.dto';
+import { User } from 'src/auth/entities/user.entity';
 
 @Controller('surveys')
 @Roles(Role.ADMIN)
@@ -20,8 +22,19 @@ export class SurveysController {
   constructor(private readonly surveysService: SurveysService) {}
 
   @Post()
-  create(@Body() createSurveyDto: CreateSurveyDto) {
-    return this.surveysService.create(createSurveyDto);
+  create(
+    @Body() createSurveyDto: CreateSurveyDto,
+    @AuthUser() user: User,
+    @Headers('sessionId') sessionId: string,
+  ) {
+    const dto = {
+      ...createSurveyDto,
+      user: {
+        id: user.id,
+      },
+      sessionId,
+    };
+    return this.surveysService.create(dto);
   }
 
   @Get()

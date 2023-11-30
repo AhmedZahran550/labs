@@ -6,12 +6,14 @@ import {
   Patch,
   Param,
   Delete,
+  Headers,
 } from '@nestjs/common';
 import { FeedbacksService } from './feedbacks.service';
 import { CreateFeedbackDto } from './dto/create-feedback.dto';
 import { UpdateFeedbackDto } from './dto/update-feedback.dto';
-import { Roles } from 'src/auth/decorator';
+import { AuthUser, Roles } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
+import { User } from 'src/auth/entities/user.entity';
 
 @Controller('feedbacks')
 @Roles(Role.ADMIN)
@@ -20,8 +22,19 @@ export class FeedbacksController {
 
   @Post()
   @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
-  create(@Body() createFeedbackDto: CreateFeedbackDto) {
-    return this.feedbacksService.create(createFeedbackDto);
+  create(
+    @Body() createFeedbackDto: CreateFeedbackDto,
+    @AuthUser() user: User,
+    @Headers('sessionId') sessionId: string,
+  ) {
+    const dto = {
+      ...createFeedbackDto,
+      user: {
+        id: user.id,
+      },
+      sessionId,
+    };
+    return this.feedbacksService.create(dto);
   }
 
   @Get()

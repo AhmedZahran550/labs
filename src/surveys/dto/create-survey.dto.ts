@@ -1,1 +1,5 @@
-export class CreateSurveyDto {}
+export class CreateSurveyDto {
+  user: {
+    id: string;
+  };
+}
