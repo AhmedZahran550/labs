@@ -1,4 +1,4 @@
-import { APIOptions, Filter } from '@common/api.options';
+import { APIOptions } from '@common/api.options';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
 import { AuthUser, Roles } from 'src/auth/decorator';
@@ -16,22 +16,8 @@ export class ReportsController {
   }
   @Get(':id/data')
   // @Policies({ action: PolicyAction.Get, subject: Subject.reports })
-  @Roles(Role.ADMIN, Role.LMS_ADMIN)
-  generateReportData(
-    @Param('id') id: string,
-    @AuthUser() user: User,
-    @Query() options: APIOptions,
-  ) {
-    if (user.roles.includes(Role.LMS_ADMIN)) {
-      const filters: Filter[] = [
-        ...options.filters,
-        {
-          field: 'customerId',
-          value: user.customer.id,
-        },
-      ];
-      options.filters = filters;
-    }
+  @Roles(Role.ADMIN)
+  generateReportData(@Param('id') id: string, @Query() options: APIOptions) {
     return this.reportsService.generateData(id, options);
   }
 }
