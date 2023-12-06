@@ -53,7 +53,7 @@ export class FirestoreService<T, R = T> {
     return items;
   }
 
-  async findAllPaginated(paging?: PageDto) {
+  async findAllPaginated(paging?: PageDto,options?: APIOptions) {
     try {
       if (!!this.cacheManager) {
         const cachedItems = await this.cacheManager.get(
@@ -63,7 +63,7 @@ export class FirestoreService<T, R = T> {
           return cachedItems as Page<T>;
         }
       }
-      const coll = this.getCollection();
+      const coll = this.getCollection(options);
       const res = await paginateFirestore<T>(coll, paging, this.mapper);
       !!this.cacheManager &&
         (await this.cacheManager.set(

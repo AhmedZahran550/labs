@@ -7,6 +7,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
+import { PageDto } from '../../common/paging/page.dto';
 
 export enum FeedbackType {
   'bug',
@@ -39,4 +40,13 @@ export class CreateFeedbackDto {
   @IsString()
   @IsNotEmpty()
   sessionId: string;
+}
+
+export class FeedbacksQuery extends PageDto {
+  @IsString()
+  @IsOptional()
+  @IsEnum(FeedbackType, {
+    message: `invalid value, allowed are [${FeedbackTypes}]`,
+  })
+  type?: string;
 }
