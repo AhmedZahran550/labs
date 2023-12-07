@@ -49,4 +49,7 @@ export class FeedbacksQuery extends PageDto {
     message: `invalid value, allowed are [${FeedbackTypes}]`,
   })
   type?: string;
+  @IsString()
+  @IsOptional()
+  customerId?: string;
 }
