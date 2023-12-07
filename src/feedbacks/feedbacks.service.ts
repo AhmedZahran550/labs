@@ -17,10 +17,15 @@ export class FeedbacksService extends FirestoreService<
 
   async findAllPaginated(
     paging?: FeedbacksQuery,
-    options?: APIOptions,
   ): Promise<Page<CreateFeedbackDto>> {
+   const  options ={
+      filters: [],
+    };
     if (paging.type) {
       options.filters.push({ field: 'type', value: paging.type });
+    }
+    if (paging.customerId) {
+      options.filters.push({ field: 'user.customer.id', value: paging.customerId });
     }
     return await super.findAllPaginated(paging, options);
   }

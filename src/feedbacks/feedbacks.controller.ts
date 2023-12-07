@@ -45,8 +45,10 @@ export class FeedbacksController {
   @Get()
   @Roles(Role.ADMIN, Role.LMS_ADMIN)
   findAll(@Query() query: FeedbacksQuery, @AuthUser() user: User) {
-    const options = this.checkLMSAdmin(user);
-    return this.feedbacksService.findAllPaginated(query, options);
+    if (user.roles.includes(Role.LMS_ADMIN)) {
+      query.customerId = user?.customer?.id;
+    }
+    return this.feedbacksService.findAllPaginated(query);
   }
 
   @Get(':id')
@@ -65,16 +67,5 @@ export class FeedbacksController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.feedbacksService.remove(id);
-  }
-
-  checkLMSAdmin(user: User) {
-    if (user.roles.includes(Role.LMS_ADMIN)) {
-      return {
-        filters: [{ field: 'user.customer.id', value: user.customer.id }],
-      } as APIOptions;
-    }
-    return {
-      filters: [],
-    };
   }
 }
