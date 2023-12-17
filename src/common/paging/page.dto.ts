@@ -16,14 +16,16 @@ export class PageDto {
 export class Page<T> {
   items: T[];
   limit?: number;
+  totalRowCount?: number;
   next?: string;
   hasMore?: boolean;
 
-  static from<T>({ items, limit = 10, next, hasMore = false }: Page<T>) {
+  static from<T>({ items, limit = 10,totalRowCount = 0, next, hasMore = false }: Page<T>) {
     const page: Page<T> = {
       items,
       limit,
       hasMore,
+      totalRowCount
     };
     !!next && (page.next = next);
     return page;

@@ -41,7 +41,7 @@ export const paginateFirestore = async <T>(
     q = q.startAfter(snap);
   }
 
-  const snapshot = await q.get();
+  const [snapshot , totalRowCount] = await Promise.all([ await q.get() , (await query.count().get()).data()]);
   const hasMore = snapshot.size > limit;
   const docs = snapshot.docs.slice(0, limit);
 
@@ -52,6 +52,7 @@ export const paginateFirestore = async <T>(
     items: items as unknown as T[],
     hasMore,
     limit,
+    totalRowCount:totalRowCount.count,
     next: endCursor,
   });
 };
