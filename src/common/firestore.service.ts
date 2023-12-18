@@ -53,11 +53,12 @@ export class FirestoreService<T, R = T> {
     return items;
   }
 
-  async findAllPaginated(paging?: PageDto,options?: APIOptions) {
+  async findAllPaginated(paging?: PageDto, options?: APIOptions) {
     try {
       if (!!this.cacheManager) {
         const cachedItems = await this.cacheManager.get(
-          `${this.collectionName}${paging.limit}${paging?.next ?? ''}`,
+          options?.cache?.key ??
+            `${this.collectionName}${paging.limit ?? ''}${paging?.next ?? ''}`,
         );
         if (cachedItems) {
           return cachedItems as Page<T>;
@@ -67,7 +68,8 @@ export class FirestoreService<T, R = T> {
       const res = await paginateFirestore<T>(coll, paging, this.mapper);
       !!this.cacheManager &&
         (await this.cacheManager.set(
-          `${this.collectionName}${paging.limit}${paging?.next ?? ''}`,
+          options?.cache?.key ??
+            `${this.collectionName}${paging.limit}${paging?.next ?? ''}`,
           res,
           this.TTL,
         ));
@@ -86,7 +88,14 @@ export class FirestoreService<T, R = T> {
     const serializedObj = JSON.parse(JSON.stringify(createDto));
     const timestamp = Timestamp.now();
     const doc = await this.collection.add({ ...serializedObj, timestamp });
-    !!this.cacheManager && (await this.cacheManager.del(this.collectionName));
+    if (!!this.cacheManager) {
+      const keys = await (this.cacheManager as any).store.keys();
+      const collectionCaches = keys.filter((key: string) =>
+        key.startsWith(this.collectionName),
+      );
+      if (collectionCaches.length > 0)
+        await (this.cacheManager as any).store.mdel(...collectionCaches);
+    }
     return { ...createDto, id: doc.id } as T;
   }
 
@@ -96,7 +105,14 @@ export class FirestoreService<T, R = T> {
       ? JSON.parse(JSON.stringify(createDto))
       : createDto;
     await this.collection.doc(id).set({ ...serializedObj, timestamp });
-    !!this.cacheManager && (await this.cacheManager?.del(this.collectionName));
+    if (!!this.cacheManager) {
+      const keys = await (this.cacheManager as any).store.keys();
+      const collectionCaches = keys.filter((key: string) =>
+        key.startsWith(this.collectionName),
+      );
+      if (collectionCaches.length > 0)
+        await (this.cacheManager as any).store.mdel(...collectionCaches);
+    }
     return { ...createDto, id, timestamp } as T;
   }
 
@@ -109,7 +125,14 @@ export class FirestoreService<T, R = T> {
         ? JSON.parse(JSON.stringify(updateDto))
         : updateDto;
       const updated = await this.collection.doc(id).update(serializedObj);
-      !!this.cacheManager && (await this.cacheManager.del(this.collectionName));
+      if (!!this.cacheManager) {
+        const keys = await (this.cacheManager as any).store.keys();
+        const collectionCaches = keys.filter((key: string) =>
+          key.startsWith(this.collectionName),
+        );
+        if (collectionCaches.length > 0)
+          await (this.cacheManager as any).store.mdel(...collectionCaches);
+      }
       return updated;
     } catch (error) {
       if (error.code === 5) {
@@ -163,7 +186,7 @@ export class FirestoreService<T, R = T> {
         filter.field,
         filter.operation ?? '==',
         filter.value,
-      )as CollectionReference<DocumentData>;
+      ) as CollectionReference<DocumentData>;
     }
     return coll as CollectionReference<DocumentData>;
   }
