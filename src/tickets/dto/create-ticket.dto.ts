@@ -11,8 +11,8 @@ import { UserCustomer } from '../../auth/dto/create-user.dto';
 
 // Enum to represent different ticket types
 export enum TicketType {
-  COURSE_ISSUE = "courseIssue",
-  SYSTEM_BUG = "bug"
+  COURSE_ISSUE = 'courseIssue',
+  SYSTEM_BUG = 'bug',
 }
 // Define your ticket types here
 
@@ -66,8 +66,13 @@ export class CreateTicketDto {
   description: string;
 
   @IsOptional()
-  course: {
+  course?: {
     id: string;
+  };
+
+  @IsOptional()
+  attachment?: {
+    url: string;
   };
 
   @Type(() => TicketUserDto)

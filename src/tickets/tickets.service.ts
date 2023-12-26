@@ -99,6 +99,16 @@ export class TicketsService extends FirestoreService<
         description: updateDto?.messages[0]?.content ?? ticket.type,
       });
     }
+    if (ticket?.messages?.length) {
+      ticket.messages.map((message) =>
+        this.notificationsService.create({
+          user: message?.user,
+          title: 'ticket Status update',
+          url: `tickets/${ticket.id}`,
+          description: `ticket status is updated to ${updateDto?.status} by ${user?.name}`,
+        }),
+      );
+    }
     this.notificationsService.create({
       user: ticket?.user,
       title: 'ticket Status update',
