@@ -13,6 +13,7 @@ import { UpdateTicketDto } from './dto/update-ticket.dto';
 import { AuthUser, Roles } from '../auth/decorator';
 import { Role } from '../auth/auth.model';
 import { User } from './../auth/entities/user.entity';
+import { APIOptions } from '../common/api.options';
 
 @Roles(Role.ADMIN)
 @Controller('tickets')
@@ -32,11 +33,13 @@ export class TicketsController {
     });
   }
 
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN)
   @Get()
-  findAll() {
-    return this.ticketsService.findAll();
+  findAll(@AuthUser() user: User) {
+    const options = this.checkRole(user);
+    return this.ticketsService.findAll(options);
   }
- 
+
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN)
   @Get(':id')
   findOne(@Param('id') id: string) {
@@ -56,5 +59,14 @@ export class TicketsController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.ticketsService.remove(id);
+  }
+
+  checkRole(user: User) {
+    if (user.roles.includes(Role.ADMIN)) {
+      return;
+    }
+    return {
+      filters: [{ field: 'user.id', value: user?.id }],
+    } as APIOptions;
   }
 }

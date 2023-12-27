@@ -38,7 +38,7 @@ export class TicketsService extends FirestoreService<
       user: createDto?.user,
       title: 'your Issue ticket is opened',
       url: `tickets/${ticket.id}`,
-      description: createDto.description,
+      content: createDto.description,
     });
     let notification: CreateNotificationDto;
     if (createDto.type === TicketType.COURSE_ISSUE && createDto?.course?.id) {
@@ -47,7 +47,7 @@ export class TicketsService extends FirestoreService<
         user: course?.user,
         title: 'student Course Issue',
         url: `tickets/${ticket.id}`,
-        description: createDto.description,
+        content: createDto.description,
       };
     } else {
       notification = {
@@ -56,10 +56,10 @@ export class TicketsService extends FirestoreService<
         },
         title: createDto.type,
         url: `tickets/${ticket.id}`,
-        description: createDto.description,
+        content: createDto.description,
       };
     }
-    this.notificationsService.create({ ...notification, opened: false });
+    this.notificationsService.create(notification);
     return ticket;
   }
 
@@ -96,7 +96,7 @@ export class TicketsService extends FirestoreService<
         },
         title: `Escalated Issue from ${user?.name}`,
         url: `tickets/${ticket.id}`,
-        description: updateDto?.messages[0]?.content ?? ticket.type,
+        content: updateDto?.messages[0]?.content ?? ticket.type,
       });
     }
     if (ticket?.messages?.length) {
@@ -105,7 +105,7 @@ export class TicketsService extends FirestoreService<
           user: message?.user,
           title: 'ticket Status update',
           url: `tickets/${ticket.id}`,
-          description: `ticket status is updated to ${updateDto?.status} by ${user?.name}`,
+          content: `ticket status is updated to ${updateDto?.status} by ${user?.name}`,
         }),
       );
     }
@@ -113,7 +113,7 @@ export class TicketsService extends FirestoreService<
       user: ticket?.user,
       title: 'ticket Status update',
       url: `tickets/${ticket.id}`,
-      description: `your ticket status is updated to ${updateDto?.status} by ${user?.name}`,
+      content: `your ticket status is updated to ${updateDto?.status} by ${user?.name}`,
     });
     return updated;
   }
