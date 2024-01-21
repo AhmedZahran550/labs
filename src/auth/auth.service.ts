@@ -29,10 +29,13 @@ export class AuthService {
 
   async impersonate(id: string, user: User) {
     try {
+      if(user.roles.includes(Role.ADMIN)){
+        const token = await auth.createCustomToken(id);
+        return { token };
+      }
       if (user.roles.includes(Role.LMS_ADMIN)) {
         // Fetch the user associated with the provided id from the "users" collection
         const targetUser = await this.usersService.findOne(id);
-  
         if (targetUser && targetUser.customer?.id && (user.customer.id === targetUser.customer.id)) {
           // Check if the LMS_ADMIN has the same customer ID as the user to impersonate
             const token = await auth.createCustomToken(id);
@@ -47,5 +50,4 @@ export class AuthService {
       throw error;
     }
   }
-  
 }
