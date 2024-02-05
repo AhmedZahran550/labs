@@ -8,7 +8,7 @@ import { CustomersController } from 'src/customers/customers.controller';
 import { User } from 'src/auth/entities/user.entity';
 import { Customer } from 'src/customers/entities/customer.entity';
 
-@Controller('api/users/:userId/licenses')
+@Controller('users/:userId/licenses')
 @Roles(Role.RESELLER)
 export class UsersLicensesController {
   constructor(
