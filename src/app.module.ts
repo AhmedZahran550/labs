@@ -31,6 +31,8 @@ import { SessionsModule } from './sessions/sessions.module';
 import { cacheAsyncOptions } from './common/cacheManager';
 import { KitsModule } from './kits/kits.module';
 import { KitActivationsModule } from './kit-activations/kit-activations.module';
+import { TicketsModule } from './tickets/tickets.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   controllers: [AppController],
@@ -68,6 +70,8 @@ import { KitActivationsModule } from './kit-activations/kit-activations.module';
     SessionsModule,
     KitsModule,
     KitActivationsModule,
+    TicketsModule,
+    NotificationsModule,
   ],
   providers: [
     {

@@ -21,7 +21,6 @@ export class QueriesService extends FirestoreService<
     const queries = await super.findAll({
       ...options,
       cache: {
-        enabled: true,
         ttlInSec: QUERIES_CACHE_TTL,
       },
     });

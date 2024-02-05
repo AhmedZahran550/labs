@@ -6,13 +6,15 @@ import {
   Patch,
   Param,
   Delete,
+  ForbiddenException,
 } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
-import { Roles } from 'src/auth/decorator';
+import { AuthUser, Roles } from 'src/auth/decorator';
 import { IsNotEmptyPayload } from '@decorators/notEmpty.decorator';
 import { CustomersService } from './customers.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
+import { User } from '../auth/entities/user.entity';
 // import { Policies } from 'src/auth/decorator/policies.decorator';
 // import { PolicyAction, Subject } from 'src/auth/policies.types';
 
@@ -37,23 +39,38 @@ export class CustomersController {
     return this.customersService.findOne(id);
   }
 
+  @Roles(Role.ADMIN, Role.LMS_ADMIN)
   @Patch(':id')
   @IsNotEmptyPayload()
   update(
+    @AuthUser() user: User,
     @Param('id') id: string,
     @Body() updateCustomerDto: UpdateCustomerDto,
   ) {
+    if (user.roles.includes(Role.LMS_ADMIN)) {
+      this.checkAccess(user, id);
+      return this.customersService.updateCustomerOptions(
+        id,
+        updateCustomerDto,
+      );
+    }
     try {
       const serializedDTO = JSON.parse(JSON.stringify(updateCustomerDto));
       return this.customersService.update(id, serializedDTO);
     } catch (error) {
-      console.error(error);
+      throw error
     }
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.customersService.remove(id);
+  }
+
+  checkAccess(user: User, customerId?: string) {
+    if (user.customer.id !== customerId) {
+      throw new ForbiddenException('Access denied');
+    }
   }
 
   // customer users

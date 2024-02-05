@@ -21,7 +21,7 @@ export class PostquizController {
   constructor(private readonly postquizService: PostquizService) {}
 
   @Get()
-  @Roles(Role.LEARNER, Role.ADMIN, Role.INSTRUCTOR)
+  @Roles(Role.LEARNER, Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   async findAll(
     @Param('id') expId: string
   ) {
