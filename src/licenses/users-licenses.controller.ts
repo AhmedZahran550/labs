@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { LicensesService } from './licenses.service';
 import { CreateLicenseDto } from './dto/create-license.dto';
 import { UpdateLicenseDto } from './dto/update-license.dto';
@@ -7,6 +7,7 @@ import { AuthUser, Roles } from 'src/auth/decorator';
 import { CustomersController } from 'src/customers/customers.controller';
 import { User } from 'src/auth/entities/user.entity';
 import { Customer } from 'src/customers/entities/customer.entity';
+import { PageDto } from '@common/paging/page.dto';
 
 @Controller('users/:userId/licenses')
 @Roles(Role.RESELLER)
@@ -22,8 +23,8 @@ export class UsersLicensesController {
   }
 
   @Get()
-  findAll(@Param('userId') userId: string) {
-    return this.licensesService.findAllLicense(userId);      //find all is done here and in service
+  findAll(@AuthUser() user: User, @Query() paging?: PageDto) {
+    return this.licensesService.findAllLicense(user, paging);
   }
 
   @Get(':licenseId')

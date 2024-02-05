@@ -32,9 +32,9 @@ export class LicensesService {
     return `This action removes a #${id} license`;
   }
 
-  async findAllLicense(userId: string, paging?: PageDto): Promise<Customer[]> {
+  async findAllLicense(user: User, paging?: PageDto): Promise<Customer[]> {
     try {
-      const query = this.collection.where('customer.id', '==', userId);
+      const query = this.collection.where('id', '==', user.customer.id);
       const page: Page<Customer> = await paginateFirestore<Customer>(
         query,
         paging,
@@ -46,13 +46,13 @@ export class LicensesService {
       throw error;
     }
   }
-
+  
   async findOneLicense(userId: string, licenseId: string, user: User): Promise<Customer> {
     try {
       // Get the specific customer with the provided licenseId and matching user's customer.id
       const customerDoc = await this.collection
-        .where('customer.id', '==', userId)
         .where('id', '==', licenseId)
+        .where('id', '==', user.customer.id)
         .get();
 
       if (customerDoc.empty) {
