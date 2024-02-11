@@ -21,6 +21,10 @@ export class CreateCustomerDto {
   @Type(() => PartialType(Experiment))
   experimentOptions?: Partial<Experiment>;
 
+  @ValidateNested({ each: true })
+  @Type(() => PartialType(Experiment))
+  customerOptions?: Partial<Experiment>;
+
   @IsArray()
   @IsOptional()
   usersIds: string[];

@@ -1,5 +1,6 @@
 import { Role } from 'src/auth/auth.model';
 import { Policy } from '../policies.types';
+import { IsOptional, IsString } from 'class-validator';
 
 export enum Gender {
   male = 'male',
@@ -7,12 +8,16 @@ export enum Gender {
 }
 
 export class UserCustomer {
+  @IsString()
   id: string;
+  @IsString()
+  @IsOptional()
   name?: string;
 }
 export class User {
   id: string;
   uid?: string;
+  name?:string;
   password: string;
   email: string;
   title: string;

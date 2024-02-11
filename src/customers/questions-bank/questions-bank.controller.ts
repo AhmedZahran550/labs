@@ -21,7 +21,7 @@ import { PostQuizQuery } from './dto/postQuizQuery.dto';
 export class QuestionsBankController {
   constructor(private readonly questionsBankService: QuestionsBankService) {}
 
-  @Roles(Role.ADMIN, Role.INSTRUCTOR)
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   @Post()
   create(
     @Param('customerId') customerId: string,
@@ -35,14 +35,14 @@ export class QuestionsBankController {
     });
   }
 
-  @Roles(Role.ADMIN, Role.INSTRUCTOR)
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   @Get()
   findAll(@AuthUser() user: User, @Param('customerId') customerId: string,@Query()query:PostQuizQuery) {
     this.checkAccess(customerId, user);
     return this.questionsBankService.findAll(customerId,query);
   }
 
-  @Roles(Role.ADMIN, Role.INSTRUCTOR)
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   @Get(':id')
   findOne(
     @AuthUser() user: User,
@@ -53,7 +53,7 @@ export class QuestionsBankController {
     return this.questionsBankService.findOne(customerId, id);
   }
 
-  @Roles(Role.ADMIN, Role.INSTRUCTOR)
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   @Patch(':id')
   update(
     @AuthUser() user: User,
@@ -67,11 +67,11 @@ export class QuestionsBankController {
     });
   }
 
-  @Roles(Role.ADMIN, Role.INSTRUCTOR)
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   @Delete(':id')
   remove(
     @AuthUser() user: User,
-    @Param('id') id: string,
+    @Param('id') id: string, //LMS ADMIN can delete all questions of his teachers
     @Param('customerId') customerId: string,
   ) {
     this.checkAccess(customerId, user);
