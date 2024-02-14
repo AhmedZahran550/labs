@@ -112,7 +112,7 @@ export class ExperimentsService {
           options.courseId,
           score,
         );
-
+        
         if (options?.fields) {
           updatedExp = ApiUtil.filterFields<Experiment>(
             updatedExp,
@@ -185,7 +185,15 @@ export class ExperimentsService {
   private mapper(doc: DocumentSnapshot, lab?: CourseLabDto) {
     const exp = doc.data() as Experiment;
     if (lab?.metadata) {
-      exp.metadata = { ...exp.metadata, ...lab.metadata };
+      const metadata = {
+        ...exp.metadata
+      };
+      for (const key of Object.keys(lab?.metadata)) {
+        if(lab?.metadata[key] && Object.keys(lab?.metadata[key]).length > 0) {
+          metadata[key] = lab?.metadata[key];
+        }
+      }
+      exp.metadata = metadata;
     }
     exp.id = doc.id;
     exp.resistors = this.getResistors(exp);
