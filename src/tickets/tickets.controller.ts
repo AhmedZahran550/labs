@@ -36,7 +36,7 @@ export class TicketsController {
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN)
   @Get()
   findAll(@AuthUser() user: User) {
-    const options = this.checkRole(user);
+    const options = this.getFiltersByRole(user);
     return this.ticketsService.findAll(options);
   }
 
@@ -61,12 +61,24 @@ export class TicketsController {
     return this.ticketsService.remove(id);
   }
 
-  checkRole(user: User) {
+  getFiltersByRole(user: User) {
     if (user.roles.includes(Role.ADMIN)) {
-      return;
+        return null; // Return null to indicate no filtering is needed for admins
     }
-    return {
-      filters: [{ field: 'user.id', value: user?.id }],
-    } as APIOptions;
-  }
+
+    if (user.roles.includes(Role.LEARNER) || user.roles.includes(Role.INSTRUCTOR)) {
+        return {
+            filters: [{ field: 'user.id', value: user?.id }],
+        } as APIOptions;
+    }
+
+    if (user.roles.includes(Role.LMS_ADMIN)) {
+        return {
+            filters: [{ field: 'user.customer.id', value: user.customer.id }],
+        } as APIOptions;
+    }
+
+    // Return null or any default option if the role is not recognized
+    return null;
+}
 }
