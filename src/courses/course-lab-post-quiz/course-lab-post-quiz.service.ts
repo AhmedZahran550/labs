@@ -108,7 +108,7 @@ export class CourseLabPostQuizService {
       mcqQuestions = questions.filter((q) => q.questionType === 'mcq');
     }
   
-    if (!options?.unity) {
+    if (options?.unity) {
       if (mcqQuestions.length < 2) {
         const experimentPostquizQuestions = await this.getExperimentPostquizQuestions(labId);
         const mcqQuestionsToAdd = experimentPostquizQuestions
