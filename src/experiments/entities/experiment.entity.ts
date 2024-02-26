@@ -192,6 +192,18 @@ export class Experiment {
     };
   };
 
+  timeRef:{
+    testMode:{
+      estimatedTime:number
+    },
+    excerciseMode:{
+      estimatedTime:number
+    },
+    virtualMode:{
+      estimatedTime:number
+    }
+  }
+
   infograph: {
     controlled: InfoGraph[];
     dependent: InfoGraph[];

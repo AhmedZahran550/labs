@@ -27,7 +27,7 @@ const emptyScore: ScoreItem = {
   weight: 0,
 };
 
-let BADGE__PERCENTAGE = 90;
+let BADGE__PERCENTAGE = 80;
 
 export class ScoreCalculator {
   private application: ScoreItem;
@@ -672,29 +672,50 @@ export class ScoreCalculator {
     let score: ScoreItem;
     try {
       let TimePercentage = 25;
-      const estimatedTime =
-        this.Lab?.metadata?.timeRef?.estimatedTimeInMinutes ?? 15;
+      let estimatedTime: number;
+
+      // Check if timeRef object exists in lab
+      if (this.Lab?.timeRef) {
+        // Get the appropriate estimated time based on the exercise mode
+        switch (this.exercise.mode) {
+          case 'exercise':
+            estimatedTime = this.Lab?.timeRef.excerciseMode?.estimatedTime;
+            break;
+          case 'Virtual':
+            estimatedTime = this.Lab?.timeRef.virtualMode?.estimatedTime;
+            break;
+          case 'test':
+            estimatedTime = this.Lab?.timeRef.testMode?.estimatedTime;
+            break;
+          default:
+            estimatedTime = this.Lab?.metadata?.timeRef?.estimatedTimeInMinutes ?? 15;
+        }
+      } else {
+        estimatedTime = this.Lab?.metadata?.timeRef?.estimatedTimeInMinutes ?? 15;
+      }
+
       const duration =
         (this.technicalSkills.duration +
           this.application.duration +
           this.scientificThinking.duration +
           this.dataAnalysis.duration) /
         60;
+
       switch (true) {
         case duration <= estimatedTime:
           TimePercentage = 100;
           break;
         case duration <= estimatedTime * 1.3:
           TimePercentage =
-            100 - (this.course?.timeRef?.timeManagementDrops?.firstDrop ?? 0);
+            100 - (this.course?.timeRef?.timeManagementDrops?.firstDrop ?? 30);
           break;
         case duration <= estimatedTime * 1.6:
           TimePercentage =
-            100 - (this.course?.timeRef?.timeManagementDrops?.secondDrop ?? 40);
+            100 - (this.course?.timeRef?.timeManagementDrops?.firstDrop ?? 60);
           break;
         case duration <= estimatedTime * 1.9:
           TimePercentage =
-            100 - (this.course?.timeRef?.timeManagementDrops?.thirdDrop ?? 60);
+            100 - (this.course?.timeRef?.timeManagementDrops?.firstDrop ?? 80);
           break;
       }
       const marks = (TimePercentage / 100) * this.WEIGHTS.TIME_MANAGEMENT;
@@ -712,7 +733,8 @@ export class ScoreCalculator {
       return emptyScore;
     }
     return score;
-  };
+};
+
   ///////////////////////////////////////////////////////////////////////////////
   private getTimeDisciplineScore = () => {
     let score: ScoreItem;
@@ -730,7 +752,7 @@ export class ScoreCalculator {
           100 - (this.course?.timeRef?.timeDisciplineDrops?.firstDrop ?? 0);
       } else if (delayTime <= LabTime * 0.6) {
         percentage =
-          100 - (this.course?.timeRef?.timeDisciplineDrops?.secondDrop ?? 40);
+          100 - (this.course?.timeRef?.timeDisciplineDrops?.secondDrop ?? 30);
       } else if (delayTime <= LabTime * 0.9) {
         percentage =
           100 - (this.course?.timeRef?.timeDisciplineDrops?.thirdDrop ?? 60);

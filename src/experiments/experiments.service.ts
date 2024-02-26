@@ -184,6 +184,9 @@ export class ExperimentsService {
 
   private mapper(doc: DocumentSnapshot, lab?: CourseLabDto) {
     const exp = doc.data() as Experiment;
+    if (lab?.timeRef) {
+      exp.timeRef = lab.timeRef;
+  }
     if (lab?.metadata) {
       const metadata = {
         ...exp.metadata
