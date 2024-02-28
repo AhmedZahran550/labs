@@ -121,6 +121,8 @@ export class PostQuizQuestion {
   @Type(() => PostAnswer)
   answers: PostAnswer[];
 }
+
+
 export class Experiment {
   id: string;
   code: string;
@@ -203,6 +205,22 @@ export class Experiment {
       estimatedTime:number
     }
   }
+
+  inputValidation?: [ //outside metadata
+    {
+      type: 'number' | 'equation';
+      maxValue: number | string;
+      minValue: number | string;
+      defaultValue?: number | string;
+    },
+  ];  
+
+  @IsArray()
+  avatars: {
+      id: string,
+      name: string,
+      enabled: boolean
+  }[]
 
   infograph: {
     controlled: InfoGraph[];
