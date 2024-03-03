@@ -43,7 +43,7 @@ export class ExperimentMerger {
           this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test')
             ?.length ?? 0;
         updatedExp.modes.testMode.enabled &&
-        Playtimes < updatedExp?.testModeCondition?.timesToPlay
+        Playtimes < (updatedExp?.testModeCondition?.timesToPlay ?? 3)
           ? (updatedExp.modes.viewOnlyMode.enabled = false)
           : (updatedExp.modes.testMode.enabled = false);
         return updatedExp;
@@ -51,7 +51,7 @@ export class ExperimentMerger {
       const exerciseModePlayTimes =
         this._Score?.scoreHistory?.filter((ex) => ex.mode === 'exercise') ?? [];
       if (
-        exerciseModePlayTimes?.length < updatedExp?.exercisePlayTimes &&
+        exerciseModePlayTimes?.length < (updatedExp?.exercisePlayTimes ?? 3) &&
         updatedExp.modes.excerciseMode.enabled
       ) {
         updatedExp.modes.testMode.enabled = false;
@@ -62,10 +62,10 @@ export class ExperimentMerger {
         updatedExp.modes.viewOnlyMode.enabled = true;
         updatedExp.modes.testMode.enabled &&
         this._Score?.scoreHistory?.some(
-          (h) => h.totalScore >= updatedExp?.testModeCondition?.threshold,
+          (h) => h.totalScore >= (updatedExp?.testModeCondition?.threshold ?? 75),
         ) &&
         this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test')?.length <
-          updatedExp?.testModeCondition?.timesToPlay
+          (updatedExp?.testModeCondition?.timesToPlay ?? 3)
           ? (updatedExp.modes.viewOnlyMode.enabled = false)
           : (updatedExp.modes.testMode.enabled = false);
       }

@@ -33,6 +33,7 @@ import { KitsModule } from './kits/kits.module';
 import { KitActivationsModule } from './kit-activations/kit-activations.module';
 import { TicketsModule } from './tickets/tickets.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { LicensesModule } from './licenses/licenses.module';
 
 @Module({
   controllers: [AppController],
@@ -72,6 +73,7 @@ import { NotificationsModule } from './notifications/notifications.module';
     KitActivationsModule,
     TicketsModule,
     NotificationsModule,
+    LicensesModule,
   ],
   providers: [
     {

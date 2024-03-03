@@ -7,13 +7,16 @@ import { DocumentData, DocumentSnapshot } from 'firebase-admin/firestore';
 import { ApiOptionsDto } from '../../experiments/dto/api-options.dto';
 import { PostquizService } from '../../experiments/postquiz.service';
 import { AddBulkPostquizDto } from './dto/create-labPostQuiz.dto';
+import { ContentController } from 'src/content/content.controller';
 
 const COURSES = 'courses';
 const Labs = 'labs';
 const POSTQUIZ = 'postquiz';
+const EXPERIMENTS = 'experiments';
 @Injectable()
 export class CourseLabPostQuizService {
   private collection = firestore.collection(COURSES);
+  private collection2 = firestore.collection(EXPERIMENTS);
   constructor(private postquizService: PostquizService) {}
   private getLabPostquizCollection(courseId: string, labId: string) {
     return this.collection
@@ -21,6 +24,14 @@ export class CourseLabPostQuizService {
       .collection(Labs)
       .doc(labId)
       .collection(POSTQUIZ);
+  }
+
+  private async getExperimentPostquizQuestions(labId: string) {
+    const experimentPostquizRef = this.collection2
+      .doc(labId)
+      .collection('postquiz');
+    const snapshot = await experimentPostquizRef.get();
+    return snapshot.docs.map(this.mapper);
   }
 
   async set(
@@ -84,17 +95,44 @@ export class CourseLabPostQuizService {
   async findAll(courseId: string, labId: string, options: ApiOptionsDto) {
     const postquizRef = this.getLabPostquizCollection(courseId, labId);
     let snapshot = await postquizRef.get();
+    
     if (snapshot.empty && !options?.unity) return;
-    const questions = snapshot.empty
-      ? await this.postquizService.findAll(labId)
-      : snapshot.docs.map(this.mapper);
-    if (!options?.unity) return questions;
-    const graphQuestions = questions.filter((q) => q.questionType === 'graph');
-    const mcqQuestions = questions.filter((q) => q.questionType === 'mcq');
-    return [
-      ...this.getRandomQuestions(mcqQuestions, 2),
-      ...this.getRandomQuestions(graphQuestions, 1),
-    ];
+    
+    let questions = [];
+    let graphQuestions = [];
+    let mcqQuestions = [];
+  
+    if (!snapshot.empty) {
+      questions = snapshot.docs.map(this.mapper);
+      graphQuestions = questions.filter((q) => q.questionType === 'graph');
+      mcqQuestions = questions.filter((q) => q.questionType === 'mcq');
+    }
+  
+    if (options?.unity) {
+      if (mcqQuestions.length < 2) {
+        const experimentPostquizQuestions = await this.getExperimentPostquizQuestions(labId);
+        const mcqQuestionsToAdd = experimentPostquizQuestions
+            .filter((q) => q.questionType === 'mcq')
+            .sort(() => Math.random() - 0.5) // Shuffle the questions randomly
+            .slice(0, 2 - mcqQuestions.length); // Get additional mcq questions if needed
+        mcqQuestions.push(...mcqQuestionsToAdd);
+      }
+  
+      if (graphQuestions.length === 0) {
+        const experimentPostquizQuestions = await this.getExperimentPostquizQuestions(labId);
+        const graphQuestion = experimentPostquizQuestions.find((q) => q.questionType === 'graph');
+        if (graphQuestion) {
+          graphQuestions.push(graphQuestion);
+        }
+      }
+  
+      return [
+        ...this.getRandomQuestions(mcqQuestions, 2),
+        ...this.getRandomQuestions(graphQuestions, 1),
+      ];
+    }
+  
+    return questions;
   }
 
   async findOne(courseId: string, labId: string, questionId: string) {
