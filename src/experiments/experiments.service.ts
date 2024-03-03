@@ -186,7 +186,10 @@ export class ExperimentsService {
     const exp = doc.data() as Experiment;
     if (lab?.timeRef) {
       exp.timeRef = lab.timeRef;
-  }
+    }
+    if (lab?.inputValidation) {
+      exp.inputValidation = lab.inputValidation;
+    }
     if (lab?.metadata) {
       const metadata = {
         ...exp.metadata
@@ -228,7 +231,9 @@ export class ExperimentsService {
 
   private getInputValidation(exp: Experiment) {
     try {
-      const inputValidation = exp.metadata?.inputValidation;
+      //I created an Input Validation array outside metadata and if the code doesn't find the new array, 
+      //it searches for the old inputValidation array inside metadata
+      const inputValidation = exp.inputValidation ?? exp.metadata?.inputValidation;
       const readings: any = [];
       if (inputValidation) {
         for (let index = 0; index < inputValidation.length; index++) {
@@ -306,6 +311,9 @@ export class ExperimentsService {
       const customer = await this.customersService.findOne(custId);
       if (customer?.experimentOptions?.ads) {
         updatedExp.ads = customer.experimentOptions.ads;
+      }
+      if (customer?.experimentOptions?.avatars) { //experimentOptions if only we get to decide which avatars to use
+        updatedExp.avatars = customer.experimentOptions.avatars;
       }
       if (customer?.experiment) {
         updatedExp = {
