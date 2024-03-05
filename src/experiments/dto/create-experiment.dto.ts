@@ -71,6 +71,16 @@ export class CreateExperimentDto {
     }
   }
 
+  inputValidation?: [ //outside metadata
+    {
+      type: 'number' | 'equation';
+      maxValue: number | string;
+      minValue: number | string;
+    },
+  ];
+
+  avatars: Avatar[];
+
   infograph: {
     controlled: InfoGraph[];
     dependent: InfoGraph[];
@@ -198,4 +208,10 @@ export interface Step {
 export interface InfoGraph {
   textEn: string;
   textAr: string;
+}
+
+export class Avatar {
+  id: string;
+  name: string;
+  enabled: boolean;
 }
