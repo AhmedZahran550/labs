@@ -27,8 +27,8 @@ export class LicensesController {
     return this.licensesService.update(+id, updateLicenseDto);
   }
 
-  @Delete(':id')
+  /*@Delete(':id')
   remove(@Param('id') id: string) {
     return this.licensesService.remove(+id);
-  }
+  }*/
 }

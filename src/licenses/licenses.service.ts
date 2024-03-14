@@ -42,39 +42,97 @@ export class LicensesService {
     return `This action updates a #${id} license`;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} license`;
-  }
+  async removeLicense(userId: string, licenseId: string) {
+    try {
+        // Fetch the customer document
+        const customerDoc = await firestore.collection('customers').doc(licenseId).get();
+        if (!customerDoc.exists) {
+            throw new Error('Customer not found');
+        }
+        
+        // Extract customer data
+        const customerData = customerDoc.data();
+
+        // Check if the customer's user ID matches the provided userId
+        if (!customerData || !customerData.user || customerData.user.id !== userId) {
+            return 'User does not have permission to delete this license';
+        }
+
+        // Delete customer document
+        await firestore.collection('customers').doc(licenseId).delete();
+
+        // Delete courses where user.customer.id matches licenseId
+        const courseQuerySnapshot = await firestore
+            .collection('courses')
+            .where('user.customer.id', '==', licenseId)
+            .get();
+
+        // Delete each course document
+        const courseDeletionPromises = courseQuerySnapshot.docs.map((doc) => doc.ref.delete());
+        await Promise.all(courseDeletionPromises);
+
+        // Delete users where customer.id matches licenseId
+        const userQuerySnapshot = await firestore.collection('users').where('customer.id', '==', licenseId).get();
+
+        // Delete each user document
+        const userDeletionPromises = userQuerySnapshot.docs.map((doc) => doc.ref.delete());
+        await Promise.all(userDeletionPromises);
+        return "All deleted";
+    } catch (error) {
+        throw new Error('Error removing customer, associated courses, and users: ' + error);
+    }
+}
 
   async findAllLicense(userId: string, paging?: PageDto): Promise<Customer[]> {
-    //Finished
-    const user = await this.usersService.findOne(userId);
-    if (!user) {
-      throw new NotFoundException('User not found');
+    try {
+      // Find the user by userId
+      const user = await this.usersService.findOne(userId);
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      // Get all customers
+      const allCustomers = await this.customersService.findAll();
+
+      // Filter customers where user.id is equal to userId
+      const filteredCustomers = allCustomers.filter((customer) => customer.user && customer.user.id === userId);
+
+      // Return the filtered customers
+      return filteredCustomers;
+    } catch (error) {
+      console.error(error);
+      throw error;
     }
-    const allCustomers = await this.customersService.findAll();
-    const filteredCustomers = allCustomers.filter((customer) => customer.id === user.customer.id);
-    return filteredCustomers;
   }
 
   async findOneLicense(userId: string, licenseId: string): Promise<Customer> {
-    //Finished
-    const user = await this.usersService.findOne(userId);
-    if (!user) {
-      throw new NotFoundException('User not found');
+    try {
+      // Find the user by userId
+      const user = await this.usersService.findOne(userId);
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      // Find the customer by licenseId
+      const customer = await this.customersService.findOne(licenseId);
+
+      // Check if the customer exists and if its user ID matches the userId
+      if (!customer || !customer.user || customer.user.id !== userId) {
+        throw new NotFoundException('Customer not found or access denied');
+      }
+
+      return customer;
+    } catch (error) {
+      console.error(error);
+      throw error;
     }
-    const customer = await this.customersService.findOne(licenseId);
-    if (!customer || customer.id !== user.customer.id) {
-      throw new NotFoundException('Customer not found or access denied');
-    }
-    return customer;
   }
 
-  async createCustomerWithDefaults(createLicenseDto): Promise<CreateLicenseDto> {
+  async createCustomerWithDefaults(userId, createLicenseDto): Promise<CreateLicenseDto> {
     try {
       //Creates customer
       //1-Create Customer with default settings
-      const createdCustomer = await this.createCustomer(createLicenseDto);
+      const createdCustomer = await this.createCustomer(userId, createLicenseDto);
       //2-Create one student under this customer
       const createdStudentUser = await this.createStudentUnderCustomer(createdCustomer);
       //3-Create one teacher under this customer
@@ -94,7 +152,7 @@ export class LicensesService {
     }
   }
 
-  private async createCustomer(createLicenseDto) {
+  private async createCustomer(userId, createLicenseDto) {
     try {
       const { name, country, email, phoneNumber, experiments } = createLicenseDto;
 
@@ -154,45 +212,49 @@ export class LicensesService {
         maxUsers: 2,
         maxConcurrentSessionsPerUser: 99,
         allowConcurrentLogin: true, // Assuming you have default allowConcurrentLogin
+        user: { id: userId },
       });
 
       //Create the customerOptions
-      const createdCustomerRef = firestore.collection(`customers`)
-      await createdCustomerRef.doc(createdCustomer.id).update({customerOptions:{
-        modes: {
-        accessibilityMode: {
-          arduino: false,
-          enabled: false,
+      const createdCustomerRef = firestore.collection(`customers`);
+      await createdCustomerRef.doc(createdCustomer.id).update({
+        customerOptions: {
+          modes: {
+            accessibilityMode: {
+              arduino: false,
+              enabled: false,
+            },
+            excerciseMode: {
+              arduino: false,
+              enabled: true,
+            },
+            testMode: {
+              arduino: false,
+              enabled: false,
+            },
+            viewOnlyMode: {
+              arduino: false,
+              enabled: false,
+            },
+            virtualMode: {
+              arduino: false,
+              enabled: true,
+            },
+          },
+          accessibility: {
+            tobii: {
+              enabled: true,
+            },
+            enabled: true,
+            voiceCommand: {
+              enabled: true,
+            },
+          },
+          programming: {
+            enabled: true,
+          },
         },
-        excerciseMode: {
-          arduino: false,
-          enabled: true,
-        },
-        testMode: {
-          arduino: false,
-          enabled: false,
-        },
-        viewOnlyMode: {
-          arduino: false,
-          enabled: false,
-        },
-        virtualMode: {
-          arduino: false,
-          enabled: true,
-        },
-      },
-      accessibility: {
-        tobii: {
-          enabled: true,
-        },
-        enabled: true,
-        voiceCommand: {
-          enabled: true,
-        },
-      },
-      programming: {
-        enabled: true,
-      }}});
+      });
 
       // Obtain a reference to the "labs" subcollection
       const labsCollection = firestore.collection(`customers/${createdCustomer.id}/labs`);
@@ -297,7 +359,7 @@ export class LicensesService {
     const createCourseDto: CreateCourseDto = {
       name: 'Example Course',
       //startDate & endDate Should Be TimeStamp
-      startDate: new Date(), 
+      startDate: new Date(),
       endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000), // Example: 1 year from now
       badgePercent: 80,
       user: {
@@ -330,46 +392,54 @@ export class LicensesService {
     // Create the course
     const createdCourse = await this.coursesService.create(createCourseDto);
     //Transform start and end dates to timestamp
-    const createdCourseRef = firestore.collection(`courses`)
-    await createdCourseRef.doc(createdCourse.id).update({startDate: new Date(new Date().getTime()), endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000)});
-    await createdCourseRef.doc(createdCourse.id).update({experimentOptions:{
-      modes: {
-      accessibilityMode: {
-        arduino: false,
-        enabled: false,
+    const createdCourseRef = firestore.collection(`courses`);
+    await createdCourseRef.doc(createdCourse.id).update({
+      startDate: new Date(new Date().getTime()),
+      endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000),
+    });
+    await createdCourseRef.doc(createdCourse.id).update({
+      experimentOptions: {
+        modes: {
+          accessibilityMode: {
+            arduino: false,
+            enabled: false,
+          },
+          excerciseMode: {
+            arduino: false,
+            enabled: true,
+          },
+          testMode: {
+            arduino: false,
+            enabled: false,
+          },
+          viewOnlyMode: {
+            arduino: false,
+            enabled: false,
+          },
+          virtualMode: {
+            arduino: false,
+            enabled: true,
+          },
+        },
+        accessibility: {
+          tobii: {
+            enabled: true,
+          },
+          enabled: true,
+          voiceCommand: {
+            enabled: true,
+          },
+        },
+        programming: {
+          enabled: true,
+          type: 'smcq',
+        },
       },
-      excerciseMode: {
-        arduino: false,
-        enabled: true,
-      },
-      testMode: {
-        arduino: false,
-        enabled: false,
-      },
-      viewOnlyMode: {
-        arduino: false,
-        enabled: false,
-      },
-      virtualMode: {
-        arduino: false,
-        enabled: true,
-      },
-    },
-    accessibility: {
-      tobii: {
-        enabled: true,
-      },
-      enabled: true,
-      voiceCommand: {
-        enabled: true,
-      },
-    },
-    programming: {
-      enabled: true,
-      type:"smcq"
-    }}});
-    await createdCourseRef.doc(createdCourse.id).update({id:createdCourse.id});
-    await createdCourseRef.doc(createdCourse.id).update({user:{id:teacherUserId, customer:{id:studentUser.customer.id}}});
+    });
+    await createdCourseRef.doc(createdCourse.id).update({ id: createdCourse.id });
+    await createdCourseRef
+      .doc(createdCourse.id)
+      .update({ user: { id: teacherUserId, customer: { id: studentUser.customer.id } } });
     // Access the course's users subcollection
     const usersCollectionRef = firestore.collection(`courses/${createdCourse.id}/users`);
     // Add the student user data to the users subcollection
@@ -385,52 +455,63 @@ export class LicensesService {
       const experimentId = experiment.id; // Assuming experiment.id is the ID of the experiment
       // Add the experiment data to the labs subcollection
       await labsCollectionRef.doc(experimentId).set({ ...experiment });
-      await labsCollectionRef.doc(experimentId).update({user:{id:teacherUserId}});
-      await labsCollectionRef.doc(experimentId).update({startDate: new Date(new Date().getTime()), endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000)});
+      await labsCollectionRef.doc(experimentId).update({ user: { id: teacherUserId } });
+      await labsCollectionRef.doc(experimentId).update({
+        startDate: new Date(new Date().getTime()),
+        endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000),
+      });
     }
     // Access the student's courses subcollection
     const userCoursesCollectionRef = firestore.collection(`users/${studentUser.id}/courses`);
     // Add the course data to the courses subcollection for the student
     await userCoursesCollectionRef.doc(createdCourse.id).set(createCourseDto);
-    await userCoursesCollectionRef.doc(createdCourse.id).update({user:{id:teacherUserId, customer:{id:studentUser.customer.id}}});
-    await userCoursesCollectionRef.doc(createdCourse.id).update({id:createdCourse.id});
-    await userCoursesCollectionRef.doc(createdCourse.id).update({experimentOptions:{
-      modes: {
-      accessibilityMode: {
-        arduino: false,
-        enabled: false,
+    await userCoursesCollectionRef
+      .doc(createdCourse.id)
+      .update({ user: { id: teacherUserId, customer: { id: studentUser.customer.id } } });
+    await userCoursesCollectionRef.doc(createdCourse.id).update({ id: createdCourse.id });
+    await userCoursesCollectionRef.doc(createdCourse.id).update({
+      experimentOptions: {
+        modes: {
+          accessibilityMode: {
+            arduino: false,
+            enabled: false,
+          },
+          excerciseMode: {
+            arduino: false,
+            enabled: true,
+          },
+          testMode: {
+            arduino: false,
+            enabled: false,
+          },
+          viewOnlyMode: {
+            arduino: false,
+            enabled: false,
+          },
+          virtualMode: {
+            arduino: false,
+            enabled: true,
+          },
+        },
+        accessibility: {
+          tobii: {
+            enabled: true,
+          },
+          enabled: true,
+          voiceCommand: {
+            enabled: true,
+          },
+        },
+        programming: {
+          enabled: true,
+          type: 'smcq',
+        },
       },
-      excerciseMode: {
-        arduino: false,
-        enabled: true,
-      },
-      testMode: {
-        arduino: false,
-        enabled: false,
-      },
-      viewOnlyMode: {
-        arduino: false,
-        enabled: false,
-      },
-      virtualMode: {
-        arduino: false,
-        enabled: true,
-      },
-    },
-    accessibility: {
-      tobii: {
-        enabled: true,
-      },
-      enabled: true,
-      voiceCommand: {
-        enabled: true,
-      },
-    },
-    programming: {
-      enabled: true,
-      type:"smcq"
-    }}});
-    await userCoursesCollectionRef.doc(createdCourse.id).update({startDate:new Date(new Date().getTime()), endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000)});
+    });
+    await userCoursesCollectionRef.doc(createdCourse.id).update({
+      startDate: new Date(new Date().getTime()),
+      endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000),
+    });
     return createdCourse;
   }
   catch(error) {

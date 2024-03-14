@@ -31,25 +31,9 @@ export class UsersLicensesController {
       throw new UnauthorizedException('Access denied');
     }
 
-    const createdLicense = await this.licensesService.createCustomerWithDefaults(body);
+    const createdLicense = await this.licensesService.createCustomerWithDefaults(userId, body);
 
     return createdLicense;
-  }
-
-  @Post('createCourse')
-  async createCourses(@Body() createCourseDto: CreateCourseDto) {  
-    //This one creates one course with default values
-    const courseNames = ['General'];
-    const createdCourses = [];
-    for (const name of courseNames) {
-      const courseDto: CreateCourseDto = {
-        ...createCourseDto,
-        name,
-      };
-      const createdCourse = await this.coursesService.create(courseDto);
-      createdCourses.push(createdCourse);
-    }
-    return createdCourses;
   }
 
   @Get()
@@ -67,8 +51,8 @@ export class UsersLicensesController {
     return this.licensesService.update(+id, updateLicenseDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.licensesService.remove(+id);
+  @Delete(':licenseId')
+  remove(@Param('userId') userId: string, @Param('licenseId') licenseId: string) {
+    return this.licensesService.removeLicense(userId, licenseId);
   }
 }
