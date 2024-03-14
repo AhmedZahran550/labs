@@ -6,16 +6,30 @@ import { firestore } from '../firebase';
 import { Page, PageDto } from '../common/paging/page.dto';
 import { paginateFirestore } from '../common/paging/firebase.paging';
 import { Customer } from 'src/customers/entities/customer.entity';
+import { CreateCustomerDto } from 'src/customers/dto/create-customer.dto';
+import { CustomersService } from 'src/customers/customers.service';
+import { CourseLabsService } from 'src/courses/courseLabs.service';
+import { UsersService } from 'src/users/users.service';
+import { Role } from 'src/auth/auth.model';
+import { Console } from 'console';
 import { User } from 'src/auth/entities/user.entity';
-const CUSTOMERS = 'customers';
+import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
+import { CoursesService } from 'src/courses/courses.service';
+import { Experiment } from 'src/experiments/entities/experiment.entity';
+import { Course } from 'src/courses/entities/course.entity';
 
 @Injectable()
 export class LicensesService {
-  collection = firestore.collection(CUSTOMERS); 
+  constructor(
+    private customersService: CustomersService,
+    private courseLabsService: CourseLabsService,
+    private coursesService: CoursesService,
+    private usersService: UsersService,
+  ) {}
   create(createLicenseDto: CreateLicenseDto) {
     return 'This action adds a new license';
   }
-  
+
   findAll() {
     return `This action return all documents`;
   }
@@ -32,43 +46,400 @@ export class LicensesService {
     return `This action removes a #${id} license`;
   }
 
-  async findAllLicense(user: User, paging?: PageDto): Promise<Customer[]> {
+  async findAllLicense(userId: string, paging?: PageDto): Promise<Customer[]> {
+    //Finished
+    const user = await this.usersService.findOne(userId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    const allCustomers = await this.customersService.findAll();
+    const filteredCustomers = allCustomers.filter((customer) => customer.id === user.customer.id);
+    return filteredCustomers;
+  }
+
+  async findOneLicense(userId: string, licenseId: string): Promise<Customer> {
+    //Finished
+    const user = await this.usersService.findOne(userId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    const customer = await this.customersService.findOne(licenseId);
+    if (!customer || customer.id !== user.customer.id) {
+      throw new NotFoundException('Customer not found or access denied');
+    }
+    return customer;
+  }
+
+  async createCustomerWithDefaults(createLicenseDto): Promise<CreateLicenseDto> {
     try {
-      const query = this.collection.where('id', '==', user.customer.id);
-      const page: Page<Customer> = await paginateFirestore<Customer>(
-        query,
-        paging,
-        doc => doc.data() as Customer // Assuming you have a mapper for the Customer entity
+      //Creates customer
+      //1-Create Customer with default settings
+      const createdCustomer = await this.createCustomer(createLicenseDto);
+      //2-Create one student under this customer
+      const createdStudentUser = await this.createStudentUnderCustomer(createdCustomer);
+      //3-Create one teacher under this customer
+      const createdTeacherUser = await this.createTeacherUnderCustomer(createdCustomer);
+      //4-Create one course with this new teacher you created and add student to it
+      const createdCourse = await this.createCourse(
+        createdTeacherUser.id,
+        createdStudentUser,
+        createLicenseDto.experiments,
       );
-      return page.items;
+      //5-Generate token
+      //6-Send emails with the URLs to the customer
+      //await this.sendEmail(createdCourse)
+      return createLicenseDto;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  private async createCustomer(createLicenseDto) {
+    try {
+      const { name, country, email, phoneNumber, experiments } = createLicenseDto;
+
+      // Define the default experiment options
+      const defaultExperimentOptions = {
+        modes: {
+          accessibilityMode: {
+            arduino: false,
+            enabled: false,
+          },
+          excerciseMode: {
+            arduino: false,
+            enabled: true,
+          },
+          testMode: {
+            arduino: false,
+            enabled: false,
+          },
+          viewOnlyMode: {
+            arduino: false,
+            enabled: false,
+          },
+          virtualMode: {
+            arduino: false,
+            enabled: true,
+          },
+        },
+        impersonate: false,
+        accessibility: {
+          tobii: {
+            enabled: true,
+          },
+          enabled: true,
+          voiceCommand: {
+            enabled: true,
+          },
+        },
+        programming: {
+          enabled: true,
+        },
+      };
+
+      // Prepare the experiments for the customer subcollection
+      const labs = experiments.map((experiment) => ({ name: experiment }));
+
+      // Call the create method from the CustomersService directly
+      const createdCustomer = await this.customersService.create({
+        name,
+        country,
+        email,
+        phoneNumber,
+        vCode: '', // Assuming you have a default vCode
+        experiment: {}, // Assuming you have a default experiment
+        experimentOptions: defaultExperimentOptions,
+        usersIds: [], // Assuming you have default usersIds
+        maxConcurrentUsers: 99,
+        maxUsers: 2,
+        maxConcurrentSessionsPerUser: 99,
+        allowConcurrentLogin: true, // Assuming you have default allowConcurrentLogin
+      });
+
+      //Create the customerOptions
+      const createdCustomerRef = firestore.collection(`customers`)
+      await createdCustomerRef.doc(createdCustomer.id).update({customerOptions:{
+        modes: {
+        accessibilityMode: {
+          arduino: false,
+          enabled: false,
+        },
+        excerciseMode: {
+          arduino: false,
+          enabled: true,
+        },
+        testMode: {
+          arduino: false,
+          enabled: false,
+        },
+        viewOnlyMode: {
+          arduino: false,
+          enabled: false,
+        },
+        virtualMode: {
+          arduino: false,
+          enabled: true,
+        },
+      },
+      accessibility: {
+        tobii: {
+          enabled: true,
+        },
+        enabled: true,
+        voiceCommand: {
+          enabled: true,
+        },
+      },
+      programming: {
+        enabled: true,
+      }}});
+
+      // Obtain a reference to the "labs" subcollection
+      const labsCollection = firestore.collection(`customers/${createdCustomer.id}/labs`);
+
+      // Create documents in the "labs" subcollection for each experiment
+      await Promise.all(
+        experiments.map(async (experiment) => {
+          await labsCollection.doc(experiment.id).set({ ...experiment });
+        }),
+      );
+
+      return createdCustomer;
     } catch (error) {
       console.error(error);
       throw error;
     }
   }
-  
-  async findOneLicense(userId: string, licenseId: string, user: User): Promise<Customer> {
+
+  private async createStudentUnderCustomer(customer: CreateCustomerDto): Promise<User> {
     try {
-      // Get the specific customer with the provided licenseId and matching user's customer.id
-      const customerDoc = await this.collection
-        .where('id', '==', licenseId)
-        .where('id', '==', user.customer.id)
-        .get();
+      const name = customer.name;
 
-      if (customerDoc.empty) {
-        // Handle the case when the customer with the specified licenseId is not found or doesn't match the user
-        // You can throw an exception or handle it as needed
-        // For now, I'll throw a NotFoundException as an example
-        throw new NotFoundException('Customer not found or access denied');
-      }
+      // Define default student email address
+      const emailStudentAdd = `Student.${name.replace(/ /g, '_')}@siminds.com`;
 
-      // Assuming you have a mapper for the Customer entity
-      const customer = customerDoc.docs[0].data() as Customer;
+      // Calculate the expiry date (current date + 1 year)
+      const expireAt = new Date();
+      expireAt.setFullYear(expireAt.getFullYear() + 1);
 
-      return customer;
+      // Create student user data
+      const studentUserData = {
+        firstName: 'Student',
+        lastName: name,
+        roles: [Role.LEARNER], // Assuming default roles
+        policies: [], // Assuming default policies
+        showPrivacyApproval: false, // Assuming default value
+        emailVerified: true, // Assuming default value
+        setNewPassword: false, // Assuming default value
+        disabled: false, // Assuming default value
+        email: emailStudentAdd, // Assuming default email
+        customer: { id: customer.id }, // Use the ID of the created customer
+        timestamp: new Date().toISOString(),
+        id: null,
+        password: '123456',
+        title: 'Hero',
+        forceChangePassword: false,
+        expireAt: expireAt.getTime(),
+      };
+
+      // Create student user
+      const createdStudentUser = await this.usersService.create(studentUserData as User);
+
+      return createdStudentUser;
     } catch (error) {
       console.error(error);
-      throw error;
     }
+  }
+
+  private async createTeacherUnderCustomer(customer: CreateCustomerDto): Promise<User> {
+    try {
+      const name = customer.name;
+
+      // Define default teacher email address
+      const emailTeacherAdd = `Teacher.${name.replace(/ /g, '_')}@siminds.com`;
+
+      // Calculate the expiry date (current date + 1 year)
+      const expireAt = new Date();
+      expireAt.setFullYear(expireAt.getFullYear() + 1);
+
+      // Create teacher user data
+      const teacherUserData = {
+        firstName: 'Teacher',
+        lastName: name,
+        roles: [Role.INSTRUCTOR], // Assuming default roles
+        policies: [], // Assuming default policies
+        showPrivacyApproval: false, // Assuming default value
+        emailVerified: true, // Assuming default value
+        setNewPassword: false, // Assuming default value
+        disabled: false, // Assuming default value
+        email: emailTeacherAdd, // Assuming default email
+        customer: { id: customer.id }, // Use the ID of the created customer
+        timestamp: new Date().toISOString(),
+        id: null,
+        password: '123456',
+        title: 'Hero',
+        forceChangePassword: false,
+        expireAt: expireAt.getTime(),
+      };
+
+      // Create teacher user
+      const createdTeacherUser = await this.usersService.create(teacherUserData as User);
+      console.log(createdTeacherUser);
+
+      return createdTeacherUser;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  private async createCourse(teacherUserId: string, studentUser: User, experiments: Experiment[]): Promise<Course> {
+    // Define course data
+    const createCourseDto: CreateCourseDto = {
+      name: 'Example Course',
+      //startDate & endDate Should Be TimeStamp
+      startDate: new Date(), 
+      endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000), // Example: 1 year from now
+      badgePercent: 80,
+      user: {
+        id: teacherUserId, // Assign the teacher user ID
+      },
+      weights: {
+        steps: 4,
+        prequiz: 3,
+        postquiz: 3,
+        inputs: 2,
+        components: 3,
+        codingSkills: 3,
+        exploration: 2,
+        discipline: 2,
+        timeManagement: 2,
+      }, // Provide necessary weights
+      scorePerTrail: {
+        secondTrail: 70,
+        thirdTrail: 40,
+      }, // Provide necessary score per trail
+      timeRef: {
+        timeDisciplineDrops: { firstDrop: 3, secondDrop: 30, thirdDrop: 60 },
+        timeManagementDrops: { firstDrop: 30, secondDrop: 60, thirdDrop: 80 },
+      },
+      // Provide necessary time reference,
+      id: '',
+      experiments: [],
+    };
+
+    // Create the course
+    const createdCourse = await this.coursesService.create(createCourseDto);
+    //Transform start and end dates to timestamp
+    const createdCourseRef = firestore.collection(`courses`)
+    await createdCourseRef.doc(createdCourse.id).update({startDate: new Date(new Date().getTime()), endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000)});
+    await createdCourseRef.doc(createdCourse.id).update({experimentOptions:{
+      modes: {
+      accessibilityMode: {
+        arduino: false,
+        enabled: false,
+      },
+      excerciseMode: {
+        arduino: false,
+        enabled: true,
+      },
+      testMode: {
+        arduino: false,
+        enabled: false,
+      },
+      viewOnlyMode: {
+        arduino: false,
+        enabled: false,
+      },
+      virtualMode: {
+        arduino: false,
+        enabled: true,
+      },
+    },
+    accessibility: {
+      tobii: {
+        enabled: true,
+      },
+      enabled: true,
+      voiceCommand: {
+        enabled: true,
+      },
+    },
+    programming: {
+      enabled: true,
+      type:"smcq"
+    }}});
+    await createdCourseRef.doc(createdCourse.id).update({id:createdCourse.id});
+    await createdCourseRef.doc(createdCourse.id).update({user:{id:teacherUserId, customer:{id:studentUser.customer.id}}});
+    // Access the course's users subcollection
+    const usersCollectionRef = firestore.collection(`courses/${createdCourse.id}/users`);
+    // Add the student user data to the users subcollection
+    await usersCollectionRef.doc(studentUser.id).set({
+      email: studentUser.email,
+      firstName: studentUser.firstName,
+      lastName: studentUser.lastName,
+    });
+    // Access the course's labs subcollection
+    const labsCollectionRef = firestore.collection(`courses/${createdCourse.id}/labs`);
+    // Loop through the experiments array and add each experiment as a document in the labs subcollection
+    for (const experiment of experiments) {
+      const experimentId = experiment.id; // Assuming experiment.id is the ID of the experiment
+      // Add the experiment data to the labs subcollection
+      await labsCollectionRef.doc(experimentId).set({ ...experiment });
+      await labsCollectionRef.doc(experimentId).update({user:{id:teacherUserId}});
+      await labsCollectionRef.doc(experimentId).update({startDate: new Date(new Date().getTime()), endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000)});
+    }
+    // Access the student's courses subcollection
+    const userCoursesCollectionRef = firestore.collection(`users/${studentUser.id}/courses`);
+    // Add the course data to the courses subcollection for the student
+    await userCoursesCollectionRef.doc(createdCourse.id).set(createCourseDto);
+    await userCoursesCollectionRef.doc(createdCourse.id).update({user:{id:teacherUserId, customer:{id:studentUser.customer.id}}});
+    await userCoursesCollectionRef.doc(createdCourse.id).update({id:createdCourse.id});
+    await userCoursesCollectionRef.doc(createdCourse.id).update({experimentOptions:{
+      modes: {
+      accessibilityMode: {
+        arduino: false,
+        enabled: false,
+      },
+      excerciseMode: {
+        arduino: false,
+        enabled: true,
+      },
+      testMode: {
+        arduino: false,
+        enabled: false,
+      },
+      viewOnlyMode: {
+        arduino: false,
+        enabled: false,
+      },
+      virtualMode: {
+        arduino: false,
+        enabled: true,
+      },
+    },
+    accessibility: {
+      tobii: {
+        enabled: true,
+      },
+      enabled: true,
+      voiceCommand: {
+        enabled: true,
+      },
+    },
+    programming: {
+      enabled: true,
+      type:"smcq"
+    }}});
+    await userCoursesCollectionRef.doc(createdCourse.id).update({startDate:new Date(new Date().getTime()), endDate: new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000)});
+    return createdCourse;
+  }
+  catch(error) {
+    // Handle errors
+    console.error(error);
+    throw error;
+  }
+
+  private async sendEmail(course: Course) {
+    return;
   }
 }

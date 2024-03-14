@@ -32,6 +32,12 @@ export class CreateCustomerDto {
   maxConcurrentUsers: number;
   @IsNumber()
   maxUsers: number;
+  @IsNumber()
+  maxConcurrentSessionsPerUser: number;
   @IsBoolean()
   allowConcurrentLogin: boolean = false;
+  @IsString()
+  country: string;
+  email: string;
+  phoneNumber: string;
 }
