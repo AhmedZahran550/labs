@@ -22,10 +22,10 @@ export class LicensesController {
     return this.licensesService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateLicenseDto: UpdateLicenseDto) {
-    return this.licensesService.update(+id, updateLicenseDto);
-  }
+  // @Patch(':id')
+  // update(@Param('id') id: string, @Body() updateLicenseDto: UpdateLicenseDto) {
+  //   return this.licensesService.update(+id, updateLicenseDto);
+  // }
 
   /*@Delete(':id')
   remove(@Param('id') id: string) {

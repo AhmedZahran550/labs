@@ -36,6 +36,12 @@ export class UsersLicensesController {
     return createdLicense;
   }
 
+  @Post(':licenseId/renewal')
+  update(@Param('userId') userId: string, @Param('licenseId') licenseId: string) {
+    //Extends the expireAt time by one month
+    return this.licensesService.updateExpireDate(userId, licenseId); 
+  }
+
   @Get()
   findAll(@Param('userId') userId: string, @Query() paging?: PageDto) {
     return this.licensesService.findAllLicense(userId, paging);
@@ -44,11 +50,6 @@ export class UsersLicensesController {
   @Get(':licenseId')
   async findOne(@Param('userId') userId: string, @Param('licenseId') licenseId: string): Promise<Customer> {
     return this.licensesService.findOneLicense(userId, licenseId);  //find one is done here and in service
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateLicenseDto: UpdateLicenseDto) {
-    return this.licensesService.update(+id, updateLicenseDto);
   }
 
   @Delete(':licenseId')
