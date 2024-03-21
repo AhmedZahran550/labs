@@ -19,37 +19,49 @@ export class ExperimentMerger {
   private mergeCourse(): Experiment {
     try {
       const updatedExp = { ...this.exp, ...this._course.experimentOptions };
-      if (
-        !(
-          this.exp?.programming?.enabled === true &&
-          this._course.experimentOptions?.programming?.enabled === true
-        )
-      ) {
-        delete updatedExp.programming;
-      } /*else if (!!this._course.experimentOptions.programming) {
+      // if (
+      //   !(
+      //     this.exp?.programming?.enabled === true &&
+      //     this._course.experimentOptions?.programming?.enabled === true
+      //   )
+      // ) {
+      //   delete updatedExp.programming;
+      // } else if (!!this._course.experimentOptions.programming) {
+      //   updatedExp.programming = {
+      //     ...this.exp.programming,
+      //   };
+      //   updatedExp.programming.type =
+      //     this._course.experimentOptions.programming.type;
+      // }
+      // Check if programming is enabled in this.exp (lab)
+      if (this.exp?.programming?.enabled) {
         updatedExp.programming = {
-          ...this.exp.programming,
+          enabled: this.exp.programming.enabled, // Use programming enabled from this.exp
+          type: this.exp.programming.type, // Use programming type from this.exp
         };
-        updatedExp.programming.type =
-          this._course.experimentOptions.programming.type;
-      }*/
+      } else if (!this.exp?.programming) {
+        // If programming object is not present in this.exp, use programming options from experimentOptions
+        updatedExp.programming = {
+          enabled: this._course.experimentOptions.programming?.enabled, // Use programming enabled from experimentOptions if provided
+          type: this._course.experimentOptions.programming?.type, // Use programming type from experimentOptions if provided
+        };
+      } else if (!this.exp?.programming?.enabled && !this._course.experimentOptions?.programming?.enabled) {
+        // If programming is not enabled in either this.exp or experimentOptions, remove programming
+        delete updatedExp.programming;
+      }
       if (
         !updatedExp.modes.excerciseMode.enabled &&
         !updatedExp.modes.accessibilityMode.enabled &&
         !updatedExp.modes.virtualMode.enabled
       ) {
         updatedExp.modes.viewOnlyMode.enabled = true;
-        const Playtimes =
-          this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test')
-            ?.length ?? 0;
-        updatedExp.modes.testMode.enabled &&
-        Playtimes < (updatedExp?.testModeCondition?.timesToPlay ?? 3)
+        const Playtimes = this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test')?.length ?? 0;
+        updatedExp.modes.testMode.enabled && Playtimes < (updatedExp?.testModeCondition?.timesToPlay ?? 3)
           ? (updatedExp.modes.viewOnlyMode.enabled = false)
           : (updatedExp.modes.testMode.enabled = false);
         return updatedExp;
       }
-      const exerciseModePlayTimes =
-        this._Score?.scoreHistory?.filter((ex) => ex.mode === 'exercise') ?? [];
+      const exerciseModePlayTimes = this._Score?.scoreHistory?.filter((ex) => ex.mode === 'exercise') ?? [];
       if (
         exerciseModePlayTimes?.length < (updatedExp?.exercisePlayTimes ?? 3) &&
         updatedExp.modes.excerciseMode.enabled
@@ -61,9 +73,7 @@ export class ExperimentMerger {
         updatedExp.modes.excerciseMode.enabled = false;
         updatedExp.modes.viewOnlyMode.enabled = true;
         updatedExp.modes.testMode.enabled &&
-        this._Score?.scoreHistory?.some(
-          (h) => h.totalScore >= (updatedExp?.testModeCondition?.threshold ?? 75),
-        ) &&
+        this._Score?.scoreHistory?.some((h) => h.totalScore >= (updatedExp?.testModeCondition?.threshold ?? 75)) &&
         this._Score?.scoreHistory?.filter((ex) => ex.mode === 'test')?.length <
           (updatedExp?.testModeCondition?.timesToPlay ?? 3)
           ? (updatedExp.modes.viewOnlyMode.enabled = false)
