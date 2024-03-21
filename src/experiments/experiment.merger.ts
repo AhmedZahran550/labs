@@ -36,15 +36,17 @@ export class ExperimentMerger {
       // Check if programming is enabled in this.exp (lab)
       if (this.exp?.programming?.enabled) {
         updatedExp.programming = {
-          enabled: this.exp.programming.enabled, // Use programming enabled from this.exp
-          type: this.exp.programming.type, // Use programming type from this.exp
+          ...this.exp.programming,
         };
+        updatedExp.programming.enabled = this.exp.programming.enabled, // Use programming enabled from this.exp
+        updatedExp.programming.type = this.exp.programming.type; // Use programming type from this.exp
       } else if (!this.exp?.programming) {
         // If programming object is not present in this.exp, use programming options from experimentOptions
         updatedExp.programming = {
-          enabled: this._course.experimentOptions.programming?.enabled, // Use programming enabled from experimentOptions if provided
-          type: this._course.experimentOptions.programming?.type, // Use programming type from experimentOptions if provided
+          ...this.exp.programming,
         };
+        updatedExp.programming.enabled = this._course.experimentOptions.programming?.enabled, // Use programming enabled from experimentOptions if provided
+        updatedExp.programming.type = this._course.experimentOptions.programming?.type; // Use programming type from experimentOptions if provided
       } else if (!this.exp?.programming?.enabled && !this._course.experimentOptions?.programming?.enabled) {
         // If programming is not enabled in either this.exp or experimentOptions, remove programming
         delete updatedExp.programming;
