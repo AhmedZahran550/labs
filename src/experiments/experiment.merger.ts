@@ -47,8 +47,8 @@ export class ExperimentMerger {
         };
         updatedExp.programming.enabled = this._course.experimentOptions.programming?.enabled, // Use programming enabled from experimentOptions if provided
         updatedExp.programming.type = this._course.experimentOptions.programming?.type; // Use programming type from experimentOptions if provided
-      } else if (!this.exp?.programming?.enabled && !this._course.experimentOptions?.programming?.enabled) {
-        // If programming is not enabled in either this.exp or experimentOptions, remove programming
+      } else if (!this.exp?.programming?.enabled || !this._course.experimentOptions?.programming?.enabled) {
+        // If programming is not enabled in this.exp or is disabled in experimentOptions, remove programming from this.exp
         delete updatedExp.programming;
       }
       if (
