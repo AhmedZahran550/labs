@@ -26,13 +26,13 @@ export class ExperimentMerger {
         )
       ) {
         delete updatedExp.programming;
-      } else if (!!this._course.experimentOptions.programming) {
+      } /*else if (!!this._course.experimentOptions.programming) {
         updatedExp.programming = {
           ...this.exp.programming,
         };
         updatedExp.programming.type =
           this._course.experimentOptions.programming.type;
-      }
+      }*/
       if (
         !updatedExp.modes.excerciseMode.enabled &&
         !updatedExp.modes.accessibilityMode.enabled &&

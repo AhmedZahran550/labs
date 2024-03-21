@@ -1,11 +1,5 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-  forwardRef,
-} from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/common';
 import { Cache } from 'cache-manager';
 import { DocumentSnapshot } from 'firebase-admin/firestore';
 import { User } from 'src/auth/entities/user.entity';
@@ -74,9 +68,7 @@ export class ExperimentsService {
   }
 
   async findAll() {
-    const exps = await this.cacheManager.get<Experiment[]>(
-      EXPERIMENTS_CACHE_KEY,
-    );
+    const exps = await this.cacheManager.get<Experiment[]>(EXPERIMENTS_CACHE_KEY);
     if (exps) {
       return exps;
     }
@@ -99,25 +91,16 @@ export class ExperimentsService {
         const [lab, score] = options.courseId
           ? await Promise.all([
               await this.courseLabsService.findOne(options?.courseId, id),
-              await this.scoresService.findOne(
-                `${id}:${options?.courseId}:${user?.id}`,
-              ),
+              await this.scoresService.findOne(`${id}:${options?.courseId}:${user?.id}`),
             ])
-          :[];
+          : [];
 
         const exp = this.mapper(expDoc, lab);
         let updatedExp = await this.updateExpWithCustOptions(exp, user);
-        updatedExp = await this.updateExpWithCourseOptions(
-          updatedExp,
-          options.courseId,
-          score,
-        );
-        
+        updatedExp = await this.updateExpWithCourseOptions(updatedExp, options.courseId, score);
+
         if (options?.fields) {
-          updatedExp = ApiUtil.filterFields<Experiment>(
-            updatedExp,
-            options?.fields,
-          ) as Experiment;
+          updatedExp = ApiUtil.filterFields<Experiment>(updatedExp, options?.fields) as Experiment;
         }
         return updatedExp;
       }
@@ -152,13 +135,9 @@ export class ExperimentsService {
     const metaResistors = exp.metadata?.resistors;
     if (metaResistors) {
       if (metaResistors.type === 'fixed') {
-        newResistors = resistors?.filter(
-          (r) => metaResistors.items?.map((i) => i.id).includes(r.id),
-        );
+        newResistors = resistors?.filter((r) => metaResistors.items?.map((i) => i.id).includes(r.id));
       } else {
-        const randomResistors = resistors
-          .sort(() => Math.random() - Math.random())
-          .slice(0, metaResistors.totalNumber);
+        const randomResistors = resistors.sort(() => Math.random() - Math.random()).slice(0, metaResistors.totalNumber);
         newResistors = randomResistors;
       }
     }
@@ -169,9 +148,7 @@ export class ExperimentsService {
     const metaCapacitors = exp.metadata?.capacitors;
     if (metaCapacitors) {
       if (metaCapacitors.type === 'fixed') {
-        newCapacitors = capacitors?.filter(
-          (r) => metaCapacitors.items?.map((i) => i.id).includes(r.id),
-        );
+        newCapacitors = capacitors?.filter((r) => metaCapacitors.items?.map((i) => i.id).includes(r.id));
       } else {
         const randomCapacitors = capacitors
           .sort(() => Math.random() - Math.random())
@@ -187,15 +164,32 @@ export class ExperimentsService {
     if (lab?.timeRef) {
       exp.timeRef = lab.timeRef;
     }
+    // Check if programming options are provided in the lab
+    if (lab?.programming) {
+      // If programming is disabled in the lab, disable it in the experiment
+      if (!lab.programming.enabled) {
+        exp.programming = { enabled: false };
+      } else {
+        // If programming is enabled, update the type if provided
+        if (lab.programming.type) {
+          exp.programming = {
+            ...exp.programming,
+            type: lab.programming.type,
+          };
+        }
+        // Ensure programming is marked as enabled
+        exp.programming.enabled = true;
+      }
+    }
     if (lab?.inputValidation) {
       exp.inputValidation = lab.inputValidation;
     }
     if (lab?.metadata) {
       const metadata = {
-        ...exp.metadata
+        ...exp.metadata,
       };
       for (const key of Object.keys(lab?.metadata)) {
-        if(lab?.metadata[key] && Object.keys(lab?.metadata[key]).length > 0) {
+        if (lab?.metadata[key] && Object.keys(lab?.metadata[key]).length > 0) {
           metadata[key] = lab?.metadata[key];
         }
       }
@@ -231,7 +225,7 @@ export class ExperimentsService {
 
   private getInputValidation(exp: Experiment) {
     try {
-      //I created an Input Validation array outside metadata and if the code doesn't find the new array, 
+      //I created an Input Validation array outside metadata and if the code doesn't find the new array,
       //it searches for the old inputValidation array inside metadata
       const inputValidation = exp.inputValidation ?? exp.metadata?.inputValidation;
       const readings: any = [];
@@ -241,17 +235,12 @@ export class ExperimentsService {
 
           const newReading: any = { ...item };
           const items = [];
-          exp.resistors &&
-            items.push(...exp.resistors.map((r) => ({ ...r, type: 'R' })));
-          exp.capacitors &&
-            items.push(...exp.capacitors.map((c) => ({ ...c, type: 'C' })));
+          exp.resistors && items.push(...exp.resistors.map((r) => ({ ...r, type: 'R' })));
+          exp.capacitors && items.push(...exp.capacitors.map((c) => ({ ...c, type: 'C' })));
           newReading.minValue = this.getNumber(item.minValue.toString(), items);
           newReading.maxValue = this.getNumber(item.maxValue.toString(), items);
           if (item.defaultValue) {
-            newReading.defaultValue = this.getNumber(
-              item.defaultValue.toString(),
-              items,
-            );
+            newReading.defaultValue = this.getNumber(item.defaultValue.toString(), items);
           }
 
           readings.push(newReading);
@@ -264,9 +253,7 @@ export class ExperimentsService {
     return null;
   }
   private getNumber(value: string, items: VariableItem[]) {
-    const num = this.isNumber(value)
-      ? Number(value)
-      : this.equationToNumber(value, items);
+    const num = this.isNumber(value) ? Number(value) : this.equationToNumber(value, items);
     return Number(num);
   }
 
@@ -292,10 +279,7 @@ export class ExperimentsService {
     return value as number;
   };
 
-  private replaceAll(
-    text: string,
-    replaceWith: { from: string; to: string }[],
-  ) {
+  private replaceAll(text: string, replaceWith: { from: string; to: string }[]) {
     let newText = text;
     for (const item of replaceWith) {
       const regex = new RegExp(item.from, 'g');
@@ -312,7 +296,8 @@ export class ExperimentsService {
       if (customer?.experimentOptions?.ads) {
         updatedExp.ads = customer.experimentOptions.ads;
       }
-      if (customer?.experimentOptions?.avatars) { //experimentOptions if only we get to decide which avatars to use
+      if (customer?.experimentOptions?.avatars) {
+        //experimentOptions if only we get to decide which avatars to use
         updatedExp.avatars = customer.experimentOptions.avatars;
       }
       if (customer?.experiment) {
@@ -338,11 +323,7 @@ export class ExperimentsService {
     }
   }
 
-  private async updateExpWithCourseOptions(
-    exp: Experiment,
-    courseId: string,
-    score: CreateScoreDto,
-  ) {
+  private async updateExpWithCourseOptions(exp: Experiment, courseId: string, score: CreateScoreDto) {
     if (!courseId) {
       return exp;
     }
