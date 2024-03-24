@@ -28,6 +28,12 @@ export interface VariableItem {
 export type Resistor = VariableItem;
 export type Capacitor = VariableItem;
 
+let labProgrammingOverridden = false;
+
+export function isLabProgrammingOverridden(): boolean {
+  return labProgrammingOverridden;
+}
+
 const resistors: Resistor[] = [
   { id: '1k', name: '1k', value: 1000 },
   { id: '5k', name: '5k', value: 5000 },
@@ -166,6 +172,7 @@ export class ExperimentsService {
     }
     // Check if programming options are provided in the lab
     if (lab?.programming) {
+      labProgrammingOverridden = true;
       // If programming is disabled in the lab, disable it in the experiment
       if (!lab.programming.enabled) {
         exp.programming = { enabled: false };

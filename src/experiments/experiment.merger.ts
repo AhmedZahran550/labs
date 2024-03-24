@@ -1,6 +1,7 @@
 import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
 import { Experiment } from './entities/experiment.entity';
 import { CreateScoreDto } from './../scores/dto/create-score.dto';
+import { isLabProgrammingOverridden } from './experiments.service';
 
 export class ExperimentMerger {
   private readonly exp: Experiment;
@@ -33,28 +34,27 @@ export class ExperimentMerger {
       //   updatedExp.programming.type =
       //     this._course.experimentOptions.programming.type;
       // }
-      // Check if programming is enabled in this.exp (lab)
-      if (this.exp?.programming?.enabled) {
+
+      // If the programming wasn't overriden by the course lab, it follows the course configurations
+      // If programming is disabled in the overriden course lab, it will disabled even if course programming is enabled
+      // If programming is enabled in the overriden course lab, it will enabled even if course programming is disabled
+      if (this.exp?.programming?.enabled && isLabProgrammingOverridden()) {
         updatedExp.programming = {
           ...this.exp.programming,
         };
         updatedExp.programming.enabled = this.exp.programming.enabled, // Use programming enabled from this.exp
         updatedExp.programming.type = this.exp.programming.type; // Use programming type from this.exp
-      } else if (!this.exp?.programming) {
-        if (!this._course.experimentOptions?.programming?.enabled) {
-          //If programming object is not present in this.exp and in experimentOptions is false, then delete the programming
-          delete updatedExp.programming;
-        } else {
-          // If programming object is not present in this.exp and in experimentOptions is true use programming options from experimentOptions
-          updatedExp.programming = {
-            ...this.exp.programming,
-          };
-          updatedExp.programming.enabled = this._course.experimentOptions.programming?.enabled, // Use programming enabled from experimentOptions if provided
-          updatedExp.programming.type = this._course.experimentOptions.programming?.type; // Use programming type from experimentOptions if provided
-        }
-      } else if (!this.exp?.programming?.enabled) {
-        // If programming is not enabled in this.exp remove programming from this.exp
+      } else if (
+        (!this.exp?.programming?.enabled) ||
+        (!(this._course.experimentOptions.programming.enabled) && !(isLabProgrammingOverridden()))
+      ) {
         delete updatedExp.programming;
+      } else if (!(isLabProgrammingOverridden())) {
+        updatedExp.programming = {
+          ...this.exp.programming,
+        };
+        updatedExp.programming.enabled = this._course.experimentOptions.programming.enabled, // Use programming enabled from this course
+        updatedExp.programming.type = this._course.experimentOptions.programming.type; // Use programming type from this course
       }
       if (
         !updatedExp.modes.excerciseMode.enabled &&
