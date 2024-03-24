@@ -41,14 +41,19 @@ export class ExperimentMerger {
         updatedExp.programming.enabled = this.exp.programming.enabled, // Use programming enabled from this.exp
         updatedExp.programming.type = this.exp.programming.type; // Use programming type from this.exp
       } else if (!this.exp?.programming) {
-        // If programming object is not present in this.exp, use programming options from experimentOptions
-        updatedExp.programming = {
-          ...this.exp.programming,
-        };
-        updatedExp.programming.enabled = this._course.experimentOptions.programming?.enabled, // Use programming enabled from experimentOptions if provided
-        updatedExp.programming.type = this._course.experimentOptions.programming?.type; // Use programming type from experimentOptions if provided
-      } else if (!this.exp?.programming?.enabled || !this._course.experimentOptions?.programming?.enabled) {
-        // If programming is not enabled in this.exp or is disabled in experimentOptions, remove programming from this.exp
+        if (!this._course.experimentOptions?.programming?.enabled) {
+          //If programming object is not present in this.exp and in experimentOptions is false, then delete the programming
+          delete updatedExp.programming;
+        } else {
+          // If programming object is not present in this.exp and in experimentOptions is true use programming options from experimentOptions
+          updatedExp.programming = {
+            ...this.exp.programming,
+          };
+          updatedExp.programming.enabled = this._course.experimentOptions.programming?.enabled, // Use programming enabled from experimentOptions if provided
+          updatedExp.programming.type = this._course.experimentOptions.programming?.type; // Use programming type from experimentOptions if provided
+        }
+      } else if (!this.exp?.programming?.enabled) {
+        // If programming is not enabled in this.exp remove programming from this.exp
         delete updatedExp.programming;
       }
       if (
