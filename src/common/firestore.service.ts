@@ -203,7 +203,10 @@ export class FirestoreService<T, R = T> {
     return Timestamp.fromMillis(milliseconds);
   }
 
-  fromTimestamp(timestamp: Timestamp): Date {
-    return timestamp.toDate();
+  fromTimestamp(timestamp: Timestamp): Date | undefined {
+    if (timestamp) {
+      return timestamp.toDate();
+    }
+    return undefined;
   }
 }
