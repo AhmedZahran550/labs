@@ -188,6 +188,7 @@ export class ExperimentsService {
         exp.programming.enabled = true;
       }
     }
+    else{labProgrammingOverridden = false;}
     if (lab?.inputValidation) {
       exp.inputValidation = lab.inputValidation;
     }
