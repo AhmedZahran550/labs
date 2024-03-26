@@ -35,6 +35,7 @@ import { TicketsModule } from './tickets/tickets.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { LicensesModule } from './licenses/licenses.module';
 import { ClassesModule } from './classes/classes.module';
+import { LeaderboardsModule } from './leaderboards/leaderboards.module';
 
 @Module({
   controllers: [AppController],
@@ -76,6 +77,7 @@ import { ClassesModule } from './classes/classes.module';
     NotificationsModule,
     LicensesModule,
     ClassesModule,
+    LeaderboardsModule,
   ],
   providers: [
     {
