@@ -26,6 +26,7 @@ export class User {
   emailVerified: boolean;
   setNewPassword?: boolean;
   forceChangePassword: boolean;
+  sessionId: string;
   roles: Role[];
   customer: UserCustomer;
   disabled: boolean;
