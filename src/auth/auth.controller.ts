@@ -36,6 +36,7 @@ export class AuthController {
   }
 
   @Delete('logout')
+  @Roles(Role.USER)
   logout(@AuthUser() user: User) {
     return this.authService.logout(user);
   }
