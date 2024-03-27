@@ -16,8 +16,7 @@ export class AuthService {
 
   async renewSession(user: User) {
     const sixtyMinutesAfter = new Date().getTime() + 60 * 60000;
-    const expiry =
-      this.sessionsService.fromMillisToTimestamp(sixtyMinutesAfter);
+    const expiry = this.sessionsService.fromMillisToTimestamp(sixtyMinutesAfter);
     await this.sessionsService.update(user.id, {
       expiry,
     });
@@ -28,29 +27,30 @@ export class AuthService {
   }
 
   async logout(user: User) {
-    return await this.sessionsService.remove(user.sessionId);
+    try {
+      return await this.sessionsService.remove(user.sessionId);
+    } catch (error) {}
   }
 
   async impersonate(id: string, user: User) {
     try {
-      if(user.roles.includes(Role.ADMIN)){
+      if (user.roles.includes(Role.ADMIN)) {
         const token = await auth.createCustomToken(id);
         return { token };
       }
       if (user.roles.includes(Role.LMS_ADMIN)) {
         // Fetch the user associated with the provided id from the "users" collection
         const targetUser = await this.usersService.findOne(id);
-        if (targetUser && targetUser.customer?.id && (user.customer.id === targetUser.customer.id)) {
+        if (targetUser && targetUser.customer?.id && user.customer.id === targetUser.customer.id) {
           // Check if the LMS_ADMIN has the same customer ID as the user to impersonate
-            const token = await auth.createCustomToken(id);
-            return { token };
-          } else {
-            // Deny impersonation if customer IDs don't match
-            throw new ForbiddenException('Cannot impersonate user from a different customer');
-          }
+          const token = await auth.createCustomToken(id);
+          return { token };
+        } else {
+          // Deny impersonation if customer IDs don't match
+          throw new ForbiddenException('Cannot impersonate user from a different customer');
         }
       }
-     catch (error) {
+    } catch (error) {
       throw error;
     }
   }
