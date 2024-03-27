@@ -27,6 +27,10 @@ export class AuthService {
     await this.sessionsService.remove(user.id);
   }
 
+  async logout(user: User) {
+    return await this.sessionsService.remove(user.sessionId);
+  }
+
   async impersonate(id: string, user: User) {
     try {
       if(user.roles.includes(Role.ADMIN)){
