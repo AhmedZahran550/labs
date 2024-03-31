@@ -10,14 +10,18 @@ export class LeaderboardsService extends BigQueryService {
   async findAll(dto?: leaderboardQueryDto) {
     try {
       let sortBy = dto.sortBy ?? LeaderboardSortBy.TOTAL;
-      const filters: QueryFilter[] = [{ field: 'expId', value: dto.exp }];
+
+      const filters: QueryFilter[] = [];
+      if (dto.exp) {
+        filters.push({ field: 'expId', value: dto.exp });
+      }
 
       if (dto.level === LeaderboardLevel.COUNTRY) {
         const customer = await this.customersService.findOne(dto.user.customer.id);
         filters.push({ field: 'country', value: customer.country });
       } else if (dto.level === LeaderboardLevel.SCHOOL) {
         filters.push({ field: 'customerId', value: dto?.user?.customer?.id });
-      } else {
+      } else if (dto.level === LeaderboardLevel.COURSE) {
         filters.push({ field: 'courseId', value: dto.courseId });
       }
 
@@ -26,8 +30,13 @@ export class LeaderboardsService extends BigQueryService {
       }
 
       let query = `select * from siminds_ds.leaderboard where 1=1 `;
-      query += 'AND ' + filters.map((filter) => `${filter.field}='${filter.value}'`).join(' AND ');
-      query += ' ORDER BY ' + sortBy + ' DESC';
+      if (filters && filters.length > 0) {
+        query += 'AND ' + filters.map((filter) => `${filter.field}='${filter.value}'`).join(' AND ');
+      }
+      query += ' ORDER BY ' + sortBy + ' DESC ';
+      query += ' LIMIT 1000';
+
+      console.log({ query });
       const response = await this.search(query);
       return response;
     } catch (error) {

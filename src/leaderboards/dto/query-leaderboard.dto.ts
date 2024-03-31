@@ -1,4 +1,4 @@
-import { IsEnum, IsString } from "class-validator";
+import { IsEnum, IsOptional, IsString } from "class-validator";
 import { User } from "src/auth/entities/user.entity";
 
 // GET: /api/leaderboard?exp=ph_1&mode=excercise&level=course&sortBy=[total|appliedLearning|criticalThinking|...]
@@ -21,27 +21,32 @@ export enum LeaderboardSortBy {
 }
 
 export enum LeaderboardMode {
-    excercise,
-    virtual,
-    assessment,
-    accessiblity
+    exercise='exercise',
+    virtual='virtual',
+    test='test',
+    accessibility='accessibility'
 }
 
 export class leaderboardQueryDto {
+    @IsOptional()
     @IsString()
     exp: string;
 
+    @IsOptional()
     @IsString()
     courseId: string;
 
+    @IsOptional()
     @IsEnum(LeaderboardMode)
     mode: LeaderboardMode;
 
+    @IsOptional()
     @IsEnum(LeaderboardSortBy)
     sortBy: LeaderboardSortBy = LeaderboardSortBy.TOTAL;
 
+    @IsOptional()
     @IsEnum(LeaderboardLevel)
-    level: LeaderboardLevel = LeaderboardLevel.COURSE;
+    level: LeaderboardLevel;
 
     user: User;
 }
