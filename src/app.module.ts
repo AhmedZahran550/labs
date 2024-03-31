@@ -34,6 +34,9 @@ import { KitActivationsModule } from './kit-activations/kit-activations.module';
 import { TicketsModule } from './tickets/tickets.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { LicensesModule } from './licenses/licenses.module';
+import { ClassesModule } from './classes/classes.module';
+import { LeaderboardsModule } from './leaderboards/leaderboards.module';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
   controllers: [AppController],
@@ -41,6 +44,7 @@ import { LicensesModule } from './licenses/licenses.module';
     ConfigModule.forRoot(),
     CacheModule.registerAsync(cacheAsyncOptions),
     CommonModule,
+    DatabaseModule,
     AuthModule,
     UsersModule,
     ExperimentsModule,
@@ -74,6 +78,8 @@ import { LicensesModule } from './licenses/licenses.module';
     TicketsModule,
     NotificationsModule,
     LicensesModule,
+    ClassesModule,
+    LeaderboardsModule,
   ],
   providers: [
     {

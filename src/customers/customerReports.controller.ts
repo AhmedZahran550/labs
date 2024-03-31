@@ -10,7 +10,7 @@ export class CustomersReportsController {
 
   @Get('/:reportId/data')
   // @Policies({ action: PolicyAction.Get, subject: Subject.customerReports })
-  @Roles(Role.LMS_ADMIN)
+  @Roles(Role.LMS_ADMIN, Role.INSTRUCTOR)
   generateReportData(
     @Param('reportId') id: string,
     @Query() options: APIOptions,
