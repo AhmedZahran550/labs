@@ -32,6 +32,9 @@ export class User {
   disabled: boolean;
   expireAt: number;
   timestamp: any;
+  country: {
+    code: string;
+  }
   get displayName() {
     return this.firstName + ' ' + this.lastName;
   }

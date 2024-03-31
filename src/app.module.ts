@@ -36,6 +36,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { LicensesModule } from './licenses/licenses.module';
 import { ClassesModule } from './classes/classes.module';
 import { LeaderboardsModule } from './leaderboards/leaderboards.module';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
   controllers: [AppController],
@@ -43,6 +44,7 @@ import { LeaderboardsModule } from './leaderboards/leaderboards.module';
     ConfigModule.forRoot(),
     CacheModule.registerAsync(cacheAsyncOptions),
     CommonModule,
+    DatabaseModule,
     AuthModule,
     UsersModule,
     ExperimentsModule,
