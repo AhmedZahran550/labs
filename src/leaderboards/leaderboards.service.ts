@@ -1,35 +1,61 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { CreateLeaderboardDto } from './dto/create-leaderboard.dto';
-import { UpdateLeaderboardDto } from './dto/update-leaderboard.dto';
-import { FirestoreService } from '../common/firestore.service';
-import { ScoresService } from 'src/scores/scores.service';
-import { APIOptions, Filter } from '@common/api.options';
-import { LeaderboardLevel, leaderboardQueryDto, LeaderboardSortBy } from './dto/query-leaderboard.dto';
+import { Injectable } from '@nestjs/common';
+import { BigQueryService, QueryFilter } from 'src/database/big-query.service';
+import { LeaderboardLevel, LeaderboardSortBy, leaderboardQueryDto } from './dto/query-leaderboard.dto';
+import { CustomersService } from 'src/customers/customers.service';
+@Injectable()
+export class LeaderboardsService extends BigQueryService {
+  constructor(private customersService: CustomersService) {
+    super();
+  }
+  async findAll(dto?: leaderboardQueryDto) {
+    try {
+      let sortBy = dto.sortBy ?? LeaderboardSortBy.TOTAL;
+      const filters: QueryFilter[] = [{ field: 'expId', value: dto.exp }];
 
-const CLASSES = 'leaderboards';
-export class LeaderboardsService {
-  constructor(private readonly scoresService: ScoresService) {}
+      if (dto.level === LeaderboardLevel.COUNTRY) {
+        const customer = await this.customersService.findOne(dto.user.customer.id);
+        filters.push({ field: 'country', value: customer.country });
+      } else if (dto.level === LeaderboardLevel.SCHOOL) {
+        filters.push({ field: 'customerId', value: dto?.user?.customer?.id });
+      } else {
+        filters.push({ field: 'courseId', value: dto.courseId });
+      }
 
-  findAll(dto?: leaderboardQueryDto) {
-    let sortBy =
-      dto.sortBy === LeaderboardSortBy.total ? 'score.total' : 'score.skills.' + LeaderboardSortBy[dto.sortBy];
-    const filters: Filter[] = [{ field: 'lab.id', value: dto.exp }];
+      if (dto.mode) {
+        filters.push({ field: 'mode', value: dto.mode });
+      }
 
-    if (dto.level === LeaderboardLevel.country) {
-      filters.push({ field: 'user.country.code', value: dto?.user?.country?.code });
-    } else if (dto.level === LeaderboardLevel.school) {
-      filters.push({ field: 'user.customer.id', value: dto?.user?.customer?.id });
-    } else {
-      filters.push({ field: 'course.id', value: dto.courseId });
+      let query = `select * from siminds_ds.leaderboard where 1=1 `;
+      query += 'AND ' + filters.map((filter) => `${filter.field}='${filter.value}'`).join(' AND ');
+      query += ' ORDER BY ' + sortBy + ' DESC';
+      const response = await this.search(query);
+      return response;
+    } catch (error) {
+      console.error(error);
+      throw error;
     }
+  }
 
-    if (dto.mode) {
-      filters.push({ field: 'excercise.mode', value: dto.mode });
-    }
-
-    return this.scoresService.findAll({
-      filters,
-      sort: [{ field: sortBy, direction: 'desc' }],
-    });
+  mapper(row: any, index?: number) {
+    return {
+      id: row.scoreId,
+      rank: index + 1,
+      name: row.firstName + ' ' + row.lastName,
+      country: row.country,
+      mode: row.mode,
+      score: {
+        total: row.total,
+        skills: {
+          scientificThinking: row.scientificThinking,
+          exploration: row.exploration,
+          timeManagement: row.timeManagement,
+          dataAnalysis: row.dataAnalysis,
+          technicalSkills: row.technicalSkills,
+          appliedLearning: row.appliedLearning,
+          discipline: row.discipline,
+          problemSolvingAndCoding: row.problemSolvingAndCoding,
+        },
+      },
+    };
   }
 }
