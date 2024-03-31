@@ -32,6 +32,12 @@ export class AuthController {
     if (id !== user.id) {
       throw new ForbiddenException();
     }
-    return this.authService.deleteSession(user);
+    return this.authService.logout(user);
+  }
+
+  @Delete('logout')
+  @Roles(Role.USER)
+  logout(@AuthUser() user: User) {
+    return this.authService.logout(user);
   }
 }

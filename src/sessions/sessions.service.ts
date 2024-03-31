@@ -10,6 +10,7 @@ export class SessionsService extends FirestoreService<
   CreateSessionDto,
   UpdateSessionDto
 > {
+
   constructor() {
     super(SESSIONS);
   }
