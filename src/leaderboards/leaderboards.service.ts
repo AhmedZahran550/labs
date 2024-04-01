@@ -55,7 +55,7 @@ export class LeaderboardsService extends BigQueryService {
       score: {
         total: row.total,
         skills: {
-          scientificThinking: row.scientificThinking,
+          criticalThinking: row.criticalThinking,
           exploration: row.exploration,
           timeManagement: row.timeManagement,
           dataAnalysis: row.dataAnalysis,
