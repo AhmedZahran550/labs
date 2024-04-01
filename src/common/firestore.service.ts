@@ -150,7 +150,7 @@ export class FirestoreService<T, R = T> {
         coll = coll.where(filter.field, filter.operation ?? '==', filter.value) as CollectionReference<DocumentData>;
       }
     }
-    if (options.sort) {
+    if (options?.sort) {
       for (const sort of options.sort) {
         coll = coll.orderBy(sort.field, sort.direction) as CollectionReference<DocumentData>;
       }
