@@ -54,4 +54,13 @@ export class AuthService {
       throw error;
     }
   }
+
+  async generateCustomTokenByEmail(email: string) {
+    const user = await auth.getUserByEmail(email);
+    return await this.generateCustomTokenById(user.uid);
+  }
+
+  async generateCustomTokenById(uid: string) {
+    return await auth.createCustomToken(uid);
+  }
 }
