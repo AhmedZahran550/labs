@@ -48,7 +48,10 @@ export class ExperimentMerger {
         (!this.exp?.programming?.enabled) ||
         (!(this._course.experimentOptions.programming.enabled) && !(isLabProgrammingOverridden()))
       ) {
-        delete updatedExp.programming;
+        if(updatedExp.programming){
+          updatedExp.programming.enabled = false;
+        }
+        //delete updatedExp.programming;
       } else if (!(isLabProgrammingOverridden())) {
         updatedExp.programming = {
           ...this.exp.programming,
