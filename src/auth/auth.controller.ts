@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   ForbiddenException,
@@ -9,6 +10,7 @@ import { Role } from './auth.model';
 import { AuthService } from './auth.service';
 import { AuthUser, Roles } from './decorator';
 import { User } from './entities/user.entity';
+import { CustomTokenDto } from './dto/custom-token.dto';
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -39,5 +41,11 @@ export class AuthController {
   @Roles(Role.USER)
   logout(@AuthUser() user: User) {
     return this.authService.logout(user);
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('custom-token')
+  getCustomToken(@Body() dto: CustomTokenDto) {
+    return this.authService.generateCustomTokenByEmail(dto.email);
   }
 }

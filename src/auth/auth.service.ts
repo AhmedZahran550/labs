@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CustomersService } from 'src/customers/customers.service';
 import { SessionsService } from 'src/sessions/sessions.service';
 import { UsersService } from 'src/users/users.service';
@@ -53,5 +53,22 @@ export class AuthService {
     } catch (error) {
       throw error;
     }
+  }
+
+  async generateCustomTokenByEmail(email: string) {
+    try {
+      const user = await auth.getUserByEmail(email);
+      return await this.generateCustomTokenById(user.uid);
+    } catch (error) {
+      if(error.code === 'auth/user-not-found') {
+        throw new BadRequestException('User not found');
+      }
+      console.error(error);
+      throw error;
+    }
+  }
+
+  async generateCustomTokenById(uid: string) {
+    return await auth.createCustomToken(uid);
   }
 }
