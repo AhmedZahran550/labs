@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateLicenseDto } from './dto/create-license.dto';
 import { UpdateLicenseDto } from './dto/update-license.dto';
 import { License } from './entities/license.entity';
-import { firestore } from '../firebase';
+import { auth, firestore } from '../firebase';
 import { Page, PageDto } from '../common/paging/page.dto';
 import { paginateFirestore } from '../common/paging/firebase.paging';
 import { Customer } from 'src/customers/entities/customer.entity';
@@ -142,7 +142,7 @@ export class LicensesService {
       //5-Generate token
       //6-Send emails with the URLs to the customer
       //(We need to get the email of the reseller and use it to send emails, or create a new email that sends emails)
-      //await this.sendEmail(createdCustomer.email, createdCourse, createdStudentUser); 
+      await this.sendEmail(createdCustomer.email, createdCourse, createdStudentUser);
       return createLicenseDto;
     } catch (error) {
       console.error(error);
@@ -521,91 +521,72 @@ export class LicensesService {
     throw error;
   }
 
-  async sendEmail(customerEmail: string, createdCourse: Course, createdStudentUser: User): Promise<void> {
+  async sendEmail(customerEmail: string, createdCourse: Course, createdStudentUser: User) {
     try {
-      const links = []; // Array to store links
-
-      // Retrieve the courseId from the subcollection "courses" inside the user document
+      const nodemailer = require('nodemailer');
+      const fs = require('fs');
+      const handlebars = require('handlebars');
+      // Read the email template file
+      const emailTemplate = fs.readFileSync('src/templates/license-email-template.hbs', 'utf8');
+  
+      // Compile the Handlebars template
+      const template = handlebars.compile(emailTemplate);
+  
       const userRef = firestore.collection('users').doc(createdStudentUser.id);
       const coursesSnapshot = await userRef.collection('courses').get();
-      let courseId: string | null = null;
-
-      coursesSnapshot.forEach((doc) => {
+      let courseId = null;
+  
+      coursesSnapshot.forEach(doc => {
         courseId = doc.id;
       });
-
+  
       if (!courseId) {
         throw new Error('Course not found for the user');
       }
-
-      // Retrieve the course document
+  
       const courseRef = firestore.collection('courses').doc(courseId);
       const labsSnapshot = await courseRef.collection('labs').get();
-
-      // Loop through the labs subcollection to generate links for each record
-      labsSnapshot.forEach((doc) => {
+  
+      // Use map to create a promise for each lab
+      const linksPromises = labsSnapshot.docs.map(async (doc) => {
         const expKey = doc.id;
-
-        // Encode the createdStudentUser data into the token payload
-        const tokenPayload = {
-          name: createdStudentUser.name,
-          roles: createdStudentUser.roles,
-          profile: {
-            createdAt: createdStudentUser.timestamp,
-            firstName: createdStudentUser.firstName,
-            lastName: createdStudentUser.lastName,
-            showPrivacyApproval: createdStudentUser.showPrivacyApproval,
-            setNewPassword: createdStudentUser.setNewPassword,
-            customer: { id: createdStudentUser.customer.id },
-            expireAt: createdStudentUser.expireAt,
-          },
-          policies: createdStudentUser.policies,
-          user_id: createdStudentUser.id,
-          sub: createdStudentUser.id,
-          email: createdStudentUser.email,
-          email_verified: createdStudentUser.emailVerified,
-          // Add any other relevant properties from createdStudentUser
-        };
-
-        // Encode the token payload as a base64 string
-        const token = Buffer.from(JSON.stringify(tokenPayload)).toString('base64');
-
-        const expLink = `siminds://home?expkey=${expKey}&courseId=${courseId}&token=${token}`;
-
-        // Push the expKey, expName, and link into the links array
-        links.push({ expKey, expName: doc.data().name, link: expLink });
+        const token = await auth.createCustomToken(createdStudentUser.id);
+        const expLink = `siminds://home?expkey=${expKey}&courseId=${courseId}&ctoken=${token}`;
+        return { expKey, expName: doc.data().name, link: expLink };
       });
-
-      // Format the email content with all the links
-      let emailContent = 'Dear Customer,\n\nYou can access your experiments using the following links:\n\n';
-      links.forEach((link) => {
-        emailContent += `${link.expKey}: ${link.expName}\n${link.link}\n\n`;
-      });
-
-      // Send the email
-      const nodemailer = require('nodemailer');
+  
+      // Wait for all promises to resolve
+      const links = await Promise.all(linksPromises);
+  
+      // Generate HTML content using the compiled template
+      const emailContent = template({ links });
+  
+      // Create nodemailer transporter
       const transporter = nodemailer.createTransport({
         host: 'smtp.gmail.com',
         port: 587,
-        secure: false, // Use `true` for port 465, `false` for all other ports
+        secure: false,
         auth: {
           user: 'mohamed.ahmed159840@gmail.com',
           pass: 'rjae kdzb addu lfvq',
         },
       });
+  
+      // Send the email
       const info = await transporter.sendMail({
         to: customerEmail,
         from: 'mohamed.ahmed159840@gmail.com',
         subject: 'Your License Information',
-        text: emailContent,
+        html: emailContent,
       });
-
+  
       console.log('Email sent successfully.');
+      console.log(emailContent);
     } catch (error) {
       console.error('Error sending email:', error);
       throw new Error('Error sending email');
     }
-  }
+  }  
 
   async updateExpireDate(userId: string, licenseId: string) {
     try {
