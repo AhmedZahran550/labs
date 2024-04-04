@@ -37,11 +37,18 @@ import { LicensesModule } from './licenses/licenses.module';
 import { ClassesModule } from './classes/classes.module';
 import { LeaderboardsModule } from './leaderboards/leaderboards.module';
 import { DatabaseModule } from './database/database.module';
+import { JwtModule } from '@nestjs/jwt';
 
 @Module({
   controllers: [AppController],
   imports: [
+
     ConfigModule.forRoot(),
+    JwtModule.register({
+      global: true,
+      secret: process.env.JWT_SECRET,
+      signOptions: { expiresIn: '1h' },
+    }),
     CacheModule.registerAsync(cacheAsyncOptions),
     CommonModule,
     DatabaseModule,

@@ -17,6 +17,8 @@ import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
 import { CoursesService } from 'src/courses/courses.service';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { Course } from 'src/courses/entities/course.entity';
+import { AuthService } from 'src/auth/auth.service';
+import { TempTokenDto } from 'src/auth/dto/temp.token.dto';
 
 @Injectable()
 export class LicensesService {
@@ -25,6 +27,7 @@ export class LicensesService {
     private courseLabsService: CourseLabsService,
     private coursesService: CoursesService,
     private usersService: UsersService,
+    private authService: AuthService,
   ) {}
   create(createLicenseDto: CreateLicenseDto) {
     return 'This action adds a new license';
@@ -528,39 +531,40 @@ export class LicensesService {
       const handlebars = require('handlebars');
       // Read the email template file
       const emailTemplate = fs.readFileSync('src/templates/license-email-template.hbs', 'utf8');
-  
+
       // Compile the Handlebars template
       const template = handlebars.compile(emailTemplate);
-  
+
       const userRef = firestore.collection('users').doc(createdStudentUser.id);
       const coursesSnapshot = await userRef.collection('courses').get();
       let courseId = null;
-  
-      coursesSnapshot.forEach(doc => {
+
+      coursesSnapshot.forEach((doc) => {
         courseId = doc.id;
       });
-  
+
       if (!courseId) {
         throw new Error('Course not found for the user');
       }
-  
+
       const courseRef = firestore.collection('courses').doc(courseId);
       const labsSnapshot = await courseRef.collection('labs').get();
-  
+
       // Use map to create a promise for each lab
       const linksPromises = labsSnapshot.docs.map(async (doc) => {
         const expKey = doc.id;
-        const token = await auth.createCustomToken(createdStudentUser.id);
-        const expLink = `siminds://home?expkey=${expKey}&courseId=${courseId}&ctoken=${token}`;
+
+        const token = await this.generateTempToken(createdStudentUser, courseId);
+        const expLink = `siminds://home?expkey=${expKey}&courseId=${courseId}&ttoken=${token}`;
         return { expKey, expName: doc.data().name, link: expLink };
       });
-  
+
       // Wait for all promises to resolve
       const links = await Promise.all(linksPromises);
-  
+
       // Generate HTML content using the compiled template
       const emailContent = template({ links });
-  
+
       // Create nodemailer transporter
       const transporter = nodemailer.createTransport({
         host: 'smtp.gmail.com',
@@ -571,7 +575,7 @@ export class LicensesService {
           pass: 'rjae kdzb addu lfvq',
         },
       });
-  
+
       // Send the email
       const info = await transporter.sendMail({
         to: customerEmail,
@@ -579,14 +583,14 @@ export class LicensesService {
         subject: 'Your License Information',
         html: emailContent,
       });
-  
+
       console.log('Email sent successfully.');
       console.log(emailContent);
     } catch (error) {
       console.error('Error sending email:', error);
       throw new Error('Error sending email');
     }
-  }  
+  }
 
   async updateExpireDate(userId: string, licenseId: string) {
     try {
@@ -611,5 +615,24 @@ export class LicensesService {
       console.error('Error increasing expireAt for user:', error);
       throw new Error('Error increasing expireAt for user');
     }
+  }
+
+  // TODO MI to prevent replay
+  private async generateTempToken(student: User, courseId: string) {
+    const payload = {
+      email: student.email,
+      courseId,
+    };
+    const dto = new TempTokenDto();
+    const token = await this.authService.generateTempToken(
+      student.email,
+      payload,
+      {
+        subject: student.id,
+        audience: Role.LEARNER,
+        expiresIn: '30d',
+      },
+    );
+    return token;
   }
 }

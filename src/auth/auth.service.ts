@@ -1,17 +1,19 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { CustomersService } from 'src/customers/customers.service';
 import { SessionsService } from 'src/sessions/sessions.service';
 import { UsersService } from 'src/users/users.service';
 import { auth } from '../firebase';
-import { User } from './entities/user.entity';
-import { Roles } from './decorator';
 import { Role } from './auth.model';
+import { User } from './entities/user.entity';
+import { JwtService, JwtSignOptions } from '@nestjs/jwt';
+import { TempTokenDto } from './dto/temp.token.dto';
 @Injectable()
 export class AuthService {
   constructor(
     private customersService: CustomersService,
     private sessionsService: SessionsService,
     private usersService: UsersService,
+    private jwtService: JwtService
   ) {}
 
   async renewSession(user: User) {
@@ -55,20 +57,33 @@ export class AuthService {
     }
   }
 
-  async generateCustomTokenByEmail(email: string) {
-    try {
-      const user = await auth.getUserByEmail(email);
-      return await this.generateCustomTokenById(user.uid);
-    } catch (error) {
-      if(error.code === 'auth/user-not-found') {
-        throw new BadRequestException('User not found');
-      }
-      console.error(error);
-      throw error;
+  async generateTempToken(email: string, payload: {}, options: {}) {
+    const userRecord = await auth.getUserByEmail(email);
+    const updatedPayload = {
+      payload,
+      email: email
     }
+    const updateOptions: JwtSignOptions = {
+      expiresIn: '30d',
+      ...options,
+      subject: userRecord.uid,
+      
+    }
+    return await this.jwtService.signAsync(updatedPayload, updateOptions);
   }
 
-  async generateCustomTokenById(uid: string) {
-    return await auth.createCustomToken(uid);
+  private async verifyTempToken(token: string) {
+    return await this.jwtService.verifyAsync(token)
+  }
+
+  async generateCustomToken(tempToken: string) {
+    try {
+      await this.verifyTempToken(tempToken);
+    const decodedToken = this.jwtService.decode(tempToken);
+    console.log('decodedToken', decodedToken)
+    return await auth.createCustomToken(decodedToken.sub)
+    } catch (error) {
+      console.error(error)
+    }
   }
 }
