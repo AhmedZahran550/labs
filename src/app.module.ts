@@ -38,6 +38,7 @@ import { ClassesModule } from './classes/classes.module';
 import { LeaderboardsModule } from './leaderboards/leaderboards.module';
 import { DatabaseModule } from './database/database.module';
 import { JwtModule } from '@nestjs/jwt';
+import { join } from 'path';
 
 @Module({
   controllers: [AppController],
@@ -67,7 +68,7 @@ import { JwtModule } from '@nestjs/jwt';
     MailerModule.forRoot({
       transport: process.env.SMTP_TRANSPORT,
       template: {
-        dir: __dirname + '/templates',
+        dir: join(__dirname, 'templates'),
         adapter: new HandlebarsAdapter(),
         options: {
           strict: true,
