@@ -8,15 +8,10 @@
 </head>
 <body>
     <p>Dear Customer,</p>
-    <br>
-    <p>Thank you for your interest in our online learning material. Your demo course is below.</p>
-    <br>
+    <p>Thank you for your interest in our online learning material. Your demo links are below.</p>
     <p>You can access your experiments using the following links:</p>
-    <br>
     {{#each links}}
-    <p><b>{{this.expKey}}: {{this.expName}}</b><br>
-    <a href="{{this.link}}">{{this.link}}</a></p>
-    <br>
+    <a href="{{this.link}}">{{this.expName}}</a></p>
     {{/each}}
 </body>
 </html>
