@@ -19,6 +19,7 @@ import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { Course } from 'src/courses/entities/course.entity';
 import { AuthService } from 'src/auth/auth.service';
 import { TempTokenDto } from 'src/auth/dto/temp.token.dto';
+import { EmailService } from '@common/email.service';
 
 @Injectable()
 export class LicensesService {
@@ -28,6 +29,7 @@ export class LicensesService {
     private coursesService: CoursesService,
     private usersService: UsersService,
     private authService: AuthService,
+    private emailService: EmailService,
   ) {}
   create(createLicenseDto: CreateLicenseDto) {
     return 'This action adds a new license';
@@ -526,15 +528,7 @@ export class LicensesService {
 
   async sendEmail(customerEmail: string, createdCourse: Course, createdStudentUser: User) {
     try {
-      const nodemailer = require('nodemailer');
-      const fs = require('fs');
-      const handlebars = require('handlebars');
-      // Read the email template file
-      const emailTemplate = fs.readFileSync('src/templates/license-email-template.hbs', 'utf8');
-
-      // Compile the Handlebars template
-      const template = handlebars.compile(emailTemplate);
-
+      // Find the course ID from the user's courses
       const userRef = firestore.collection('users').doc(createdStudentUser.id);
       const coursesSnapshot = await userRef.collection('courses').get();
       let courseId = null;
@@ -553,39 +547,26 @@ export class LicensesService {
       // Use map to create a promise for each lab
       const linksPromises = labsSnapshot.docs.map(async (doc) => {
         const expKey = doc.id;
-
         const token = await this.generateTempToken(createdStudentUser, courseId);
-        const expLink = `siminds://home?expkey=${expKey}&courseId=${courseId}&ttoken=${token}`;
-        return { expKey, expName: doc.data().name, link: expLink };
+        const link = `${process.env.LMS_URL}?expkey=${expKey}&ttoken=${token}&courseId=${courseId}`;
+        return { expKey, expName: doc.data().name, link }; // Ensure these match your template's placeholders
       });
 
       // Wait for all promises to resolve
       const links = await Promise.all(linksPromises);
 
-      // Generate HTML content using the compiled template
-      const emailContent = template({ links });
-
-      // Create nodemailer transporter
-      const transporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
-        port: 587,
-        secure: false,
-        auth: {
-          user: 'mohamed.ahmed159840@gmail.com',
-          pass: 'rjae kdzb addu lfvq',
-        },
-      });
-
-      // Send the email
-      const info = await transporter.sendMail({
-        to: customerEmail,
-        from: 'mohamed.ahmed159840@gmail.com',
-        subject: 'Your License Information',
-        html: emailContent,
-      });
+    // Send the email with the provided email service
+    await this.emailService.sendEmail({
+      from: process.env.SMTP_DEMO_EMAIL, //operations@siminds.com
+      to: customerEmail,
+      subject: 'Your License Information',
+      template: 'license-email-template', // Ensure this matches your email service's template reference
+      context: {
+        links // The context now correctly maps to your template structure
+      },
+    });
 
       console.log('Email sent successfully.');
-      console.log(emailContent);
     } catch (error) {
       console.error('Error sending email:', error);
       throw new Error('Error sending email');
@@ -624,15 +605,11 @@ export class LicensesService {
       courseId,
     };
     const dto = new TempTokenDto();
-    const token = await this.authService.generateTempToken(
-      student.email,
-      payload,
-      {
-        subject: student.id,
-        audience: Role.LEARNER,
-        expiresIn: '30d',
-      },
-    );
+    const token = await this.authService.generateTempToken(student.email, payload, {
+      subject: student.id,
+      audience: Role.LEARNER,
+      expiresIn: '30d',
+    });
     return token;
   }
 }
