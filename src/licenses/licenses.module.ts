@@ -7,8 +7,10 @@ import { CourseLabsService } from 'src/courses/courseLabs.service';
 import { UsersService } from 'src/users/users.service';
 import { CoursesService } from 'src/courses/courses.service';
 import { CustomerUsersService } from 'src/customers/customerUsers.service';
+import { AuthModule } from 'src/auth/auth.module';
 
 @Module({
+  imports: [AuthModule],
   controllers: [LicensesController, UsersLicensesController],
   providers: [LicensesService, CustomersService, CourseLabsService, UsersService, CoursesService, CustomerUsersService],
 })

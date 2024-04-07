@@ -37,11 +37,19 @@ import { LicensesModule } from './licenses/licenses.module';
 import { ClassesModule } from './classes/classes.module';
 import { LeaderboardsModule } from './leaderboards/leaderboards.module';
 import { DatabaseModule } from './database/database.module';
+import { JwtModule } from '@nestjs/jwt';
+import { join } from 'path';
 
 @Module({
   controllers: [AppController],
   imports: [
+
     ConfigModule.forRoot(),
+    JwtModule.register({
+      global: true,
+      secret: process.env.JWT_SECRET,
+      signOptions: { expiresIn: '1h' },
+    }),
     CacheModule.registerAsync(cacheAsyncOptions),
     CommonModule,
     DatabaseModule,
@@ -60,7 +68,7 @@ import { DatabaseModule } from './database/database.module';
     MailerModule.forRoot({
       transport: process.env.SMTP_TRANSPORT,
       template: {
-        dir: __dirname + '/templates',
+        dir: join(__dirname, 'templates'),
         adapter: new HandlebarsAdapter(),
         options: {
           strict: true,
