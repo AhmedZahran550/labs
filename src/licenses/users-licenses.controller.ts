@@ -13,12 +13,14 @@ import { CreateCustomerDto } from 'src/customers/dto/create-customer.dto';
 import { CustomersService } from 'src/customers/customers.service';
 import { CoursesService } from 'src/courses/courses.service';
 import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
+import { EmailService } from '@common/email.service';
 
 @Controller('users/:userId/licenses')
 @Roles(Role.RESELLER, Role.ADMIN)
 export class UsersLicensesController {
   constructor(private readonly licensesService: LicensesService, private readonly customersService: CustomersService,
-    private readonly coursesService: CoursesService, private readonly usersService: UsersService) {}
+    private readonly coursesService: CoursesService, private readonly usersService: UsersService,
+    private emailService: EmailService) {}
   
 
   @Post()
@@ -40,6 +42,17 @@ export class UsersLicensesController {
   update(@Param('userId') userId: string, @Param('licenseId') licenseId: string) {
     //Extends the expireAt time by one month
     return this.licensesService.updateExpireDate(userId, licenseId); 
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('/test-email')
+  testEmail(@Body() body:CreateLicenseDto) {
+    return this.emailService.sendEmail({
+      from: process.env.SMTP_DEMO_EMAIL, //operations@siminds.com
+      to: body.email,
+      subject: 'Your License Information',
+      template: 'license-email-template', // Ensure this matches your email service's template reference
+    })
   }
 
   @Get()

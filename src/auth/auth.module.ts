@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { PassportModule } from '@nestjs/passport';
 import { CoursesModule } from 'src/courses/courses.module';
 import { CustomersModule } from 'src/customers/customers.module';
+import { SessionsModule } from 'src/sessions/sessions.module';
 import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -11,10 +12,9 @@ import { FirebaseAuthStrategy } from './firebase-auth.strategy';
 import { FirebaseAuthGuard } from './guard';
 import { PoliciesGuard } from './guard/policies.guard';
 import { RolesGuard } from './guard/roles.guard';
-import { SessionsModule } from 'src/sessions/sessions.module';
 
 @Module({
-  exports: [CaslAbilityFactory],
+  exports: [CaslAbilityFactory, AuthService],
   imports: [
     UsersModule,
     CustomersModule,

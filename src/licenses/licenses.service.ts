@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateLicenseDto } from './dto/create-license.dto';
 import { UpdateLicenseDto } from './dto/update-license.dto';
 import { License } from './entities/license.entity';
-import { firestore } from '../firebase';
+import { auth, firestore } from '../firebase';
 import { Page, PageDto } from '../common/paging/page.dto';
 import { paginateFirestore } from '../common/paging/firebase.paging';
 import { Customer } from 'src/customers/entities/customer.entity';
@@ -17,6 +17,9 @@ import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
 import { CoursesService } from 'src/courses/courses.service';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { Course } from 'src/courses/entities/course.entity';
+import { AuthService } from 'src/auth/auth.service';
+import { TempTokenDto } from 'src/auth/dto/temp.token.dto';
+import { EmailService } from '@common/email.service';
 
 @Injectable()
 export class LicensesService {
@@ -25,6 +28,8 @@ export class LicensesService {
     private courseLabsService: CourseLabsService,
     private coursesService: CoursesService,
     private usersService: UsersService,
+    private authService: AuthService,
+    private emailService: EmailService,
   ) {}
   create(createLicenseDto: CreateLicenseDto) {
     return 'This action adds a new license';
@@ -142,7 +147,7 @@ export class LicensesService {
       //5-Generate token
       //6-Send emails with the URLs to the customer
       //(We need to get the email of the reseller and use it to send emails, or create a new email that sends emails)
-      //await this.sendEmail(createdCustomer.email, createdCourse, createdStudentUser); 
+      await this.sendEmail(createdCustomer.email, createdCourse, createdStudentUser);
       return createLicenseDto;
     } catch (error) {
       console.error(error);
@@ -521,14 +526,12 @@ export class LicensesService {
     throw error;
   }
 
-  async sendEmail(customerEmail: string, createdCourse: Course, createdStudentUser: User): Promise<void> {
+  async sendEmail(customerEmail: string, createdCourse: Course, createdStudentUser: User) {
     try {
-      const links = []; // Array to store links
-
-      // Retrieve the courseId from the subcollection "courses" inside the user document
+      // Find the course ID from the user's courses
       const userRef = firestore.collection('users').doc(createdStudentUser.id);
       const coursesSnapshot = await userRef.collection('courses').get();
-      let courseId: string | null = null;
+      let courseId = null;
 
       coursesSnapshot.forEach((doc) => {
         courseId = doc.id;
@@ -538,67 +541,30 @@ export class LicensesService {
         throw new Error('Course not found for the user');
       }
 
-      // Retrieve the course document
       const courseRef = firestore.collection('courses').doc(courseId);
       const labsSnapshot = await courseRef.collection('labs').get();
 
-      // Loop through the labs subcollection to generate links for each record
-      labsSnapshot.forEach((doc) => {
+      // Use map to create a promise for each lab
+      const linksPromises = labsSnapshot.docs.map(async (doc) => {
         const expKey = doc.id;
-
-        // Encode the createdStudentUser data into the token payload
-        const tokenPayload = {
-          name: createdStudentUser.name,
-          roles: createdStudentUser.roles,
-          profile: {
-            createdAt: createdStudentUser.timestamp,
-            firstName: createdStudentUser.firstName,
-            lastName: createdStudentUser.lastName,
-            showPrivacyApproval: createdStudentUser.showPrivacyApproval,
-            setNewPassword: createdStudentUser.setNewPassword,
-            customer: { id: createdStudentUser.customer.id },
-            expireAt: createdStudentUser.expireAt,
-          },
-          policies: createdStudentUser.policies,
-          user_id: createdStudentUser.id,
-          sub: createdStudentUser.id,
-          email: createdStudentUser.email,
-          email_verified: createdStudentUser.emailVerified,
-          // Add any other relevant properties from createdStudentUser
-        };
-
-        // Encode the token payload as a base64 string
-        const token = Buffer.from(JSON.stringify(tokenPayload)).toString('base64');
-
-        const expLink = `siminds://home?expkey=${expKey}&courseId=${courseId}&token=${token}`;
-
-        // Push the expKey, expName, and link into the links array
-        links.push({ expKey, expName: doc.data().name, link: expLink });
+        const token = await this.generateTempToken(createdStudentUser, courseId);
+        const link = `${process.env.LMS_URL}?expkey=${expKey}&ttoken=${token}&courseId=${courseId}`;
+        return { expKey, expName: doc.data().name, link }; // Ensure these match your template's placeholders
       });
 
-      // Format the email content with all the links
-      let emailContent = 'Dear Customer,\n\nYou can access your experiments using the following links:\n\n';
-      links.forEach((link) => {
-        emailContent += `${link.expKey}: ${link.expName}\n${link.link}\n\n`;
-      });
+      // Wait for all promises to resolve
+      const links = await Promise.all(linksPromises);
 
-      // Send the email
-      const nodemailer = require('nodemailer');
-      const transporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
-        port: 587,
-        secure: false, // Use `true` for port 465, `false` for all other ports
-        auth: {
-          user: 'mohamed.ahmed159840@gmail.com',
-          pass: 'rjae kdzb addu lfvq',
-        },
-      });
-      const info = await transporter.sendMail({
-        to: customerEmail,
-        from: 'mohamed.ahmed159840@gmail.com',
-        subject: 'Your License Information',
-        text: emailContent,
-      });
+    // Send the email with the provided email service
+    await this.emailService.sendEmail({
+      from: process.env.SMTP_DEMO_EMAIL, //operations@siminds.com
+      to: customerEmail,
+      subject: 'Your License Information',
+      template: 'license-email-template', // Ensure this matches your email service's template reference
+      context: {
+        links // The context now correctly maps to your template structure
+      },
+    });
 
       console.log('Email sent successfully.');
     } catch (error) {
@@ -630,5 +596,20 @@ export class LicensesService {
       console.error('Error increasing expireAt for user:', error);
       throw new Error('Error increasing expireAt for user');
     }
+  }
+
+  // TODO MI to prevent replay
+  private async generateTempToken(student: User, courseId: string) {
+    const payload = {
+      email: student.email,
+      courseId,
+    };
+    const dto = new TempTokenDto();
+    const token = await this.authService.generateTempToken(student.email, payload, {
+      subject: student.id,
+      audience: Role.LEARNER,
+      expiresIn: '30d',
+    });
+    return token;
   }
 }

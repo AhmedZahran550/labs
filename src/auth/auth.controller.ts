@@ -8,9 +8,10 @@ import {
 } from '@nestjs/common';
 import { Role } from './auth.model';
 import { AuthService } from './auth.service';
-import { AuthUser, Roles } from './decorator';
+import { AuthUser, Public, Roles } from './decorator';
 import { User } from './entities/user.entity';
 import { CustomTokenDto } from './dto/custom-token.dto';
+import { TempTokenDto } from './dto/temp.token.dto';
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -44,8 +45,17 @@ export class AuthController {
   }
 
   @Roles(Role.ADMIN)
+  @Post('temp-token')
+  getTempToken(@Body() dto: TempTokenDto) {
+    return this.authService.generateTempToken(dto.email, dto.payload, dto.options);
+  }
+
+  @Public()
   @Post('custom-token')
-  getCustomToken(@Body() dto: CustomTokenDto) {
-    return this.authService.generateCustomTokenByEmail(dto.email);
+  async getCustomToken(@Body() dto: CustomTokenDto) {
+    const ctoken = await this.authService.generateCustomToken(dto.tempToken);
+    return {
+      ctoken
+    };
   }
 }

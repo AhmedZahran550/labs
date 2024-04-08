@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Template</title>
+</head>
+<body>
+    <p>Dear Customer,</p>
+    <p>Thank you for your interest in our online learning material. Your demo links are below.</p>
+    <p>You can access your experiments using the following links:</p>
+    {{#each links}}
+    <a href="{{this.link}}">{{this.expName}}</a></p>
+    {{/each}}
+</body>
+</html>
