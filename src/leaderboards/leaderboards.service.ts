@@ -48,6 +48,7 @@ export class LeaderboardsService extends BigQueryService {
   mapper(row: any, index?: number) {
     return {
       id: row.scoreId,
+      userId: row.userId,
       rank: index + 1,
       name: row.firstName + ' ' + row.lastName,
       country: row.country,
