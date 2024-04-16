@@ -70,22 +70,17 @@ export class TicketsService extends FirestoreService<
     options?: APIOptions,
   ) {
     const ticket = await super.findOne(id);
+    const timestamp = new Date(new Date().getTime());
+
+    const updatedMessages = updateDto.messages.map((message) => ({
+      ...message,
+      timestamp: timestamp,
+    }));
     const updated = await super.update(
       id,
       {
         ...updateDto,
-        messages: FieldValue.arrayUnion({
-          content: updateDto?.messages[0].content,
-          user: {
-            id: user?.id,
-            displayName: user?.name,
-            customer: {
-              id: user?.customer?.id,
-            },
-          },
-          status: updateDto?.messages[0].status ?? updateDto?.status,
-          timestamp: Timestamp.now()  // Append timestamp to each new message
-        }) as any,
+        messages: FieldValue.arrayUnion(...updatedMessages) as any,
       },
       options,
     );

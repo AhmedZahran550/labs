@@ -33,7 +33,7 @@ export class TicketsController {
       },
       messages: createTicketDto.messages?.map(msg => ({
         ...msg,
-        timestamp: Timestamp.now() // Generate timestamp here
+        timestamp: new Date(new Date().getTime()) // Generate timestamp here
       })) || [] // Ensure we have an empty array if no messages are initially provided
     });
   }
