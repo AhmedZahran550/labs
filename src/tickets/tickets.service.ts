@@ -11,7 +11,7 @@ import { APIOptions } from '../common/api.options';
 import { CoursesService } from './../courses/courses.service';
 import { NotificationsService } from './../notifications/notifications.service';
 import { CreateNotificationDto } from '../notifications/dto/create-notification.dto';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { User } from '../auth/entities/user.entity';
 
 const TICKETS = 'tickets';
@@ -84,6 +84,7 @@ export class TicketsService extends FirestoreService<
             },
           },
           status: updateDto?.messages[0].status ?? updateDto?.status,
+          timestamp: Timestamp.now()  // Append timestamp to each new message
         }) as any,
       },
       options,
