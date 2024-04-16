@@ -45,14 +45,22 @@ export class UsersLicensesController {
   }
 
   @Roles(Role.ADMIN)
-  @Post('/test-email')
-  testEmail(@Body() body:CreateLicenseDto) {
-    return this.emailService.sendEmail({
+  @Post('test-email')
+  async testEmail(@Body() body:CreateLicenseDto) {
+    console.log("HAMADA");
+    try{
+    return await this.emailService.sendEmail({
       from: process.env.SMTP_DEMO_EMAIL, //operations@siminds.com
       to: body.email,
       subject: 'Your License Information',
       template: 'license-email-template', // Ensure this matches your email service's template reference
-    })
+      context:{
+        links:[{expKey:'bi_1',expName:'CO2 In Photosynthesis', link:'co2@gmail.com'}]
+      }
+    })}
+    catch(error){
+      console.error(error);
+    }
   }
 
   @Get()
