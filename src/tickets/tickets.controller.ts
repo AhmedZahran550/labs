@@ -14,6 +14,7 @@ import { AuthUser, Roles } from '../auth/decorator';
 import { Role } from '../auth/auth.model';
 import { User } from './../auth/entities/user.entity';
 import { APIOptions } from '../common/api.options';
+import { Timestamp } from 'firebase-admin/firestore';
 
 @Roles(Role.ADMIN)
 @Controller('tickets')
@@ -32,8 +33,7 @@ export class TicketsController {
       },
       messages: createTicketDto.messages?.map(msg => ({
         ...msg,
-        timestamp: new Date().toISOString() // Generate timestamp here if using standard JavaScript Date
-        // For Firebase Timestamp use: Timestamp.now() but ensure the data type matches what your client expects
+        timestamp: Timestamp.now() // Generate timestamp here
       })) || [] // Ensure we have an empty array if no messages are initially provided
     });
   }
