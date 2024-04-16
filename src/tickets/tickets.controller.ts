@@ -30,6 +30,11 @@ export class TicketsController {
         name: user.displayName,
         customer: { id: user?.customer?.id },
       },
+      messages: createTicketDto.messages?.map(msg => ({
+        ...msg,
+        timestamp: new Date().toISOString() // Generate timestamp here if using standard JavaScript Date
+        // For Firebase Timestamp use: Timestamp.now() but ensure the data type matches what your client expects
+      })) || [] // Ensure we have an empty array if no messages are initially provided
     });
   }
 
