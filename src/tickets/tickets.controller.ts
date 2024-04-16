@@ -1,20 +1,13 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { TicketsService } from './tickets.service';
-import { CreateTicketDto } from './dto/create-ticket.dto';
+import { CreateTicketDto, TicketMessageDto } from './dto/create-ticket.dto';
 import { UpdateTicketDto } from './dto/update-ticket.dto';
 import { AuthUser, Roles } from '../auth/decorator';
 import { Role } from '../auth/auth.model';
 import { User } from './../auth/entities/user.entity';
 import { APIOptions } from '../common/api.options';
 import { Timestamp } from 'firebase-admin/firestore';
+import { FirestoreService } from '@common/firestore.service';
 
 @Roles(Role.ADMIN)
 @Controller('tickets')
@@ -31,10 +24,23 @@ export class TicketsController {
         name: user.displayName,
         customer: { id: user?.customer?.id },
       },
-      messages: createTicketDto.messages?.map(msg => ({
-        ...msg,
-        timestamp: new Date(new Date().getTime()) // Generate timestamp here
-      })) || [] // Ensure we have an empty array if no messages are initially provided
+    });
+  }
+
+  @Post(':ticketId/messages/')
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN)
+  addMessage(
+    @Param('ticketId') ticketId: string,
+    @Body() createTicketMessageDto: TicketMessageDto,
+    @AuthUser() user: User,
+  ) {
+    return this.ticketsService.addMessage(ticketId, {
+      ...createTicketMessageDto,
+      user: {
+        id: user.id,
+        name: user.displayName,
+        customer: { id: user?.customer?.id },
+      },
     });
   }
 
@@ -53,11 +59,7 @@ export class TicketsController {
 
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateTicketDto: UpdateTicketDto,
-    @AuthUser() user: User,
-  ) {
+  update(@Param('id') id: string, @Body() updateTicketDto: UpdateTicketDto, @AuthUser() user: User) {
     return this.ticketsService.updateTicket(id, updateTicketDto, user);
   }
 
@@ -68,22 +70,22 @@ export class TicketsController {
 
   getFiltersByRole(user: User) {
     if (user.roles.includes(Role.ADMIN)) {
-        return null; // Return null to indicate no filtering is needed for admins
+      return null; // Return null to indicate no filtering is needed for admins
     }
 
     if (user.roles.includes(Role.LEARNER) || user.roles.includes(Role.INSTRUCTOR)) {
-        return {
-            filters: [{ field: 'user.id', value: user?.id }],
-        } as APIOptions;
+      return {
+        filters: [{ field: 'user.id', value: user?.id }],
+      } as APIOptions;
     }
 
     if (user.roles.includes(Role.LMS_ADMIN)) {
-        return {
-            filters: [{ field: 'user.customer.id', value: user.customer.id }],
-        } as APIOptions;
+      return {
+        filters: [{ field: 'user.customer.id', value: user.customer.id }],
+      } as APIOptions;
     }
 
     // Return null or any default option if the role is not recognized
     return null;
-}
+  }
 }

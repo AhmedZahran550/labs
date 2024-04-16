@@ -40,7 +40,7 @@ export enum TicketStatus {
 }
 
 // DTO for representing a message related to a ticket
-class TicketMessageDto {
+export class TicketMessageDto {
   @IsString()
   content: string;
 
@@ -51,6 +51,8 @@ class TicketMessageDto {
   @Type(() => TicketUserDto)
   @ValidateNested()
   user: TicketUserDto; // User ID who changed the status or added the message
+
+  timestamp: any;
 }
 
 export class CreateTicketDto {
