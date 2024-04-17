@@ -14,7 +14,6 @@ import { UpdateGroupDto } from './dto/update-group.dto';
 const GROUPS = 'groups';
 @Injectable()
 export class CustomerGroupsService {
-    
   private collection = firestore.collection(CUSTOMERS);
 
   private getSubCollection(id: string) {
@@ -39,9 +38,14 @@ export class CustomerGroupsService {
   }
 
   async create(parentCollectionId: string, data: CreateGroupDto) {
-    const ref = this.getSubCollection(parentCollectionId);
-    const doc = await ref.add(data);
-    return { ...data, id: doc.id };
+    try {
+      const ref = this.getSubCollection(parentCollectionId);
+      const serializedObj = JSON.parse(JSON.stringify(data));
+      const doc = await ref.add(serializedObj);
+      return { ...data, id: doc.id };
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   async update(parentCollectionId: string, subCollectionId: string, dto: UpdateGroupDto) {
