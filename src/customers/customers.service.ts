@@ -6,7 +6,7 @@ import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 import { Customer } from './entities/customer.entity';
 import { DocumentData, DocumentSnapshot } from 'firebase-admin/firestore';
 
-const CUSTOMERS = 'customers';
+export const CUSTOMERS = 'customers';
 @Injectable()
 export class CustomersService extends FirestoreService<CreateCustomerDto, UpdateCustomerDto> {
   constructor(@Inject(CACHE_MANAGER) cacheManager: CacheStore) {
