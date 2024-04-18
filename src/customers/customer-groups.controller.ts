@@ -15,6 +15,7 @@ import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { CustomerGroupsService } from './customer-groups.service';
 import { CreateGroupDto } from './dto/create-group.dto';
+import { UpdateGroupDto } from './dto/update-group.dto';
 
 @Controller('customers/:customerId/groups')
 @Roles(Role.ADMIN, Role.LMS_ADMIN)
@@ -22,7 +23,7 @@ export class CustomerGroupsController {
   constructor(private readonly customerGroupsService: CustomerGroupsService) {}
 
   @Get()
-  @Roles(Role.LMS_ADMIN, Role.INSTRUCTOR)
+  @Roles(Role.ADMIN, Role.LMS_ADMIN, Role.INSTRUCTOR)
   findAll(@Param('customerId') customerId: string) {
     return this.customerGroupsService.findAll(customerId);
   }
@@ -44,7 +45,7 @@ export class CustomerGroupsController {
   patch(
     @Param('customerId') customerId: string,
     @Param('groupId') groupId: string,
-    @Body() dto: CreateGroupDto,
+    @Body() dto: UpdateGroupDto,
     @AuthUser() user: User,
   ) {
     !user.roles.includes(Role.ADMIN) && this.checkAccess(customerId, user);
