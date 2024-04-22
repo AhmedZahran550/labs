@@ -48,6 +48,7 @@ export class CustomersService extends FirestoreService<CreateCustomerDto, Update
   mapper(doc: DocumentSnapshot<DocumentData>):CreateCustomerDto {
     const customerData = doc.data();
     const customerDto: CreateCustomerDto = {
+      ...customerData,
       id: doc.id,
       // Map other properties from customerData to CreateCustomerDto
       name: customerData.name,
