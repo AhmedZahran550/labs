@@ -603,8 +603,8 @@ export class LicensesService {
     const payload = {
       email: student.email,
       courseId,
+      customerId: student.customer.id,
     };
-    const dto = new TempTokenDto();
     const token = await this.authService.generateTempToken(student.email, payload, {
       subject: student.id,
       audience: Role.LEARNER,

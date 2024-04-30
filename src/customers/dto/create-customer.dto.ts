@@ -1,6 +1,6 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsBoolean, IsDate, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 
 export class CreateUserDto {
@@ -43,4 +43,10 @@ export class CreateCustomerDto {
   @ValidateNested()
   @Type(() => CreateUserDto)
   user: CreateUserDto;
+
+  @IsOptional()
+  @IsBoolean()
+  disabled?: boolean;
+
+  expireAt?: Date;
 }

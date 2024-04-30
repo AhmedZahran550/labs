@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { CustomersService } from 'src/customers/customers.service';
 import { SessionsService } from 'src/sessions/sessions.service';
 import { UsersService } from 'src/users/users.service';
@@ -13,7 +13,7 @@ export class AuthService {
     private customersService: CustomersService,
     private sessionsService: SessionsService,
     private usersService: UsersService,
-    private jwtService: JwtService
+    private jwtService: JwtService,
   ) {}
 
   async renewSession(user: User) {
@@ -61,29 +61,42 @@ export class AuthService {
     const userRecord = await auth.getUserByEmail(email);
     const updatedPayload = {
       payload,
-      email: email
-    }
+    };
     const updateOptions: JwtSignOptions = {
       expiresIn: '30d',
       ...options,
       subject: userRecord.uid,
-      
-    }
+    };
     return await this.jwtService.signAsync(updatedPayload, updateOptions);
   }
 
   private async verifyTempToken(token: string) {
-    return await this.jwtService.verifyAsync(token)
+    return await this.jwtService.verifyAsync(token);
   }
 
   async generateCustomToken(tempToken: string) {
     try {
       await this.verifyTempToken(tempToken);
-    const decodedToken = this.jwtService.decode(tempToken);
-    console.log('decodedToken', decodedToken)
-    return await auth.createCustomToken(decodedToken.sub)
+      const decodedToken = this.jwtService.decode(tempToken);
+      console.log('decodedToken', decodedToken);
+
+      if (!decodedToken || !decodedToken.sub) {
+        throw new BadRequestException('Invalid token');
+      }
+
+      const customer = await this.customersService.findOne(decodedToken.payload.customerId);
+      // check if customer is disabled
+      if (!customer || customer.disabled) {
+        throw new UnauthorizedException('Customer is disabled', 'UNAUTHORIZED');
+      }
+
+      if (customer.expireAt && customer.expireAt < new Date()) {
+        throw new UnauthorizedException('Customer has expired', 'UNAUTHORIZED');
+      }
+
+      return await auth.createCustomToken(decodedToken.sub);
     } catch (error) {
-      console.error(error)
+      throw error;
     }
   }
 }
