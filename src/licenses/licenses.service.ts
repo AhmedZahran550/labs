@@ -118,15 +118,15 @@ export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLi
   async createCustomerWithDefaults(user: User, createLicenseDto: CreateLicenseDto) {
     try {
       await this.validateMaxLicensesPerUser(user);
-      // const createdCustomer = await this.createCustomer(user.id, createLicenseDto);
-      // const createdStudentUser = await this.createStudentUnderCustomer(createdCustomer);
-      // const createdTeacherUser = await this.createTeacherUnderCustomer(createdCustomer);
-      // const createdCourse = await this.createCourse(
-      //   createdTeacherUser.id,
-      //   createdStudentUser,
-      //   createLicenseDto.experiments,
-      // );
-      // await this.sendEmail(createdCustomer.email, createdCourse, createdStudentUser);
+      const createdCustomer = await this.createCustomer(user.id, createLicenseDto);
+      const createdStudentUser = await this.createStudentUnderCustomer(createdCustomer);
+      const createdTeacherUser = await this.createTeacherUnderCustomer(createdCustomer);
+      const createdCourse = await this.createCourse(
+        createdTeacherUser.id,
+        createdStudentUser,
+        createLicenseDto.experiments,
+      );
+      await this.sendEmail(createdCustomer.email, createdCourse, createdStudentUser);
       return { ...createLicenseDto };
     } catch (error) {
       console.error(error);
