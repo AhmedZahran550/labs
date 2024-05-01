@@ -1,12 +1,27 @@
 import { EmailService } from '@common/email.service';
 import { PageDto } from '@common/paging/page.dto';
-import { Body, Controller, Delete, Get, Param, Post, Query, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  ForbiddenException,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
 import { AuthUser, Roles } from 'src/auth/decorator';
 import { User } from 'src/auth/entities/user.entity';
 import { Customer } from 'src/customers/entities/customer.entity';
 import { CreateLicenseDto } from './dto/create-license.dto';
 import { LicensesService } from './licenses.service';
+import { UpdateLicenseDto } from './dto/update-license.dto';
+import { checkAccess } from '@common/auth-utils';
+import { IsNotEmpty } from 'class-validator';
+import { IsNotEmptyPayload } from '@decorators/notEmpty.decorator';
 
 @Controller('users/:userId/licenses')
 @Roles(Role.RESELLER, Role.ADMIN)
@@ -36,6 +51,20 @@ export class UsersLicensesController {
   update(@Param('userId') userId: string, @Param('licenseId') licenseId: string) {
     //Extends the expireAt time by one month
     return this.licensesService.updateExpireDate(userId, licenseId);
+  }
+
+  @Patch(':licenseId')
+  @IsNotEmptyPayload()
+  patch(
+    @Param('userId') userId: string,
+    @Param('licenseId') licenseId: string,
+    @Body() dto: UpdateLicenseDto,
+    @AuthUser() user: User,
+  ) {
+    checkAccess(user, { userId });
+    return this.licensesService.update(licenseId, dto, {
+      serializeObject: true,
+    });
   }
 
   @Roles(Role.ADMIN)

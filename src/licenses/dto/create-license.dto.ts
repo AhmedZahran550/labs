@@ -26,6 +26,7 @@ export class CreateLicenseDto {
     @IsString()
     phoneNumber:string;
 
+    @IsOptional()
     @IsString()
     contactName:string;
 }

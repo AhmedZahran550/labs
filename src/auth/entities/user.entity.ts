@@ -32,7 +32,7 @@ export class User {
   disabled: boolean;
   expireAt: number;
   timestamp: any;
-  maxLicenses?: number;
+  maxActiveLicenses?: number;
   country: {
     code: string;
   }

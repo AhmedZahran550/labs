@@ -1,7 +1,7 @@
 import { EmailService } from '@common/email.service';
 import { FirestoreService } from '@common/firestore.service';
 import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
 import { AuthService } from 'src/auth/auth.service';
 import { User } from 'src/auth/entities/user.entity';
@@ -117,17 +117,17 @@ export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLi
 
   async createCustomerWithDefaults(user: User, createLicenseDto: CreateLicenseDto) {
     try {
-      // await this.validateMaxLicensesPerUser(user);
-      const createdCustomer = await this.createCustomer(user.id, createLicenseDto);
-      const createdStudentUser = await this.createStudentUnderCustomer(createdCustomer);
-      const createdTeacherUser = await this.createTeacherUnderCustomer(createdCustomer);
-      const createdCourse = await this.createCourse(
-        createdTeacherUser.id,
-        createdStudentUser,
-        createLicenseDto.experiments,
-      );
-      await this.sendEmail(createdCustomer.email, createdCourse, createdStudentUser);
-      return createLicenseDto;
+      await this.validateMaxLicensesPerUser(user);
+      // const createdCustomer = await this.createCustomer(user.id, createLicenseDto);
+      // const createdStudentUser = await this.createStudentUnderCustomer(createdCustomer);
+      // const createdTeacherUser = await this.createTeacherUnderCustomer(createdCustomer);
+      // const createdCourse = await this.createCourse(
+      //   createdTeacherUser.id,
+      //   createdStudentUser,
+      //   createLicenseDto.experiments,
+      // );
+      // await this.sendEmail(createdCustomer.email, createdCourse, createdStudentUser);
+      return { ...createLicenseDto };
     } catch (error) {
       console.error(error);
       throw error;
@@ -233,7 +233,7 @@ export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLi
           },
         },
       });
-      
+
       //Create the expireAt timestamp after one month
       await createdCustomerRef
         .doc(createdCustomer.id)
@@ -594,15 +594,15 @@ export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLi
     return token;
   }
   async validateMaxLicensesPerUser(user: User) {
+    if (!user.maxActiveLicenses) {
+      return;
+    }
     const customers = await this.customersService.findAll({
-      filters: [
-        { field: 'user.id', value: user.id },
-        { field: 'expireAt', value: new Date() },
-      ],
+      filters: [{ field: 'user.id', value: user.id }],
     });
-    console.log('customers', customers);
-    if (customers?.length >= user.maxLicenses) {
-      throw new Error('User has reached the maximum number of licenses');
+    const filteredCustomers = customers.filter((customer) => customer.expireAt > new Date());
+    if (filteredCustomers?.length >= user.maxActiveLicenses) {
+      throw new UnprocessableEntityException('User has reached the maximum number of licenses');
     }
   }
 }

@@ -104,7 +104,7 @@ export class CreateUserDto {
   @IsNumber()
   expireAt: number;
 
-  @ValidateIf(o => o.roles.includes === Role.RESELLER)
+  @ValidateIf(o => o.roles?.includes === Role.RESELLER)
   @IsNumber()
   maxActiveLicenses: number;
 
