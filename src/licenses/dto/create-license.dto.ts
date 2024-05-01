@@ -16,13 +16,8 @@ export class CreateLicenseDto {
     @Type(() => LicenseExperiment)
     experiments: LicenseExperiment[];
     
-    @IsOptional()
     @IsString()
     name: string;
-
-    @IsOptional()
-    @IsString()
-    customerName: string;
 
     @IsString()
     country:string;

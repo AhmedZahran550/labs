@@ -233,6 +233,7 @@ export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLi
           },
         },
       });
+      
       //Create the expireAt timestamp after one month
       await createdCustomerRef
         .doc(createdCustomer.id)
