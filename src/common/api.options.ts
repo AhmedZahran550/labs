@@ -1,14 +1,7 @@
 import { Transform } from 'class-transformer';
-import {
-  IsArray,
-  IsBoolean,
-  IsObject,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsArray, IsBoolean, IsObject, IsOptional, IsString } from 'class-validator';
 
-export type FilterOp = '<' | '<=' | '==' | '!=' | '>=' | '>';
-//   | 'array-contains'
+export type FilterOp = '<' | '<=' | '==' | '!=' | '>=' | '>' | 'array-contains';
 //   | 'in'
 //   | 'not-in'
 //   | 'array-contains-any';
@@ -29,12 +22,12 @@ export class APIOptions {
 
   @IsOptional()
   @Transform((params) => {
-   return JSON.parse(params.value);
+    return JSON.parse(params.value);
   })
   paging?: {
     page: number;
     size: number;
-    order:"asc"|"desc";
+    order: 'asc' | 'desc';
   };
   @IsOptional()
   @IsArray()

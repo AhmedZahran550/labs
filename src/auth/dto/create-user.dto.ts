@@ -11,6 +11,7 @@ import {
   IsString,
   Length,
   Matches,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Role } from '../auth.model';
@@ -102,6 +103,10 @@ export class CreateUserDto {
   @IsOptional()
   @IsNumber()
   expireAt: number;
+
+  @ValidateIf(o => o.roles.includes === Role.RESELLER)
+  @IsNumber()
+  maxActiveLicenses: number;
 
   @ValidateNested({ each: true })
   @IsOptional()

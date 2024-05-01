@@ -78,7 +78,6 @@ export class AuthService {
     try {
       await this.verifyTempToken(tempToken);
       const decodedToken = this.jwtService.decode(tempToken);
-      console.log('decodedToken', decodedToken);
 
       if (!decodedToken || !decodedToken.sub) {
         throw new BadRequestException('Invalid token');

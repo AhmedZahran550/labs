@@ -1,46 +1,34 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateLicenseDto } from './dto/create-license.dto';
-import { UpdateLicenseDto } from './dto/update-license.dto';
-import { License } from './entities/license.entity';
-import { auth, firestore } from '../firebase';
-import { Page, PageDto } from '../common/paging/page.dto';
-import { paginateFirestore } from '../common/paging/firebase.paging';
-import { Customer } from 'src/customers/entities/customer.entity';
-import { CreateCustomerDto } from 'src/customers/dto/create-customer.dto';
-import { CustomersService } from 'src/customers/customers.service';
-import { CourseLabsService } from 'src/courses/courseLabs.service';
-import { UsersService } from 'src/users/users.service';
-import { Role } from 'src/auth/auth.model';
-import { Console } from 'console';
-import { User } from 'src/auth/entities/user.entity';
-import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
-import { CoursesService } from 'src/courses/courses.service';
-import { Experiment } from 'src/experiments/entities/experiment.entity';
-import { Course } from 'src/courses/entities/course.entity';
-import { AuthService } from 'src/auth/auth.service';
-import { TempTokenDto } from 'src/auth/dto/temp.token.dto';
 import { EmailService } from '@common/email.service';
+import { FirestoreService } from '@common/firestore.service';
+import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Role } from 'src/auth/auth.model';
+import { AuthService } from 'src/auth/auth.service';
+import { User } from 'src/auth/entities/user.entity';
+import { CoursesService } from 'src/courses/courses.service';
+import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
+import { Course } from 'src/courses/entities/course.entity';
+import { CustomersService } from 'src/customers/customers.service';
+import { CreateCustomerDto } from 'src/customers/dto/create-customer.dto';
+import { Customer } from 'src/customers/entities/customer.entity';
+import { Experiment } from 'src/experiments/entities/experiment.entity';
+import { UsersService } from 'src/users/users.service';
+import { firestore } from '../firebase';
+import { CreateLicenseDto, LicenseExperiment } from './dto/create-license.dto';
+import { UpdateLicenseDto } from './dto/update-license.dto';
 
+const CUSTOMERS = 'customers';
 @Injectable()
-export class LicensesService {
+export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLicenseDto> {
   constructor(
+    @Inject(CACHE_MANAGER) cacheManager: CacheStore,
     private customersService: CustomersService,
-    private courseLabsService: CourseLabsService,
     private coursesService: CoursesService,
     private usersService: UsersService,
     private authService: AuthService,
     private emailService: EmailService,
-  ) {}
-  create(createLicenseDto: CreateLicenseDto) {
-    return 'This action adds a new license';
-  }
-
-  findAll() {
-    return `This action return all documents`;
-  }
-
-  findOne(id: string) {
-    return `This action updates find one document`;
+  ) {
+    super(CUSTOMERS, cacheManager);
   }
 
   async removeLicense(userId: string, licenseId: string) {
@@ -84,7 +72,7 @@ export class LicensesService {
     }
   }
 
-  async findAllLicense(userId: string, paging?: PageDto): Promise<Customer[]> {
+  async findAllLicense(userId: string): Promise<Customer[]> {
     try {
       // Find the user by userId
       const user = await this.usersService.findOne(userId);
@@ -93,11 +81,9 @@ export class LicensesService {
       }
 
       // Get all customers
-      const allCustomers = await this.customersService.findAll();
-
-      // Filter customers where user.id is equal to userId
-      const filteredCustomers = allCustomers.filter((customer) => customer.user && customer.user.id === userId);
-
+      const filteredCustomers = await this.customersService.findAll({
+        filters: [{ field: 'user.id', value: userId }],
+      });
       // Return the filtered customers
       return filteredCustomers;
     } catch (error) {
@@ -129,28 +115,22 @@ export class LicensesService {
     }
   }
 
-  async createCustomerWithDefaults(userId, createLicenseDto): Promise<CreateLicenseDto> {
+  async createCustomerWithDefaults(user: User, createLicenseDto: CreateLicenseDto) {
     try {
-      //Creates customer
-      //1-Create Customer with default settings
-      const createdCustomer = await this.createCustomer(userId, createLicenseDto);
-      //2-Create one student under this customer
+      // await this.validateMaxLicensesPerUser(user);
+      const createdCustomer = await this.createCustomer(user.id, createLicenseDto);
       const createdStudentUser = await this.createStudentUnderCustomer(createdCustomer);
-      //3-Create one teacher under this customer
       const createdTeacherUser = await this.createTeacherUnderCustomer(createdCustomer);
-      //4-Create one course with this new teacher you created and add student to it
       const createdCourse = await this.createCourse(
         createdTeacherUser.id,
         createdStudentUser,
         createLicenseDto.experiments,
       );
-      //5-Generate token
-      //6-Send emails with the URLs to the customer
-      //(We need to get the email of the reseller and use it to send emails, or create a new email that sends emails)
       await this.sendEmail(createdCustomer.email, createdCourse, createdStudentUser);
       return createLicenseDto;
     } catch (error) {
       console.error(error);
+      throw error;
     }
   }
 
@@ -158,7 +138,6 @@ export class LicensesService {
     try {
       const { name, country, email, phoneNumber, experiments } = createLicenseDto;
 
-      // Define the default experiment options
       const defaultExperimentOptions = {
         modes: {
           accessibilityMode: {
@@ -360,7 +339,11 @@ export class LicensesService {
     }
   }
 
-  private async createCourse(teacherUserId: string, studentUser: User, experiments: Experiment[]): Promise<Course> {
+  private async createCourse(
+    teacherUserId: string,
+    studentUser: User,
+    experiments: LicenseExperiment[],
+  ): Promise<Course> {
     // Define course data
     const createCourseDto: CreateCourseDto = {
       name: 'Example Course',
@@ -555,16 +538,16 @@ export class LicensesService {
       // Wait for all promises to resolve
       const links = await Promise.all(linksPromises);
 
-    // Send the email with the provided email service
-    await this.emailService.sendEmail({
-      from: process.env.SMTP_DEMO_EMAIL, //operations@siminds.com
-      to: customerEmail,
-      subject: 'Your License Information',
-      template: 'license-email-template', // Ensure this matches your email service's template reference
-      context: {
-        links // The context now correctly maps to your template structure
-      },
-    });
+      // Send the email with the provided email service
+      await this.emailService.sendEmail({
+        from: process.env.SMTP_DEMO_EMAIL, //operations@siminds.com
+        to: customerEmail,
+        subject: 'Your License Information',
+        template: 'license-email-template', // Ensure this matches your email service's template reference
+        context: {
+          links, // The context now correctly maps to your template structure
+        },
+      });
 
       console.log('Email sent successfully.');
     } catch (error) {
@@ -611,5 +594,17 @@ export class LicensesService {
       expiresIn: '30d',
     });
     return token;
+  }
+  async validateMaxLicensesPerUser(user: User) {
+    const customers = await this.customersService.findAll({
+      filters: [
+        { field: 'user.id', value: user.id },
+        { field: 'expireAt', value: new Date() },
+      ],
+    });
+    console.log('customers', customers);
+    if (customers?.length >= user.maxLicenses) {
+      throw new Error('User has reached the maximum number of licenses');
+    }
   }
 }

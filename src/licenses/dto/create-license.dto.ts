@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsArray, IsEmail, IsString, ValidateNested } from "class-validator";
+import { IsArray, IsEmail, IsOptional, IsString, ValidateNested } from "class-validator";
 export class LicenseExperiment {
     @IsString()
     id: string;
@@ -16,12 +16,21 @@ export class CreateLicenseDto {
     @Type(() => LicenseExperiment)
     experiments: LicenseExperiment[];
     
+    @IsOptional()
     @IsString()
     name: string;
+
+    @IsOptional()
+    @IsString()
+    customerName: string;
+
     @IsString()
     country:string;
     @IsEmail()
     email:string;
     @IsString()
     phoneNumber:string;
+
+    @IsString()
+    contactName:string;
 }

@@ -3,7 +3,7 @@ import { CacheStore } from '@nestjs/cache-manager';
 
 import { CollectionReference, DocumentData, DocumentSnapshot, getFirestore } from 'firebase-admin/firestore';
 import { firestore, Timestamp } from 'src/firebase';
-import { APIOptions } from './api.options';
+import { APIOptions, Filter } from './api.options';
 import { paginateFirestore } from './paging/firebase.paging';
 import { Page, PageDto } from './paging/page.dto';
 
@@ -116,6 +116,16 @@ export class FirestoreService<T, R = T> {
     return this.collection.doc(id).delete();
   }
 
+  async removeBy(filters: Filter[]) {
+    const coll = await this.getCollection({ filters });
+    const snapshot = await coll.get();
+    const batch = firestore.batch();
+    snapshot.docs.forEach((doc) => {
+      batch.delete(doc.ref);
+    });
+    return batch.commit();
+  }
+
   mapper(doc: DocumentSnapshot<DocumentData>) {
     const obj = { ...doc.data(), id: doc.id };
     if (doc.data().timestamp)
@@ -147,7 +157,12 @@ export class FirestoreService<T, R = T> {
     if (options?.filters) {
       for (let index = 0; index < options.filters.length; index++) {
         const filter = options.filters[index];
-        coll = coll.where(filter.field, filter.operation ?? '==', filter.value) as CollectionReference<DocumentData>;
+        let value = filter.value;
+        if (value instanceof Date) {
+          value = Timestamp.fromDate(value);
+        }
+        
+        coll = coll.where(filter.field, filter.operation ?? '==', value) as CollectionReference<DocumentData>;
       }
     }
     if (options?.sort) {
