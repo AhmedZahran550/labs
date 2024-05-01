@@ -134,9 +134,9 @@ export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLi
     }
   }
 
-  private async createCustomer(userId, createLicenseDto) {
+  private async createCustomer(userId: string, dto: CreateLicenseDto) {
     try {
-      const { name, country, email, phoneNumber, experiments } = createLicenseDto;
+      // const { name, country, email, phoneNumber, experiments } = createLicenseDto;
 
       const defaultExperimentOptions = {
         modes: {
@@ -177,14 +177,11 @@ export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLi
       };
 
       // Prepare the experiments for the customer subcollection
-      const labs = experiments.map((experiment) => ({ name: experiment }));
+      const labs = dto?.experiments?.map((experiment) => ({ name: experiment }));
 
       // Call the create method from the CustomersService directly
       const createdCustomer = await this.customersService.create({
-        name,
-        country,
-        email,
-        phoneNumber,
+        ...dto,
         vCode: '', // Assuming you have a default vCode
         experiment: {}, // Assuming you have a default experiment
         experimentOptions: defaultExperimentOptions,
@@ -246,7 +243,7 @@ export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLi
 
       // Create documents in the "labs" subcollection for each experiment
       await Promise.all(
-        experiments.map(async (experiment) => {
+        dto.experiments.map(async (experiment) => {
           await labsCollection.doc(experiment.id).set({ ...experiment });
         }),
       );
