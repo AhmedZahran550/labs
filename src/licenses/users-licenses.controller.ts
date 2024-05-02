@@ -48,9 +48,10 @@ export class UsersLicensesController {
   }
 
   @Post(':licenseId/renewal')
-  update(@Param('userId') userId: string, @Param('licenseId') licenseId: string) {
+  update(@Param('userId') userId: string, @Param('licenseId') licenseId: string, @AuthUser() user: User) {
+    checkAccess(user, { userId });
     //Extends the expireAt time by one month
-    return this.licensesService.updateExpireDate(userId, licenseId);
+    return this.licensesService.extendExpireDate(licenseId);
   }
 
   @Patch(':licenseId')

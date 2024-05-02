@@ -1,7 +1,5 @@
 import { EmailService } from '@common/email.service';
-import { FirestoreService } from '@common/firestore.service';
-import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
-import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
 import { AuthService } from 'src/auth/auth.service';
 import { User } from 'src/auth/entities/user.entity';
@@ -11,25 +9,23 @@ import { Course } from 'src/courses/entities/course.entity';
 import { CustomersService } from 'src/customers/customers.service';
 import { CreateCustomerDto } from 'src/customers/dto/create-customer.dto';
 import { Customer } from 'src/customers/entities/customer.entity';
-import { Experiment } from 'src/experiments/entities/experiment.entity';
 import { UsersService } from 'src/users/users.service';
 import { firestore } from '../firebase';
 import { CreateLicenseDto, LicenseExperiment } from './dto/create-license.dto';
+import { APIOptions } from '@common/api.options';
+import { UpdateCustomerDto } from 'src/customers/dto/update-customer.dto';
 import { UpdateLicenseDto } from './dto/update-license.dto';
 
 const CUSTOMERS = 'customers';
 @Injectable()
-export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLicenseDto> {
+export class LicensesService {
   constructor(
-    @Inject(CACHE_MANAGER) cacheManager: CacheStore,
     private customersService: CustomersService,
     private coursesService: CoursesService,
     private usersService: UsersService,
     private authService: AuthService,
     private emailService: EmailService,
-  ) {
-    super(CUSTOMERS, cacheManager);
-  }
+  ) {}
 
   async removeLicense(userId: string, licenseId: string) {
     try {
@@ -113,6 +109,10 @@ export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLi
       console.error(error);
       throw error;
     }
+  }
+
+  update(licenseId: string, dto: UpdateLicenseDto, options?: APIOptions) {
+    return this.customersService.update(licenseId, dto, options);
   }
 
   async createCustomerWithDefaults(user: User, createLicenseDto: CreateLicenseDto) {
@@ -554,29 +554,10 @@ export class LicensesService extends FirestoreService<CreateLicenseDto, UpdateLi
     }
   }
 
-  async updateExpireDate(userId: string, licenseId: string) {
-    try {
-      // Fetch the customer document
-      const customerDoc = await firestore.collection('customers').doc(licenseId).get();
-      if (!customerDoc.exists) {
-        throw new Error('Customer not found');
-      }
-
-      // Extract customer data
-      const customerData = customerDoc.data();
-
-      // Check if the customer's user ID matches the provided userId
-      if (!customerData || !customerData.user || customerData.user.id !== userId) {
-        return 'User does not have permission to renew this license';
-      }
-      //Update the expiry date to be after one month from current time
-      const customerRef = firestore.collection('customers');
-      await customerRef.doc(licenseId).update({ expireAt: new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000) });
-      return 'License updated to one month from current time';
-    } catch (error) {
-      console.error('Error increasing expireAt for user:', error);
-      throw new Error('Error increasing expireAt for user');
-    }
+  async extendExpireDate(licenseId: string) {
+    return await this.customersService.update(licenseId, {
+      expireAt: new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000),
+    });
   }
 
   // TODO MI to prevent replay
