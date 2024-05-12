@@ -1,8 +1,9 @@
 import { IsBoolean, IsEnum, IsObject, IsOptional, IsString } from 'class-validator';
 import { User } from '../../auth/entities/user.entity';
+import { UserCustomer } from 'src/auth/dto/create-user.dto';
 
 export enum NotificationStatus {
-  OPENED= 'opened',
+  OPENED = 'opened',
   NEW = 'new',
   // Add other statuses as needed
 }
@@ -26,9 +27,12 @@ export class CreateNotificationDto {
   @IsOptional()
   @IsString()
   url?: string;
- 
+
   @IsObject()
   @IsOptional()
-  user:Partial<User>
+  user?: Partial<User>;
 
+  @IsObject()
+  @IsOptional()
+  customer?: UserCustomer;
 }

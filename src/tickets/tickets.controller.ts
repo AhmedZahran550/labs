@@ -21,13 +21,16 @@ export class TicketsController {
       ...createTicketDto,
       user: {
         id: user.id,
-        displayName: user.displayName ?? user.firstName ,
+        email: user.email,
+        type: user.roles[0],
+        gender: (user as any).gender,
+        displayName: user.displayName ?? user.firstName,
         customer: { id: user?.customer?.id },
       },
     });
   }
 
-  @Patch(':ticketId/reply')
+  @Patch(':ticketId/conversation')
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN)
   addMessage(
     @Param('ticketId') ticketId: string,
@@ -38,7 +41,10 @@ export class TicketsController {
       ...createTicketMessageDto,
       user: {
         id: user.id,
-        displayName: user.displayName ?? user.firstName ,
+        email: user.email,
+        type: user.roles[0],
+        gender: (user as any).gender,
+        displayName: user.displayName ?? user.firstName,
         customer: { id: user?.customer?.id },
       },
     });

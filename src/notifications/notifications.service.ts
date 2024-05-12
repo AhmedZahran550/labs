@@ -6,10 +6,7 @@ import { APIOptions } from '../common/api.options';
 
 const NOTIFICATIONS = 'notifications';
 @Injectable()
-export class NotificationsService extends FirestoreService<
-  CreateNotificationDto,
-  UpdateNotificationDto
-> {
+export class NotificationsService extends FirestoreService<CreateNotificationDto, UpdateNotificationDto> {
   constructor() {
     super(NOTIFICATIONS);
   }

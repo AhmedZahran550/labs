@@ -74,17 +74,29 @@ export class TicketsService extends FirestoreService<CreateTicketDto, UpdateTick
   async addMessage(ticketId: string, ticketMessageDto: TicketMessageDto) {
     const ticket = await this.findOne(ticketId);
     if (ticket) {
+      if (ticket.status === TicketStatus.RESOLVED) {
+        throw Error('can not reply on a resolved ticket');
+      }
       const messages = ticket.messages || [];
       messages.push({ ...ticketMessageDto, timestamp: this.getTimestamp() });
-      await this.update(ticketId, {
-        messages,
-      },{serializeObject:true});
-      await this.notificationsService.create({
-        user: ticket?.user,
+      await this.update(
+        ticketId,
+        {
+          messages,
+        },
+        { serializeObject: true },
+      );
+      const notification: CreateNotificationDto = {
+        user: ticket.user,
         title: ' New reply',
         url: `tickets/${ticket.id}`,
-        content: `your Ticket has New reply`,
-      });
+        content: `Ticket has New reply`,
+      };
+      if (ticket.user.id === ticketMessageDto.user.id) {
+        notification.customer = ticket.user.customer;
+        delete notification.user;
+      }
+      await this.notificationsService.create(notification);
       return { ...ticket, messages };
     }
     throw new NotFoundException('Ticket not found');
