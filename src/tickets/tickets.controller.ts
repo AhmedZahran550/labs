@@ -21,13 +21,13 @@ export class TicketsController {
       ...createTicketDto,
       user: {
         id: user.id,
-        name: user.displayName,
+        displayName: user.displayName ?? user.firstName ,
         customer: { id: user?.customer?.id },
       },
     });
   }
 
-  @Post(':ticketId/messages/')
+  @Patch(':ticketId/reply')
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN)
   addMessage(
     @Param('ticketId') ticketId: string,
@@ -38,7 +38,7 @@ export class TicketsController {
       ...createTicketMessageDto,
       user: {
         id: user.id,
-        name: user.displayName,
+        displayName: user.displayName ?? user.firstName ,
         customer: { id: user?.customer?.id },
       },
     });
@@ -57,7 +57,7 @@ export class TicketsController {
     return this.ticketsService.findOne(id);
   }
 
-  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
+  @Roles(Role.ADMIN, Role.LMS_ADMIN)
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateTicketDto: UpdateTicketDto, @AuthUser() user: User) {
     return this.ticketsService.updateTicket(id, updateTicketDto, user);

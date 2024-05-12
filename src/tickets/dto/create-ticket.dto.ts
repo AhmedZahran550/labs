@@ -1,18 +1,17 @@
-import {
-  IsEnum,
-  IsOptional,
-  IsString,
-  IsObject,
-  ValidateNested,
-  IsArray,
-} from 'class-validator';
+import { IsEnum, IsOptional, IsString, IsObject, ValidateNested, IsArray } from 'class-validator';
 import { Type } from 'class-transformer';
 import { UserCustomer } from '../../auth/dto/create-user.dto';
+import { Timestamp } from 'firebase-admin/firestore';
 
 // Enum to represent different ticket types
 export enum TicketType {
-  COURSE_ISSUE = 'courseIssue',
-  SYSTEM_BUG = 'bug',
+  AUTH = 'AUTH',
+  SIMULATION = 'SIMULATION',
+  CONTENT = 'CONTENT',
+  COURSE = 'COURSE',
+  GRADING = 'GRADING',
+  NEW = 'NEW',
+  OTHER = 'OTHER',
 }
 // Define your ticket types here
 
@@ -23,12 +22,12 @@ class TicketUserDto {
 
   @IsOptional()
   @IsString()
-  name: string;
+  displayName: string;
 
   @Type(() => UserCustomer)
   @IsObject()
   @IsOptional()
-  customer: UserCustomer;
+  customer: UserCustomer; 
 }
 
 // Enum to represent the possible ticket statuses
@@ -38,21 +37,23 @@ export enum TicketStatus {
   ESCALATED = 'escalated',
   // Add other statuses as needed
 }
+export enum TicketPriority {
+  LOW = 'low',
+  MEDIUM = 'medium',
+  HIGH = 'high',
+}
 
 // DTO for representing a message related to a ticket
 export class TicketMessageDto {
   @IsString()
   content: string;
 
-  @IsEnum(TicketStatus)
-  @IsString()
-  status: TicketStatus;
-
   @Type(() => TicketUserDto)
   @ValidateNested()
   user: TicketUserDto; // User ID who changed the status or added the message
 
-  timestamp: any;
+  @IsOptional()
+  timestamp:Timestamp ;
 }
 
 export class CreateTicketDto {
@@ -66,6 +67,9 @@ export class CreateTicketDto {
 
   @IsString()
   description: string;
+
+  @IsString()
+  subject: string;
 
   @IsOptional()
   course?: {
@@ -86,6 +90,10 @@ export class CreateTicketDto {
   @IsString()
   @IsOptional()
   status: TicketStatus;
+
+  @IsEnum(TicketPriority)
+  @IsString()
+  priority: TicketPriority ;
 
   @IsArray()
   @IsOptional()
