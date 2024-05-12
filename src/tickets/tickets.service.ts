@@ -1,5 +1,4 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { FieldValue } from 'firebase-admin/firestore';
 import { User } from '../auth/entities/user.entity';
 import { APIOptions } from '../common/api.options';
 import { FirestoreService } from '../common/firestore.service';
@@ -8,6 +7,8 @@ import { CoursesService } from './../courses/courses.service';
 import { NotificationsService } from './../notifications/notifications.service';
 import { CreateTicketDto, TicketMessageDto, TicketStatus, TicketType } from './dto/create-ticket.dto';
 import { UpdateTicketDto } from './dto/update-ticket.dto';
+import { Timestamp } from 'src/firebase';
+import { FieldValue } from 'firebase-admin/firestore';
 
 const TICKETS = 'tickets';
 const AdminSupport = 'A4eajJWhfEamVCbIPQLoY3BheDx2';
@@ -77,15 +78,11 @@ export class TicketsService extends FirestoreService<CreateTicketDto, UpdateTick
       if (ticket.status === TicketStatus.RESOLVED) {
         throw Error('can not reply on a resolved ticket');
       }
-      const messages = ticket.messages || [];
-      messages.push({ ...ticketMessageDto, timestamp: this.getTimestamp() });
-      await this.update(
-        ticketId,
-        {
-          messages,
-        },
-        { serializeObject: true },
-      );
+      const timestamp = Timestamp.now();
+      const serializeObject = JSON.parse(JSON.stringify(ticketMessageDto));
+      await this.update(ticketId, {
+        messages: FieldValue.arrayUnion({ ...serializeObject, timestamp }) as any,
+      });
       const notification: CreateNotificationDto = {
         user: ticket.user,
         title: ' New reply',
@@ -97,7 +94,7 @@ export class TicketsService extends FirestoreService<CreateTicketDto, UpdateTick
         delete notification.user;
       }
       await this.notificationsService.create(notification);
-      return { ...ticket, messages };
+      return { ...ticket };
     }
     throw new NotFoundException('Ticket not found');
   }
@@ -105,8 +102,9 @@ export class TicketsService extends FirestoreService<CreateTicketDto, UpdateTick
   mapper(doc: FirebaseFirestore.DocumentSnapshot<FirebaseFirestore.DocumentData>): CreateTicketDto {
     try {
       const data = super.mapper(doc);
-      const messages = data.messages?.map((message) => {
-        (message as any).createdAt = doc.data().timestamp.toDate();
+      const messages = data.messages?.map((message, index) => {
+        console.log(index, message?.timestamp.toDate());
+        (message as any).createdAt = message.timestamp?.toDate();
         delete (message as any).timestamp;
         return message;
       });

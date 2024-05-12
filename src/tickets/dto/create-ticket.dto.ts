@@ -1,7 +1,7 @@
 import { IsEnum, IsOptional, IsString, IsObject, ValidateNested, IsArray, IsEmail } from 'class-validator';
 import { Type } from 'class-transformer';
 import { UserCustomer } from '../../auth/dto/create-user.dto';
-import { Timestamp } from 'firebase-admin/firestore';
+import { Timestamp } from 'src/firebase';
 
 // Enum to represent different ticket types
 export enum TicketType {
