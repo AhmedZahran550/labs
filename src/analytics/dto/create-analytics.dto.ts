@@ -1,13 +1,5 @@
 import { Type } from 'class-transformer';
-import {
-  IsArray,
-  IsEnum,
-  IsIn,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  ValidateNested,
-} from 'class-validator';
+import { IsArray, IsEnum, IsIn, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Mode, Modes } from './analytics-enum.dto';
 
 const types = ['action', 'screen', 'panel', 'error'];
@@ -22,12 +14,25 @@ class ExpirementData {
   })
   mode: string;
 }
+class PlatformInfo {
+  @IsString()
+  name: string;
+  @IsString()
+  version: string;
+}
 class AppData {
   @IsString()
   version: string;
 
   @IsString()
+  @IsOptional()
   platform: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @IsNotEmpty()
+  @Type(() => PlatformInfo)
+  platformInfo: PlatformInfo;
 }
 export class CreateAnalyticsDto {
   @IsString()
