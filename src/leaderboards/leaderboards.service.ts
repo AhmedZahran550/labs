@@ -29,16 +29,37 @@ export class LeaderboardsService extends BigQueryService {
         filters.push({ field: 'mode', value: dto.mode });
       }
 
-      let query = `select * from siminds_ds.leaderboard where 1=1 `;
-      if (filters && filters.length > 0) {
-        query += 'AND ' + filters.map((filter) => `${filter.field}='${filter.value}'`).join(' AND ');
+      let query = `select * from siminds_ds.leaderboard WHERE 1=1 `;
+      let queryRegion = `SELECT leaderboard.* FROM siminds_ds.leaderboard `;
+      if (dto.level === LeaderboardLevel.REGION) {
+        const customer = await this.customersService.findOne(dto.user.customer.id);
+        // Add join with customers table if region filter is present
+        queryRegion += `WHERE country IN ( SELECT country_name FROM siminds_ds.country_region_mapping WHERE region_name = ( SELECT region_name FROM siminds_ds.country_region_mapping WHERE country_name = '${customer.country}')) `;
       }
-      query += ' ORDER BY ' + sortBy + ' DESC ';
-      query += ' LIMIT 1000';
-
+      if (filters && filters.length > 0) {
+        if (dto.level === LeaderboardLevel.REGION) {
+          queryRegion += 'AND ' + filters.map((filter) => `${filter.field}='${filter.value}'`).join(' AND ');
+        } else {
+          query += 'AND ' + filters.map((filter) => `${filter.field}='${filter.value}'`).join(' AND ');
+        }
+      }
+      if (dto.level === LeaderboardLevel.REGION) {
+        queryRegion += ' ORDER BY ' + sortBy + ' DESC ';
+        queryRegion += ' LIMIT 1000';
+      } else {
+        query += ' ORDER BY ' + sortBy + ' DESC ';
+        query += ' LIMIT 1000';
+      }
       console.log({ query });
-      const response = await this.search(query);
-      return response;
+      console.log({ queryRegion });
+      if (dto.level === LeaderboardLevel.REGION) {
+        const responseRegion = await this.search(queryRegion);
+        return responseRegion;
+      } else {
+        const response = await this.search(query);
+        return response;
+      }
+      //return response;
     } catch (error) {
       console.error(error);
       throw error;
@@ -52,6 +73,7 @@ export class LeaderboardsService extends BigQueryService {
       rank: index + 1,
       name: row.firstName + ' ' + row.lastName,
       country: row.country,
+      region: row.regionName,
       mode: row.mode,
       score: {
         total: row.total,

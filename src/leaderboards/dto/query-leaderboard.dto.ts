@@ -5,7 +5,8 @@ import { User } from "src/auth/entities/user.entity";
 export enum LeaderboardLevel {
     COURSE='course',
     SCHOOL='school',
-    COUNTRY='country'
+    COUNTRY='country',
+    REGION = 'region'
 }
 
 export enum LeaderboardSortBy {
