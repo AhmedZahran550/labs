@@ -308,6 +308,10 @@ export class ExperimentsService {
         //experimentOptions if only we get to decide which avatars to use
         updatedExp.avatars = customer.experimentOptions.avatars;
       }
+      if (customer?.experimentOptions?.leaderboard) {
+        //experimentOptions if only we get to decide which leaderboard options to use
+        updatedExp.leaderboard = customer.experimentOptions.leaderboard;
+      }
       if (customer?.experiment) {
         updatedExp = {
           ...exp,

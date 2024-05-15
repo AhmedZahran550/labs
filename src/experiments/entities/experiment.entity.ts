@@ -1,13 +1,5 @@
 import { Type } from 'class-transformer';
-import {
-  IsArray,
-  IsBoolean,
-  IsNumber,
-  IsObject,
-  IsOptional,
-  IsString,
-  ValidateNested,
-} from 'class-validator';
+import { IsArray, IsBoolean, IsNumber, IsObject, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Resistor } from '../experiments.service';
 
 export class Banner {
@@ -122,7 +114,6 @@ export class PostQuizQuestion {
   answers: PostAnswer[];
 }
 
-
 export class Experiment {
   id: string;
   code: string;
@@ -194,33 +185,40 @@ export class Experiment {
     };
   };
 
-  timeRef:{
-    testMode:{
-      estimatedTime:number
-    },
-    excerciseMode:{
-      estimatedTime:number
-    },
-    virtualMode:{
-      estimatedTime:number
-    }
-  }
+  timeRef: {
+    testMode: {
+      estimatedTime: number;
+    };
+    excerciseMode: {
+      estimatedTime: number;
+    };
+    virtualMode: {
+      estimatedTime: number;
+    };
+  };
 
-  inputValidation?: [ //outside metadata
+  inputValidation?: [
+    //outside metadata
     {
       type: 'number' | 'equation';
       maxValue: number | string;
       minValue: number | string;
       defaultValue?: number | string;
     },
-  ];  
+  ];
 
   @IsArray()
   avatars: {
-      id: string,
-      name: string,
-      enabled: boolean
-  }[]
+    id: string;
+    name: string;
+    enabled: boolean;
+  }[];
+
+  leaderboard: {
+    enabled: boolean;
+    modes: LeaderboardMode[];
+    levels: LeaderboardLevel[];
+  };
 
   infograph: {
     controlled: InfoGraph[];
@@ -330,4 +328,14 @@ export interface Step {
 export interface InfoGraph {
   textEn: string;
   textAr: string;
+}
+
+export class LeaderboardMode {
+  @IsString()
+  mode: string;
+}
+
+export class LeaderboardLevel {
+  @IsString()
+  level: string;
 }
