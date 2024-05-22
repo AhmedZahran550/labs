@@ -117,7 +117,7 @@ export class LicensesService {
           console.error(error);
         }
       } else {
-        // await this.createRollback({ createdCustomer, createdStudentUser, createdTeacherUser, createdCourse });
+        await this.createRollback({ createdCustomer, createdStudentUser, createdTeacherUser, createdCourse });
       }
       console.error(error);
       throw error;
@@ -133,7 +133,7 @@ export class LicensesService {
     // rollback the created customer
     if (licenseData?.createdCustomer?.id) {
       console.log('rollback the created customer', licenseData.createdCustomer.id);
-      promises.push(this.customersService.remove(licenseData.createdCustomer.id));
+      await this.customersService.remove(licenseData.createdCustomer.id);
     }
     // rollback the created student user
     if (licenseData?.createdStudentUser?.id) {
