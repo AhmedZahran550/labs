@@ -88,8 +88,9 @@ export class UsersLicensesController {
   }
 
   @Get()
-  findAll(@Param('userId') userId: string, @Query() paging?: PageDto) {
-    return this.licensesService.findAllLicense(userId);
+  findAll(@Param('userId') userId: string, @Query() paging: PageDto, @AuthUser() user: User){
+    checkAccess(user, { userId });
+    return this.licensesService.findAllLicense(user.id);
   }
 
   @Get(':licenseId')
@@ -98,7 +99,8 @@ export class UsersLicensesController {
   }
 
   @Delete(':licenseId')
-  remove(@Param('userId') userId: string, @Param('licenseId') licenseId: string) {
-    return this.licensesService.removeLicense(userId, licenseId);
+  remove(@Param('userId') userId: string, @Param('licenseId') licenseId: string, @AuthUser() user: User){
+    checkAccess(user, { userId });
+    return this.licensesService.removeLicense(user.id, licenseId);
   }
 }

@@ -110,7 +110,6 @@ export class UsersService extends FirestoreService<User> {
 
   async update(id: string, userDto: UpdateUserDto) {
     try {
-      console.log('userDto', userDto);
       const properties: CreateRequest = {};
       !!userDto.email && (properties.email = userDto.email);
       !!userDto.displayName && (properties.displayName = userDto.displayName);
