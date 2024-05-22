@@ -20,7 +20,8 @@ export class FirestoreService<T, R = T> {
   }
 
   async findAll(options?: APIOptions) {
-    if (!!this.cacheManager) {
+    const cacheEnabled = !!this.cacheManager && options.cache?.enabled;
+    if (cacheEnabled) {
       const cachedItems = await this.cacheManager.get(options?.cache?.key ?? this.collectionName);
       if (cachedItems) {
         return cachedItems as T[];
@@ -34,7 +35,7 @@ export class FirestoreService<T, R = T> {
       items = snapshot.docs.map(this.mapper, this);
     }
 
-    !!this.cacheManager && (await this.cacheManager.set(options?.cache?.key ?? this.collectionName, items, this.TTL));
+    !!cacheEnabled && (await this.cacheManager.set(options?.cache?.key ?? this.collectionName, items, this.TTL));
     return items;
   }
 
