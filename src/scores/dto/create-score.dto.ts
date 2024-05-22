@@ -7,11 +7,10 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
-import { Course } from 'src/courses/entities/course.entity';
-import { Experiment } from 'src/experiments/entities/experiment.entity';
-import { User } from 'src/auth/entities/user.entity';
-import { ScoreItem } from '../../exercises/score.calculator';
 import { Timestamp } from 'firebase-admin/firestore';
+import { User } from 'src/auth/entities/user.entity';
+import { Experiment } from 'src/experiments/entities/experiment.entity';
+import { CreateCourseDto } from '../../courses/dto/create-course.dto';
 
 export class ScoreSummary {
   @IsNumber()
@@ -127,6 +126,6 @@ export class CreateScoreDto {
   scoreHistory: ScoreHistory[];
 
   user?: Partial<User>;
-  course?: Partial<Course>;
+  course?: Partial<CreateCourseDto>;
   lab?: Partial<Experiment>;
 }
