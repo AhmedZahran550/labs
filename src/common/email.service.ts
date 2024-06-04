@@ -7,7 +7,7 @@ type IEmailOptions = ISendMailOptions;
 @Injectable()
 export class EmailService {
   constructor(private readonly mailerService: MailerService) {}
-  async sendEmail(emailOptions: IEmailOptions) {
+  sendEmail(emailOptions: IEmailOptions) {
     return this.mailerService.sendMail({
       ...emailOptions,
     });

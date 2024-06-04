@@ -15,14 +15,19 @@ export class AppController {
   @Roles(Role.ADMIN)
   @Post('email/test')
   async testemail() {
-    await this.emailService.sendEmail({
-      from: 'operations@siminds.com',
-      to: 'mibrahim@arconme.com',
-      subject: 'Test Email',
-      template: 'test-email',
-      context: {
-        name: 'Mohamed',
-      },
-    })
+    try {
+      await this.emailService.sendEmail({
+        from: 'noreply@siminds.com',
+        to: 'mibrahim@arconme.com',
+        subject: 'Test Email',
+        template: 'test-email',
+        context: {
+          name: 'Mohamed',
+        },
+      })
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
   }
 }
