@@ -20,7 +20,7 @@ export class FirestoreService<T, R = T> {
   }
 
   async findAll(options?: APIOptions) {
-    const cacheEnabled = !!this.cacheManager && options.cache?.enabled;
+    const cacheEnabled = !!this.cacheManager && options?.cache?.enabled;
     if (cacheEnabled) {
       const cachedItems = await this.cacheManager.get(options?.cache?.key ?? this.collectionName);
       if (cachedItems) {
