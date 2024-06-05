@@ -49,4 +49,8 @@ export class CreateCustomerDto {
   disabled?: boolean;
 
   expireAt?: Date;
+
+  @IsOptional()
+  @IsString()
+  type?:string;
 }
