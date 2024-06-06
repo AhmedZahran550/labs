@@ -33,8 +33,10 @@ export class CustomersController {
 
   @Get()
   @Policies({ action: PolicyAction.Get, subject: Subject.customers })
-  findAll() {
-    return this.customersService.findAll();
+  async findAll() {
+
+    const customers = await this.customersService.findAll();
+    return customers?.filter((customer) => customer.type !== 'demo');
   }
 
   @Get(':id')
