@@ -207,6 +207,7 @@ export class LicensesService {
         maxConcurrentSessionsPerUser: 99,
         allowConcurrentLogin: true, // Assuming you have default allowConcurrentLogin
         user: { id: userId },
+        type: 'demo'
       });
 
       //Create the customerOptions

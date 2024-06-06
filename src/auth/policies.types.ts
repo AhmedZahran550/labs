@@ -2,9 +2,9 @@ import { InferSubjects, PureAbility } from '@casl/ability';
 import { User } from './entities/user.entity';
 
 export enum Subject {
-  experiment = 'experiment',
-  customer = 'customer',
-  user = 'user',
+  experiments = 'experiments',
+  customers = 'customers',
+  users = 'users',
   reports = 'reports',
   customerReports = 'customerReports',
 }

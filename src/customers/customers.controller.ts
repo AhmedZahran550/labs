@@ -15,25 +15,32 @@ import { CustomersService } from './customers.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { User } from '../auth/entities/user.entity';
+import { PolicyAction, Subject } from '../auth/policies.types';
+import { Policies } from '../auth/decorator/policies.decorator';
 // import { Policies } from 'src/auth/decorator/policies.decorator';
 // import { PolicyAction, Subject } from 'src/auth/policies.types';
 
 @Controller('customers')
-@Roles(Role.ADMIN)
+
 export class CustomersController {
   constructor(private readonly customersService: CustomersService) {}
 
   @Post()
+  @Roles(Role.ADMIN)
   create(@Body() createCustomerDto: CreateCustomerDto) {
     return this.customersService.create(createCustomerDto);
   }
 
   @Get()
-  findAll() {
-    return this.customersService.findAll();
+  @Policies({ action: PolicyAction.Get, subject: Subject.customers })
+  async findAll() {
+
+    const customers = await this.customersService.findAll();
+    return customers?.filter((customer) => customer.type !== 'demo');
   }
 
   @Get(':id')
+  @Roles(Role.ADMIN)
   // @Policies({ action: PolicyAction.Get, subject: Subject.customer })
   findOne(@Param('id') id: string) {
     return this.customersService.findOne(id);
@@ -63,6 +70,7 @@ export class CustomersController {
   }
 
   @Delete(':id')
+  @Roles(Role.ADMIN)
   remove(@Param('id') id: string) {
     return this.customersService.remove(id);
   }
