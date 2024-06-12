@@ -13,8 +13,16 @@ export class CoursesService extends FirestoreService<
     super(COURSES);
   }
 
- 
-
+  async update(id: string, updateDto: UpdateCourseDto) {
+    const updateData: any = { ...updateDto };
+    if (updateDto.endDate) {
+      updateData.endDate = this.toTimestamp(updateDto.endDate);
+    }
+    if (updateDto.startDate) {
+      updateData.startDate = this.toTimestamp(updateDto.startDate);
+    }
+    return this.collection.doc(id).update(updateData);
+  }
 
   mapper(doc: DocumentSnapshot) {
     const newDoc = super.mapper(doc) ; 
