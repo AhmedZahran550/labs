@@ -35,4 +35,19 @@ export class CourseLabsService {
 
     return obj;
   }
+
+  async extendLabsEndDate(courseId: string, startDate?: Date, endDate?: Date) {
+    const labsRef = this.getLabsCollection(courseId);
+    const snapshot = await labsRef.get();
+    snapshot.docs.forEach(async (doc) => {
+      const updateData: any = {};
+      if (startDate) {
+        updateData.startDate = startDate;
+      }
+      if (endDate) {
+        updateData.endDate = endDate;
+      }
+      await doc.ref.update(updateData);
+    });
+  }
 }
