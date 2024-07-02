@@ -24,6 +24,8 @@ export class LeaderboardsService extends BigQueryService {
       } else if (dto.level === LeaderboardLevel.COURSE) {
         filters.push({ field: 'courseId', value: dto.courseId });
       }
+      else if (dto.level === LeaderboardLevel.GLOBAL) {
+      }
 
       if (dto.mode) {
         filters.push({ field: 'mode', value: dto.mode });

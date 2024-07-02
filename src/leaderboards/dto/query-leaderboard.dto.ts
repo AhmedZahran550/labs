@@ -6,7 +6,8 @@ export enum LeaderboardLevel {
     COURSE='course',
     SCHOOL='school',
     COUNTRY='country',
-    REGION = 'region'
+    REGION = 'region',
+    GLOBAL = 'global'
 }
 
 export enum LeaderboardSortBy {
