@@ -8,6 +8,7 @@ import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { UserDto } from '../common/models/user.model';
 import { CoursesService } from './courses.service';
+import { defaultScoreResponse } from 'src/exercises/entities/default-score-response';
 
 @Controller('courses/:courseId/exercises')
 @Roles(Role.ADMIN)
@@ -71,7 +72,7 @@ export class ExercisesController {
   @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
   getScore(@Param('exerciseId') exerciseId: string, @Param('courseId') courseId: string) {
     if (courseId === 'test') {
-      return;
+      return defaultScoreResponse;
     }
     return this.exercisesService.getScore({ where: { id: exerciseId } });
   }
