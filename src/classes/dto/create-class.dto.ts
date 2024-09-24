@@ -1,29 +1,36 @@
 import { Transform, Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsObject, IsOptional, IsString, ValidateNested } from 'class-validator';
-
-export class CourseUser {
-  @IsString()
-  id: string;
-}
+import { ArrayMaxSize, IsArray, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { CreateClassAssignmentDto } from './create-class-assignment.dto'; // Adjust the import path as needed
 
 export class CreateClassDto {
-  @IsOptional()
   id: string;
 
   @IsString()
   name: string;
 
   @IsString()
-  @IsString()
   description: string;
 
-  @ValidateNested({ each: true })
-  @IsObject()
-  @Type(() => CourseUser)
-  user: CourseUser;
+  @IsNumber()
+  @IsOptional()
+  term: number;
+
+  @IsString()
+  @IsOptional()
+  code: string;
+
+  @IsNumber()
+  @IsOptional()
+  year: number;
 
   @IsArray()
-  @IsString({each:true})
+  @IsString({ each: true })
   @ArrayMaxSize(100)
-  students:string [];
+  students: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateClassAssignmentDto)
+  assignments?: CreateClassAssignmentDto[];
 }

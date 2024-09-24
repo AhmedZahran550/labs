@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
 import { AuthUser, Roles } from 'src/auth/decorator';
-import { User } from 'src/auth/entities/user.entity';
+import { UserDto } from 'src/common/models/user.model';
 import { Customer } from 'src/customers/entities/customer.entity';
 import { CreateLicenseDto } from './dto/create-license.dto';
 import { LicensesService } from './licenses.service';
@@ -36,19 +36,14 @@ export class UsersLicensesController {
     //This one creates the customer with default settings
     @Param('userId') userId: string,
     @Body() body: CreateLicenseDto,
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
   ) {
-    if (user.id !== userId) {
-      throw new UnauthorizedException('Access denied');
-    }
-
-    const createdLicense = await this.licensesService.createCustomerWithDefaults(user, body);
-
-    return createdLicense;
+    checkAccess(user, { userId });
+    return await this.licensesService.createCustomerWithDefaults(user, body);
   }
 
   @Post(':licenseId/renewal')
-  update(@Param('userId') userId: string, @Param('licenseId') licenseId: string, @AuthUser() user: User) {
+  update(@Param('userId') userId: string, @Param('licenseId') licenseId: string, @AuthUser() user: UserDto) {
     checkAccess(user, { userId });
     //Extends the expireAt time by one month
     return this.licensesService.extendExpireDate(licenseId);
@@ -60,7 +55,7 @@ export class UsersLicensesController {
     @Param('userId') userId: string,
     @Param('licenseId') licenseId: string,
     @Body() dto: UpdateLicenseDto,
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
   ) {
     checkAccess(user, { userId });
     return this.licensesService.update(licenseId, dto, {
@@ -88,18 +83,18 @@ export class UsersLicensesController {
   }
 
   @Get()
-  findAll(@Param('userId') userId: string, @Query() paging: PageDto, @AuthUser() user: User){
+  findAll(@Param('userId') userId: string, @Query() paging: PageDto, @AuthUser() user: UserDto) {
     checkAccess(user, { userId });
-    return this.licensesService.findAllLicense(user.id);
+    return this.licensesService.findAllLicense(user.id); //Removed Cache
   }
 
   @Get(':licenseId')
   async findOne(@Param('userId') userId: string, @Param('licenseId') licenseId: string): Promise<Customer> {
-    return this.licensesService.findOneLicense(userId, licenseId); //find one is done here and in service
+    return this.licensesService.findOneLicense(userId, licenseId); //Remove Cache
   }
 
   @Delete(':licenseId')
-  remove(@Param('userId') userId: string, @Param('licenseId') licenseId: string, @AuthUser() user: User){
+  remove(@Param('userId') userId: string, @Param('licenseId') licenseId: string, @AuthUser() user: UserDto) {
     checkAccess(user, { userId });
     return this.licensesService.removeLicense(user.id, licenseId);
   }

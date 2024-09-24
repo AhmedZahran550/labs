@@ -2,6 +2,9 @@ import { IsEnum, IsOptional, IsString, IsObject, ValidateNested, IsArray, IsEmai
 import { Type } from 'class-transformer';
 import { UserCustomer } from '../../auth/dto/create-user.dto';
 import { Timestamp } from 'src/firebase';
+import { Ticket } from 'src/database/entities/tickets.entity';
+import { User } from 'src/database/entities/user.entity';
+import { IdObject } from '../../common/models/IdObject.model';
 
 // Enum to represent different ticket types
 export enum TicketType {
@@ -47,19 +50,17 @@ export enum TicketPriority {
 export class TicketMessageDto {
   @IsString()
   content: string;
+  user: User; // User ID who changed the status or added the message
+  ticket: Ticket; // User ID who changed the status or added the message
 
-  user: TicketUserDto; // User ID who changed the status or added the message
-
-  timestamp: Timestamp;
 }
 
 export class CreateTicketDto {
-  @IsString()
   @IsOptional()
+  @IsString()
   id: string;
 
   @IsEnum(TicketType)
-  @IsString()
   type: TicketType;
 
   @IsString()
@@ -69,29 +70,20 @@ export class CreateTicketDto {
   subject: string;
 
   @IsOptional()
-  course?: {
-    id: string;
-  };
+  @ValidateNested({ each: true })
+  @Type(() => IdObject)
+  course?: IdObject;
 
   @IsOptional()
   attachment?: {
     url: string;
   };
 
-  user: TicketUserDto;
-
-  @IsEnum(TicketStatus)
-  @IsString()
   @IsOptional()
+  @IsEnum(TicketStatus)
   status: TicketStatus;
 
   @IsEnum(TicketPriority)
-  @IsString()
   priority: TicketPriority;
 
-  @IsArray()
-  @IsOptional()
-  @Type(() => TicketMessageDto)
-  @ValidateNested()
-  messages: TicketMessageDto[];
 }

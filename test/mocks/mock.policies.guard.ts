@@ -10,7 +10,7 @@ import {
   Subjects,
 } from 'src/auth/policies.types';
 import { mockUser } from './mock.auth.strategy';
-import { User } from 'src/auth/entities/user.entity';
+import { User } from 'src/common/models/user.model';
 
 @Injectable()
 export class MockPoliciesGuard implements CanActivate {

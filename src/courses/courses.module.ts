@@ -1,24 +1,39 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { CoursesService } from './courses.service';
 import { CoursesController } from './courses.controller';
-import { CourseGroupsController } from './courseGroups.controller';
-import { CourseGroupsService } from './courseGroups.service';
+import { CourseUsersController } from './courseUsers.controller';
+import { CourseUsersService } from './courseUsers.service';
 import { ExercisesModule } from 'src/exercises/exercises.module';
 import { ExercisesController } from './courseExercises.controller';
-import { CourseLabsService } from './courseLabs.service';
+import { CoursesLabsService } from './courseLabs.service';
 import { CourseLabPostQuizController } from './course-lab-post-quiz/course-lab-post-quiz.controller';
 import { CourseLabPostQuizService } from './course-lab-post-quiz/course-lab-post-quiz.service';
 import { ExperimentsModule } from '../experiments/experiments.module';
+import { CourseLabsController } from './courseLabs.controller';
+import { UsersModule } from 'src/users/users.module';
+import { UserCoursesController } from './user-courses.controller';
+import { CourseEnrollmentController } from './courseEnrollment.controller';
+import { CourseEnrollmentService } from './courseEnrollment.service';
+import { StudentCoursesController } from './student-course.controller';
+import { StudentCoursesService } from './student-course.service';
+import { CourseClassEnrollmentController } from './courseClassEnrollment.controller';
+import { CourseClassEnrollmentService } from './courseClassEnrollment.service';
+import { QuestionsModule } from 'src/questions/questions.module';
 
 @Module({
   controllers: [
     CoursesController,
     ExercisesController,
     CourseLabPostQuizController,
-    CourseGroupsController
+    CourseUsersController,
+    CourseLabsController,
+    UserCoursesController,
+    CourseEnrollmentController,
+    StudentCoursesController,
+    CourseClassEnrollmentController
   ],
-  providers: [CoursesService, CourseLabsService, CourseLabPostQuizService, CourseGroupsService],
-  exports: [CoursesService, CourseLabsService, CourseLabPostQuizService, CourseGroupsService],
-  imports: [forwardRef(() => ExercisesModule),forwardRef(() => ExperimentsModule)],
+  providers: [CoursesService, CoursesLabsService, CourseLabPostQuizService, CourseUsersService, CourseEnrollmentService, StudentCoursesService, CourseClassEnrollmentService],
+  exports: [CoursesService, CoursesLabsService, CourseLabPostQuizService, CourseUsersService, CourseEnrollmentService, StudentCoursesService, CourseClassEnrollmentService],
+  imports: [forwardRef(() => ExperimentsModule),UsersModule,QuestionsModule,forwardRef(() => ExercisesModule)],
 })
 export class CoursesModule {}

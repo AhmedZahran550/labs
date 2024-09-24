@@ -1,6 +1,6 @@
 import { FirestoreService } from '@common/firestore.service';
 import { Injectable } from '@nestjs/common';
-import { User } from 'src/auth/entities/user.entity';
+import { UserDto } from 'src/common/models/user.model';
 import { CreateDraftDto } from './dto/create-draft.dto';
 import { UpdateDraftDto } from './dto/update-draft.dto';
 
@@ -13,7 +13,7 @@ export class DraftsService extends FirestoreService<
   constructor() {
     super(DRAFTS);
   }
-  async updateStatus(id: string, draftDto: UpdateDraftDto, user: User) {
+  async updateStatus(id: string, draftDto: UpdateDraftDto, user: UserDto) {
     const currentDraft = await this.findOne(id);
     // if (currentDraft && currentDraft.status !== 'new') {
     //   throw new BadRequestException("status can't be changed");

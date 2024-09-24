@@ -1,5 +1,5 @@
 import { InferSubjects, PureAbility } from '@casl/ability';
-import { User } from './entities/user.entity';
+import { UserDto } from '../common/models/user.model';
 
 export enum Subject {
   experiments = 'experiments',
@@ -9,7 +9,7 @@ export enum Subject {
   customerReports = 'customerReports',
 }
 
-export type Subjects = InferSubjects<typeof User | Subject> | 'all';
+export type Subjects = InferSubjects<typeof UserDto | Subject> | 'all';
 export type AppAbility = PureAbility<[PolicyAction, Subjects]>;
 
 export interface Policy {

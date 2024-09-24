@@ -8,7 +8,7 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
-import { User } from 'src/auth/entities/user.entity';
+import { UserDto } from 'src/common/models/user.model';
 
 export class Duration {
   @IsNumber()
@@ -143,27 +143,32 @@ export class CreateExerciseDto {
   mode: string;
 
   @ValidateNested()
+  @IsOptional()
   @IsNotEmpty()
   @Type(() => ScientificThinking)
   scientificThinking: ScientificThinking;
 
   @ValidateNested()
+  @IsOptional()
   @IsNotEmpty()
   @Type(() => TechnicalSkills)
   technicalSkills: TechnicalSkills;
 
   @ValidateNested()
+  @IsOptional()
   @IsNotEmpty()
   @Type(() => ExcerciseItem)
   codingSkills: ExcerciseItem;
  
 
   @ValidateNested()
+  @IsOptional()
   @IsNotEmpty()
   @Type(() => Application)
   application: Application;
 
   @ValidateNested()
+  @IsOptional()
   @IsNotEmpty()
   @Type(() => DataAnalysis)
   dataAnalysis: DataAnalysis;
@@ -229,11 +234,11 @@ export class CreateExerciseDto {
   @Type(() => ExcerciseItem)
   equation: ExcerciseItem;
 
-  // @IsOptional()
-  // @Type(() => Extras)
+  @IsOptional()
+  @Type(() => Extras)
   extras?: Extras;
 
-  user: User;
+  user: UserDto;
 
   sessionId: string;
 }

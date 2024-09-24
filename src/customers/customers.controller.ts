@@ -6,80 +6,77 @@ import {
   Patch,
   Param,
   Delete,
+  Put,
   ForbiddenException,
+  UseInterceptors,
+  Query,
 } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
 import { AuthUser, Roles } from 'src/auth/decorator';
 import { IsNotEmptyPayload } from '@decorators/notEmpty.decorator';
-import { CustomersService } from './customers.service';
-import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
-import { User } from '../auth/entities/user.entity';
+import { PaginateQuery, Paginate } from 'nestjs-paginate';
+import { CreateCustomerDto, CustomerType } from './dto/create-customer.dto';
 import { PolicyAction, Subject } from '../auth/policies.types';
 import { Policies } from '../auth/decorator/policies.decorator';
-// import { Policies } from 'src/auth/decorator/policies.decorator';
-// import { PolicyAction, Subject } from 'src/auth/policies.types';
+import { UserDto } from 'src/common/models/user.model';
+import { Customer } from 'src/database/entities/customer.entity';
+import { CustomersService } from './customers.service';
+import { checkAccess } from '@common/auth-utils';
+import { Not } from 'typeorm';
+import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
 
+@Roles(Role.ADMIN)
 @Controller('customers')
-
 export class CustomersController {
-  constructor(private readonly customersService: CustomersService) {}
+  constructor(private readonly CustomersService: CustomersService) {}
 
   @Post()
-  @Roles(Role.ADMIN)
-  create(@Body() createCustomerDto: CreateCustomerDto) {
-    return this.customersService.create(createCustomerDto);
+  create(@Body() createCustomerDto: CreateCustomerDto, @AuthUser() user: UserDto) {
+    return this.CustomersService.create({ ...createCustomerDto, createdBy: user.id } as any);
+  }
+
+  @Put()
+  set(@Body() createCustomerDto: CreateCustomerDto, @AuthUser() user: UserDto) {
+    return this.CustomersService.set({ ...createCustomerDto, createdBy: user.id } as any);
   }
 
   @Get()
   @Policies({ action: PolicyAction.Get, subject: Subject.customers })
-  async findAll() {
-
-    const customers = await this.customersService.findAll();
-    return customers?.filter((customer) => customer.type !== 'demo');
+  findAll(@Paginate() query: PaginateQuery) {
+    return this.CustomersService.findAll({ ...query }); //Remove cache
   }
 
   @Get(':id')
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   // @Policies({ action: PolicyAction.Get, subject: Subject.customer })
-  findOne(@Param('id') id: string) {
-    return this.customersService.findOne(id);
+  findOne(@AuthUser() user: UserDto, @Param('id') id: string) {
+    !user.roles.includes(Role.ADMIN) && checkAccess(user, { customerId: id });
+    return this.CustomersService.findOne(id); //Remove cache
   }
 
   @Roles(Role.ADMIN, Role.LMS_ADMIN)
   @Patch(':id')
   @IsNotEmptyPayload()
-  update(
-    @AuthUser() user: User,
-    @Param('id') id: string,
-    @Body() updateCustomerDto: UpdateCustomerDto,
-  ) {
+  update(@AuthUser() user: UserDto, @Param('id') id: string, @Body() updateCustomerDto: UpdateCustomerDto) {
     if (user.roles.includes(Role.LMS_ADMIN)) {
-      this.checkAccess(user, id);
-      return this.customersService.updateCustomerOptions(
-        id,
-        updateCustomerDto,
-      );
+      checkAccess(user, { customerId: id });
+      return this.CustomersService.updateCustomerOptions(id, updateCustomerDto);
     }
     try {
-      const serializedDTO = JSON.parse(JSON.stringify(updateCustomerDto));
-      return this.customersService.update(id, serializedDTO);
+      return this.CustomersService.update(id, updateCustomerDto);
     } catch (error) {
-      throw error
+      throw error;
     }
   }
 
   @Delete(':id')
   @Roles(Role.ADMIN)
-  remove(@Param('id') id: string) {
-    return this.customersService.remove(id);
-  }
-
-  checkAccess(user: User, customerId?: string) {
-    if (user.customer.id !== customerId) {
-      throw new ForbiddenException('Access denied');
+  remove(@Param('id') id: string, @Query('forceDelete') forceDelete: string) {
+    if (!!forceDelete) {
+      return this.CustomersService.delete(id);
+    } else {
+      return this.CustomersService.softDelete(id);
     }
   }
-
-  // customer users
 }

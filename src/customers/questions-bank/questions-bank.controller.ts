@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { QuestionsBankService } from './questions-bank.service';
 import { PostQuizQuestion } from '../../experiments/entities/experiment.entity';
-import { User } from '../../auth/entities/user.entity';
+import { UserDto } from '../../common/models/user.model';
 import { AuthUser, Roles } from '../../auth/decorator';
 import { Role } from '../../auth/auth.model';
 import { PostQuizQuery } from './dto/postQuizQuery.dto';
@@ -26,18 +26,17 @@ export class QuestionsBankController {
   create(
     @Param('customerId') customerId: string,
     @Body() PostQuizQuestion: PostQuizQuestion,
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
   ) {
     this.checkAccess(customerId, user);
     return this.questionsBankService.create(customerId, {
       ...PostQuizQuestion,
-      user: { id: user.id },
     });
   }
 
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   @Get()
-  findAll(@AuthUser() user: User, @Param('customerId') customerId: string,@Query()query:PostQuizQuery) {
+  findAll(@AuthUser() user: UserDto, @Param('customerId') customerId: string,@Query()query:PostQuizQuery) {
     this.checkAccess(customerId, user);
     return this.questionsBankService.findAll(customerId,query);
   }
@@ -45,7 +44,7 @@ export class QuestionsBankController {
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   @Get(':id')
   findOne(
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
     @Param('id') id: string,
     @Param('customerId') customerId: string,
   ) {
@@ -56,7 +55,7 @@ export class QuestionsBankController {
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   @Patch(':id')
   update(
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
     @Param('id') id: string,
     @Param('customerId') customerId: string,
     @Body() updateQuestionsBankDto: PostQuizQuestion,
@@ -70,7 +69,7 @@ export class QuestionsBankController {
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
   @Delete(':id')
   remove(
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
     @Param('id') id: string, //LMS ADMIN can delete all questions of his teachers
     @Param('customerId') customerId: string,
   ) {
@@ -78,7 +77,7 @@ export class QuestionsBankController {
     return this.questionsBankService.remove(customerId, id);
   }
 
-  checkAccess(customerId: string, user: User) {
+  checkAccess(customerId: string, user: UserDto) {
     if (!user.roles.includes(Role.ADMIN) && customerId !== user?.customer?.id) {
       throw new ForbiddenException('Access denied');
     }

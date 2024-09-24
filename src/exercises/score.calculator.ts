@@ -2,6 +2,9 @@ import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
 import { differenceInMinutes } from 'date-fns';
 import { CourseLabDto } from '../courses/dto/create-CourseLab.dto';
+import { Course } from 'src/database/entities/course.entity';
+import { CourseLab } from 'src/database/entities/courseLab.entity';
+import { Exercise } from 'src/database/entities/exercise.entity';
 
 export interface Statistics {
   percentage: number;
@@ -71,10 +74,11 @@ export class ScoreCalculator {
   private TRANSFER_WEIGHT: number;
   private TOTAL_5Es_WEIGHT: number;
 
+  // TODO add the type CourseLabs to Lab after adding the required fields
   constructor(
-    private exercise: CreateExerciseDto,
-    private Lab: CourseLabDto,
-    private course?: CreateCourseDto,
+    private exercise: CreateExerciseDto|Exercise,
+    private Lab: any,
+    private course?: Course,
   ) {
     if (course?.weights) {
       !!course.weights.inputs &&
@@ -300,7 +304,13 @@ export class ScoreCalculator {
       const rightComponentsCount = components.length - wrongComponents;
       const componentsPercent = rightComponentsCount / components?.length;
 
-      const duration = 0;
+      const preQuizDuration = this.exercise.scientificThinking?.time
+        ? this.exercise.scientificThinking?.time?.end - this.exercise.scientificThinking?.time?.start
+        : 0;
+      const componentsDuration = this.exercise.technicalSkills?.time
+        ? this.exercise.technicalSkills?.time?.end - this.exercise.technicalSkills?.time?.start
+        : 0;
+      const duration = preQuizDuration + componentsDuration;
 
       const percentage = (0.5 * preQuizPerCent + 0.5 * componentsPercent) * 100;
       const marks =
@@ -711,11 +721,11 @@ export class ScoreCalculator {
           break;
         case duration <= estimatedTime * 1.6:
           TimePercentage =
-            100 - (this.course?.timeRef?.timeManagementDrops?.firstDrop ?? 60);
+            100 - (this.course?.timeRef?.timeManagementDrops?.secondDrop ?? 60);
           break;
         case duration <= estimatedTime * 1.9:
           TimePercentage =
-            100 - (this.course?.timeRef?.timeManagementDrops?.firstDrop ?? 80);
+            100 - (this.course?.timeRef?.timeManagementDrops?.thirdDrop ?? 80);
           break;
       }
       const marks = (TimePercentage / 100) * this.WEIGHTS.TIME_MANAGEMENT;
@@ -880,7 +890,6 @@ export class ScoreCalculator {
       timeDiscipline: this.timeDiscipline,
       timeManagement: this.timeManagement,
       totalScore: this.totalScore,
-      exercise: this.exercise,
     };
     !!this.inquiry && (score.inquiry = this.inquiry);
     !!this.plan && (score.plan = this.plan);

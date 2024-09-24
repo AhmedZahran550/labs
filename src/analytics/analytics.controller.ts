@@ -1,7 +1,7 @@
 import { Body, Controller, Headers, Post } from '@nestjs/common';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
-import { User } from '../auth/entities/user.entity';
+import { UserDto } from '../common/models/user.model';
 import { AnalyticsService } from './analytics.service';
 import {
   CreateAnalyticsDto,
@@ -16,7 +16,7 @@ export class AnalyticsController {
   @Post()
   create(
     @Body() createAnalyticsDto: CreateAnalyticsDto,
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
     @Headers('sessionId') sessionId: string,
   ) {
     createAnalyticsDto.userId = (user as any).uid;
@@ -27,7 +27,7 @@ export class AnalyticsController {
   @Post('/batch')
   createBatch(
     @Body() createAnalyticsDtoList: CreateAnalyticsDtoList,
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
     @Headers('sessionId') sessionId: string,
   ) {
     try {
@@ -44,7 +44,7 @@ export class AnalyticsController {
 
   private addMetadata(
     createAnalyticsDto: CreateAnalyticsDto,
-    user: User,
+    user: UserDto,
     sessionId: string,
   ) {
     createAnalyticsDto.userId = (user as any).uid;

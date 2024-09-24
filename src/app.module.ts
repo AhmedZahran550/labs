@@ -26,7 +26,6 @@ import { DraftsModule } from './drafts/drafts.module';
 import { FeedbacksModule } from './feedbacks/feedbacks.module';
 import { QueriesModule } from './queries/queries.module';
 import { ReportsModule } from './reports/reports.module';
-import { ScoresModule } from './scores/scores.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { cacheAsyncOptions } from './common/cacheManager';
 import { KitsModule } from './kits/kits.module';
@@ -39,12 +38,25 @@ import { LeaderboardsModule } from './leaderboards/leaderboards.module';
 import { DatabaseModule } from './database/database.module';
 import { JwtModule } from '@nestjs/jwt';
 import { join } from 'path';
+import { QuestionsModule } from './questions/questions.module';
+import databaseConfig from './config/database.config';
 
+const envFilePath = [
+  `${process.cwd()}/src/config/env/${
+    process.env.NODE_ENV ?? 'development'
+  }.env`,
+];
 @Module({
   controllers: [AppController],
   imports: [
 
-    ConfigModule.forRoot(),
+    ConfigModule.forRoot({
+      // envFilePath,
+      isGlobal: true,
+      cache: true,
+      expandVariables: true,
+      load: [ databaseConfig ],
+    }),
     JwtModule.register({
       global: true,
       secret: process.env.JWT_SECRET,
@@ -75,7 +87,6 @@ import { join } from 'path';
         },
       },
     }),
-    ScoresModule,
     ReportsModule,
     QueriesModule,
     ComponentsModule,
@@ -88,6 +99,7 @@ import { join } from 'path';
     LicensesModule,
     ClassesModule,
     LeaderboardsModule,
+    QuestionsModule,
   ],
   providers: [
     {

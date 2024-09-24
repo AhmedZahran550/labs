@@ -1,7 +1,8 @@
 # compiled output
 /dist
 /node_modules
-/docker-compose.yml
+docker-compose.yml
+
 # Logs
 logs
 *.log

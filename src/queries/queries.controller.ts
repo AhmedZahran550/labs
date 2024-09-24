@@ -8,10 +8,12 @@ import {
   Post,
 } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
-import { Roles } from 'src/auth/decorator';
+import { AuthUser, Roles } from 'src/auth/decorator';
 import { CreateQueryDto } from './dto/create-query.dto';
 import { UpdateQueryDto } from './dto/update-query.dto';
 import { QueriesService } from './queries.service';
+import { Paginate, PaginateQuery } from 'nestjs-paginate';
+import { UserDto } from '@common/models/user.model';
 
 @Controller('queries')
 @Roles(Role.ADMIN)
@@ -19,13 +21,13 @@ export class QueriesController {
   constructor(private readonly queriesService: QueriesService) {}
 
   @Post()
-  create(@Body() createQueryDto: CreateQueryDto) {
-    return this.queriesService.create(createQueryDto);
+  create(@Body() createQueryDto: CreateQueryDto ,@AuthUser()user:UserDto) {
+    return this.queriesService.create({...createQueryDto,createdBy:user.id} as any );
   }
 
   @Get()
-  findAll() {
-    return this.queriesService.findAll();
+  findAll(@Paginate() query: PaginateQuery) {
+    return this.queriesService.findAll(query);
   }
 
   @Get(':id')
@@ -40,6 +42,6 @@ export class QueriesController {
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.queriesService.remove(id);
+    return this.queriesService.delete(id);
   }
 }

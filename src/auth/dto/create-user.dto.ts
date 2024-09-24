@@ -1,8 +1,9 @@
 import appConstants from '@common/constants';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsDate,
   IsEmail,
   IsEnum,
   IsNumber,
@@ -22,7 +23,7 @@ export enum Gender {
   female = 'female',
 }
 
-class UserPolicy implements Policy {
+export class UserPolicy implements Policy {
   @IsString()
   @IsEnum(Subject, { each: true })
   subject: Subject;
@@ -103,6 +104,15 @@ export class CreateUserDto {
   @IsOptional()
   @IsNumber()
   expireAt: number;
+
+  @Transform(({ value }) => new Date(value))
+  @IsOptional()
+  @IsDate()
+  birthDate: Date;
+
+  @IsOptional()
+  @IsString()
+  grade: string;
 
   @ValidateIf(o => o.roles?.includes === Role.RESELLER)
   @IsNumber()

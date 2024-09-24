@@ -6,6 +6,7 @@ import { QueriesService } from 'src/queries/queries.service';
 import { CreateQueryDto } from '../queries/dto/create-query.dto';
 import { CreateReportDto } from './dto/create-report.dto';
 import { UpdateReportDto } from './dto/update-report.dto';
+import { QueryEntity } from 'src/database/entities/query.entity';
 
 type QueryFilter = {
   path: string;
@@ -38,7 +39,7 @@ export class ReportsService extends FirestoreService<
     }
   }
 
-  buildQuery(query: CreateQueryDto, options: APIOptions) {
+  buildQuery(query: QueryEntity, options: APIOptions) {
     const customerId = options.filters?.find((f) => f.field === 'customerId');
     let newQuery =
       customerId?.value !== 'all'

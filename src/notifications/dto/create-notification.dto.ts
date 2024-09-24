@@ -1,6 +1,7 @@
 import { IsBoolean, IsEnum, IsObject, IsOptional, IsString } from 'class-validator';
-import { User } from '../../auth/entities/user.entity';
+import { UserDto } from '../../common/models/user.model';
 import { UserCustomer } from 'src/auth/dto/create-user.dto';
+import { NotificationType } from 'src/database/entities/notification.entity';
 
 export enum NotificationStatus {
   OPENED = 'opened',
@@ -8,8 +9,7 @@ export enum NotificationStatus {
   // Add other statuses as needed
 }
 export class CreateNotificationDto {
-  @IsString()
-  @IsOptional()
+
   id?: string;
 
   @IsString()
@@ -30,9 +30,10 @@ export class CreateNotificationDto {
 
   @IsObject()
   @IsOptional()
-  user?: Partial<User>;
+  user?: Partial<UserDto>;
 
-  @IsObject()
-  @IsOptional()
-  customer?: UserCustomer;
+  @IsEnum(NotificationType)
+  @IsString()
+  type?: NotificationType; // Default value is set to `false`
+
 }

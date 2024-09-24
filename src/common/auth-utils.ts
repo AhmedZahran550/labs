@@ -1,11 +1,11 @@
 import { UnauthorizedException } from '@nestjs/common';
-import { User } from 'src/auth/entities/user.entity';
+import { UserDto } from 'src/common/models/user.model';
 
 type AccessOptions = {
   userId?: string;
   customerId?: string;
 };
-function checkAccess(user: User, data: AccessOptions) {
+function checkAccess(user: UserDto, data: AccessOptions) {
   if (data.userId && user.id !== data.userId) {
     throw new UnauthorizedException('Access denied');
   }

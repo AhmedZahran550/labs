@@ -1,16 +1,23 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { CreateComponentDto } from './dto/create-component.dto';
 import { UpdateComponentDto } from './dto/update-component.dto';
 import { FirestoreService } from '@common/firestore.service';
+import { Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DBService } from 'src/database/db.service';
+import { Component } from 'src/database/entities/component.entity';
+import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 
 const COMPONENTS = 'components';
 
 @Injectable()
-export class ComponentsService extends FirestoreService<
-  CreateComponentDto,
-  UpdateComponentDto
-> {
-  constructor() {
-    super(COMPONENTS);
+export class ComponentsService extends DBService<Component, CreateComponentDto,
+UpdateComponentDto> {
+  constructor(
+    @InjectRepository(Component)
+    private componentRepository: Repository<Component>,
+    @Inject(CACHE_MANAGER)cacheManger:CacheStore
+  ) {
+    super(componentRepository,{}as any ,cacheManger);
   }
 }

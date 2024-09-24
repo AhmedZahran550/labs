@@ -1,7 +1,7 @@
 import { APIOptions } from '@common/api.options';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
-import { Roles } from 'src/auth/decorator';
+import { AuthUser, Roles } from 'src/auth/decorator';
 import { Policies } from '../auth/decorator/policies.decorator';
 import { PolicyAction, Subject } from '../auth/policies.types';
 import { ReportsService } from './reports.service';

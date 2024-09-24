@@ -1,15 +1,15 @@
 import { AbilityBuilder, AbilityClass, ExtractSubjectType, PureAbility } from '@casl/ability';
 import { Injectable } from '@nestjs/common';
-import { User } from 'src/auth/entities/user.entity';
+import { UserDto } from 'src/common/models/user.model';
 import { AppAbility, PolicyAction, Subject, Subjects } from './policies.types';
 import { Role } from './auth.model';
 
 @Injectable()
 export class CaslAbilityFactory {
-  createForUser(user: User, params?: any) {
-    const { can, cannot, build } = new AbilityBuilder<PureAbility<[PolicyAction, Subjects]>>(
-      PureAbility as AbilityClass<AppAbility>,
-    );
+  createForUser(user: UserDto, params?: any) {
+    const { can, cannot, build } = new AbilityBuilder<
+      PureAbility<[PolicyAction, Subjects]>
+    >(PureAbility as AbilityClass<AppAbility>);
 
     if (user?.roles?.includes(Role.ADMIN)) {
       can(PolicyAction.Manage, 'all');
