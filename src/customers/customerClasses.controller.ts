@@ -24,7 +24,11 @@ export class CustomerClassesController {
   @Patch(':classId')
   async update(@Param('classId') classId: string, @Body() updateClassDto: UpdateClassDto, @AuthUser() user: UserDto) {
     const existingClass = await this.classesService.findOne(classId, {});
-    checkAccess(user, { userId: existingClass.createdBy });
+
+    // If the user is an LMS_ADMIN, they can delete without restrictions
+    if (!user.roles.includes(Role.LMS_ADMIN)) {
+      checkAccess(user, { userId: existingClass.createdBy });
+    }
     return this.classesService.update(classId, { ...updateClassDto });
   }
 
