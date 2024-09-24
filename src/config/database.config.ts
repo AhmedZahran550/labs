@@ -15,6 +15,5 @@ export default registerAs('database', (): TypeOrmModuleOptions => {
     logging: process.env.DB_LOGGING ? Boolean(process.env.DB_LOGGING) : false,
     entities: [`${__dirname}/../database/entities/*.entity{.ts,.js}`],
   };
-  console.log(JSON.stringify(dbConfig));
   return dbConfig;
 });
