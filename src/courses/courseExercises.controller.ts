@@ -13,7 +13,7 @@ import { defaultScoreResponse } from 'src/exercises/entities/default-score-respo
 @Controller('courses/:courseId/exercises')
 @Roles(Role.ADMIN)
 export class ExercisesController {
-  constructor(private readonly exercisesService: ExercisesService) {}
+  constructor(private readonly exercisesService: ExercisesService) { }
 
   // @Get(':exerciseId')
   // @UseNotFoundInterceptor()
@@ -45,7 +45,7 @@ export class ExercisesController {
     @AnyValidBody() createExerciseDto: CreateExerciseDto,
     @AuthUser() user: UserDto,
   ) {
-    //createExerciseDto.courseId = courseId;
+    createExerciseDto.courseId = courseId;
     if (courseId === 'test') {
       return;
     }

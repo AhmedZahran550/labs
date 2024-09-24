@@ -42,7 +42,7 @@ export class Ticket extends BaseEntity {
   @Column()
   subject: string;
 
-  @ManyToOne(() => Course, (course) => course.tickets, { nullable: true, eager: true })
+  @ManyToOne(() => Course, (course) => course.tickets, { nullable: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'course_id' })
   course?: Course;
 
@@ -51,7 +51,7 @@ export class Ticket extends BaseEntity {
     url: string;
   };
 
-  @ManyToOne(() => User, { eager: true })
+  @ManyToOne(() => User, { eager: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user: User;
 
