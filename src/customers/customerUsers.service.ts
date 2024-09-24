@@ -3,53 +3,63 @@ import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { UsersService } from 'src/users/users.service';
 import { firestore } from '../firebase';
-import { User } from 'src/auth/entities/user.entity';
+import { UserDto } from 'src/common/models/user.model';
 import { paginateFirestore } from '../common/paging/firebase.paging';
 import { PageDto } from '../common/paging/page.dto';
+import { PaginateQuery } from 'nestjs-paginate';
+import { FindOneEntityOptions, QueryOptions } from 'src/database/query-options';
+import { User } from 'src/database/entities/user.entity';
 
-const USERS = 'users';
 @Injectable()
 export class CustomerUsersService {
   constructor(private readonly usersService: UsersService) {}
 
-  collection = firestore.collection(USERS);
-
-  async findAll(customerId: string, paging?: PageDto) {
+  async findAll(customerId: string, query: QueryOptions<User>) {
     try {
-      const query = this.collection.where('customer.id', '==', customerId);
-      const res = await paginateFirestore<User>(
-        query,
-        paging,
-        this.usersService.mapper,
-      );
-      return res;
+      return this.usersService.findAll({...query, where:{customer:{id:customerId} }});
     } catch (error) {
       console.error(error);
       throw error;
     }
   }
 
-  async findById(customerId: string, userId: string) {
+  async findById(customerId: string, userId: string,options?:FindOneEntityOptions<User>) {
     try {
-      const userDoc = await this.collection.doc(userId).get();
-      if (userDoc.exists && customerId !== userDoc.data().customer.id) {
+      const user = this.usersService.findOneBy({
+        ...options,
+        relations: ['customer'],
+        select: {
+          customer: {
+            id: true,
+          },
+        },
+        where: {
+          id: userId,
+          customer: {
+            id: customerId,
+          },
+        },
+      });
+      if (!user) {
         throw new ForbiddenException('access denied');
       }
-      return this.usersService.mapper(userDoc);
+      return user;
     } catch (error) {
       console.error(error);
     }
   }
 
   async set(createUserDto: CreateUserDto) {
-    return this.usersService.create(new User({ ...createUserDto }));
+    return this.usersService.createUser(createUserDto);
   }
 
   async update(id: string, updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id, new User({ ...updateUserDto }));
+    return this.usersService.update(id,{ ...updateUserDto });
   }
 
   async remove(id: string) {
-    return this.usersService.remove(id);
+    return this.usersService.deleteAccount(id);
   }
+
+ 
 }

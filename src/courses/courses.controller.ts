@@ -1,27 +1,31 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { Role } from 'src/auth/auth.model';
-import { Roles } from 'src/auth/decorator';
+import { AuthUser, Roles } from 'src/auth/decorator';
+import { UserDto } from 'src/common/models/user.model';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
-import { CourseLabsService } from './courseLabs.service';
+import { CoursesLabsService } from './courseLabs.service';
+import { ExercisesService } from 'src/exercises/exercises.service';
 
 @Controller('courses')
 @Roles(Role.ADMIN)
 export class CoursesController {
   constructor(
     private readonly coursesService: CoursesService,
-    private readonly courseLabsService: CourseLabsService,
+    private readonly courseLabsService: CoursesLabsService,
+    private readonly ExerciseService: ExercisesService,
   ) {}
 
   @Post()
-  create(@Body() createCourseDto: CreateCourseDto) {
-    return this.coursesService.create(createCourseDto);
+  create(@Body() createCourseDto: CreateCourseDto, @AuthUser() user: UserDto) {
+    return this.coursesService.create({ ...createCourseDto, createdBy: user.id } as any);
   }
 
   @Get()
-  findAll() {
-    return this.coursesService.findAll();
+  findAll(@Paginate() query: PaginateQuery) {
+    return this.coursesService.findAll(query);
   }
 
   @Get(':id')
@@ -36,7 +40,51 @@ export class CoursesController {
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.coursesService.remove(id);
+    return this.coursesService.delete(id);
+  }
+
+  @Roles(Role.ADMIN, Role.INSTRUCTOR)
+  @Get(':id/scores')
+  getUniqueScores(@Param('id') id: string, @Paginate() query: PaginateQuery) {
+    return this.ExerciseService.getUniqueScoresPage(query, { studentCourse: { course: { id } } });
+  }
+
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
+  @Get(':id/exercises')
+  async getExercisesForLabAndUser(
+    @Param('id') courseId: string,
+    @Query('labId') labId: string,
+    @Query('userId') userId: string,
+    @Paginate() query: PaginateQuery,
+  ) {
+    // Construct the where clause
+    const where = {
+      studentCourse: {
+        course: { id: courseId },
+        user: { id: userId },
+      },
+      courseLab: {
+        lab: { id: labId },
+      },
+    };
+
+    // Call getAllScoresPage directly
+    return this.ExerciseService.getAllScoresPage({ ...query, where });
+  }
+
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
+  @Delete(':id/scores/reset')
+  async resetScore(
+    @Param('id') courseId: string,
+    @Query('userId') userId: string,
+    @Query('labId') labId: string,
+    @AuthUser() user: UserDto,
+  ) {
+    const course = await this.coursesService.findOne(courseId);
+    if (user.roles.includes(Role.INSTRUCTOR) && course.createdBy !== user.id) {
+      throw new ForbiddenException('You do not have permission to reset this score');
+    }
+    return this.ExerciseService.resetScore(courseId, userId, labId);
   }
 
   @Patch(':courseId/extend-labs-enddate')

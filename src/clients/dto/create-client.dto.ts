@@ -30,4 +30,9 @@ export class CreateClientDto {
   @IsObject()
   @Type(() => Installer)
   installer: Installer;
+
+  
+  id ?: string ;
+
 }
+

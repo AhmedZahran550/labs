@@ -1,19 +1,35 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsDate, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsBoolean, IsDate, IsEnum, IsNumber, IsOptional, IsString, Max, Min, ValidateNested } from 'class-validator';
 import { Experiment } from 'src/experiments/entities/experiment.entity';
 
 export class CreateUserDto {
   @IsString()
   id: string;
 }
+export enum CustomerType {
+  Demo = 'demo',
+}
 export class CreateCustomerDto {
+  @IsString()
+  @IsOptional()
   id: string;
+
   @IsString()
   name: string;
+
+  @ValidateNested()
+  @Type(() => Experiment)
   experiment: Partial<Experiment>;
+
+  @IsOptional()
   @IsString()
   vCode: string;
+
+  @IsOptional()
+  @IsString()
+  requestedBy: string;
+
   @ValidateNested({ each: true })
   @Type(() => PartialType(Experiment))
   experimentOptions?: Partial<Experiment>;
@@ -26,19 +42,33 @@ export class CreateCustomerDto {
   @IsOptional()
   usersIds: string[];
   @IsNumber()
-  maxConcurrentUsers: number;
+  maxConcurrentUsers: number = 0; // Default value of 0
+
   @IsNumber()
-  maxUsers: number;
+  maxUsers: number = 0; // Default value of 0
+
   @IsNumber()
-  maxConcurrentSessionsPerUser: number;
+  @Min(1)
+  @Max(4)
+  numberOfTerms: number = 2; // Default value of 2
+
+  @IsNumber()
+  maxConcurrentSessionsPerUser: number = 0; // Default value of 0
+
   @IsBoolean()
   allowConcurrentLogin: boolean = false;
+
   @IsString()
   country: string;
-  email: string;
-  phoneNumber: string;
 
-  // Define the user object with the id property
+  @IsOptional()
+  @IsString()
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  phoneNumber?: string;
+
   @IsOptional()
   @ValidateNested()
   @Type(() => CreateUserDto)
@@ -48,9 +78,12 @@ export class CreateCustomerDto {
   @IsBoolean()
   disabled?: boolean;
 
+  @IsOptional()
+  @IsDate()
   expireAt?: Date;
 
-  @IsOptional()
   @IsString()
-  type?:string;
+  @IsOptional()
+  @IsEnum(CustomerType, { each: true })
+  type?: CustomerType;
 }

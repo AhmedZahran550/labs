@@ -1,24 +1,22 @@
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { BadRequestException, Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/common';
-import { Cache } from 'cache-manager';
-import { DocumentSnapshot } from 'firebase-admin/firestore';
-import { User } from 'src/auth/entities/user.entity';
-import { CoursesService } from 'src/courses/courses.service';
-import { CustomersService } from 'src/customers/customers.service';
-import { v4 as uuid } from 'uuid';
-import { ApiUtil } from '../common/apiUtil';
-import { mapError } from '../common/firebaseErrors';
-import { firestore } from '../firebase';
-import { ApiOptionsDto } from './dto/api-options.dto';
+import { DBService } from 'src/database/db.service';
+import { Injectable, BadRequestException, Inject, forwardRef } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
 import { CreateExperimentDto } from './dto/create-experiment.dto';
-import { UpdateExperimentDto } from './dto/update-experiment.dto';
+import { Lab } from '../database/entities/lab.entity';
+import { QueryOptions, Page } from 'src/database/query-options';
 import { Experiment } from './entities/experiment.entity';
+import { CreateScoreDto } from 'src/exercises/dto/create-score.dto';
+import { ApiOptionsDto } from './dto/api-options.dto';
+import { UserDto } from '@common/models/user.model';
+import { CoursesService } from 'src/courses/courses.service';
+import { CoursesLabsService } from 'src/courses/courseLabs.service';
+import { CustomersService } from 'src/customers/customers.service';
+import { ApiUtil } from '@common/apiUtil';
+import { v4 as uuid } from 'uuid';
 import { ExperimentMerger } from './experiment.merger';
-import { CourseLabsService } from './../courses/courseLabs.service';
-import { CourseLabDto } from './../courses/dto/create-CourseLab.dto';
-import { ScoresService } from '../scores/scores.service';
-import { CreateScoreDto } from './../scores/dto/create-score.dto';
-
+import { ExercisesService } from 'src/exercises/exercises.service';
+import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 export interface VariableItem {
   id: string;
   name: string;
@@ -48,93 +46,81 @@ const capacitors: Capacitor[] = [
   { id: '33', name: '33', value: 33 },
 ];
 
-const EXPERIEMENTS = 'experiments';
-const EXPERIMENTS_CACHE_KEY = 'experiments';
 @Injectable()
-export class ExperimentsService {
-  collection = firestore.collection(EXPERIEMENTS);
-
+export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
   constructor(
+    @InjectRepository(Lab)
+    private LabRepository: Repository<Lab>,
     @Inject(forwardRef(() => CoursesService))
     private readonly coursesService: CoursesService,
-    private readonly courseLabsService: CourseLabsService,
+    @Inject(forwardRef(() => CoursesLabsService))
+    private readonly courseLabsService: CoursesLabsService,
     private readonly customersService: CustomersService,
-    private readonly scoresService: ScoresService,
-    @Inject(CACHE_MANAGER) private cacheManager: Cache,
-  ) {}
-
-  async set(id: string, createExperimentDto: CreateExperimentDto) {
+    private readonly exerciseService: ExercisesService,
+    @Inject(CACHE_MANAGER)cacheManger:CacheStore
+  ) {
+    super(LabRepository,{}as any , cacheManger);
+  }
+  async setExperiment(id: string, createExperimentDto: CreateExperimentDto) {
     if (createExperimentDto.key !== id) {
       throw new BadRequestException('Invalid key');
     }
-    createExperimentDto.id = id;
     createExperimentDto.key = id;
-    createExperimentDto.code = id;
-    await this.collection.doc(id).set({ ...createExperimentDto });
+    await this.set({ ...createExperimentDto, id });
   }
 
-  async findAll() {
-    const exps = await this.cacheManager.get<Experiment[]>(EXPERIMENTS_CACHE_KEY);
-    if (exps) {
-      return exps;
-    }
-    const snapshot = await this.collection.get();
-    if (!snapshot.empty) {
-      const newExps = snapshot.docs.map((d) => ({
-        ...d.data(),
-        id: d.id,
-      }));
-      await this.cacheManager.set(EXPERIMENTS_CACHE_KEY, newExps);
-      return newExps as Experiment[];
-    }
-    return [];
+  mapContent(data: Lab) {
+    const experiment = { ...data, ...data.content };
+    delete experiment.content;
+    return experiment as any;
   }
 
-  async findOne(id: string, options?: ApiOptionsDto, user?: User) {
+  async findAll(options: QueryOptions<Lab>): Promise<Page<Lab>> {
+    const labs = await super.findAll(options);
+    const data = labs.data.map((lab) => this.mapContent(lab));
+    return { ...labs, data };
+  }
+
+  async findOneEx(id: string, options?: ApiOptionsDto, user?: UserDto) {
     try {
-      const expDoc = await this.collection.doc(id).get();
-      if (expDoc.exists) {
-        const [lab, score] = options.courseId
-          ? await Promise.all([
-              await this.courseLabsService.findOne(options?.courseId, id),
-              await this.scoresService.findOne(`${id}:${options?.courseId}:${user?.id}`),
-            ])
-          : [];
-
-        const exp = this.mapper(expDoc, lab);
+      const expDoc = this.mapContent(await super.findOne(id));
+      if (expDoc) {
+        const courseLab =
+          options.courseId &&
+          (await this.courseLabsService.findOneBy({
+            where: { lab: { id }, course: { id: options.courseId } },
+            relations: ['lab'],
+          }));
+        const scores =
+          courseLab &&
+          (await this.exerciseService.getAllScores({
+            courseLab: { id: courseLab.id },
+            studentCourse: { course: { id: options.courseId }, user: { id: user.id } },
+          }));
+        const exp = this.mapper(expDoc, courseLab);
         let updatedExp = await this.updateExpWithCustOptions(exp, user);
-        updatedExp = await this.updateExpWithCourseOptions(updatedExp, options.courseId, score);
-
+        updatedExp = await this.updateExpWithCourseOptions(updatedExp, options.courseId, scores);
         if (options?.fields) {
           updatedExp = ApiUtil.filterFields<Experiment>(updatedExp, options?.fields) as Experiment;
         }
         return updatedExp;
       }
+      return expDoc;
     } catch (error) {
       throw error;
     }
   }
 
-  async update(id: string, updateExperimentDto: UpdateExperimentDto) {
-    try {
-      return await this.collection.doc(id).update({ ...updateExperimentDto });
-    } catch (error) {
-      if (error.code === 5) {
-        throw new NotFoundException('Resource not found');
-      }
-      throw error;
-    }
-  }
-
-  async remove(id: string) {
-    try {
-      await this.collection.doc(id).delete({
-        exists: true,
-      });
-    } catch (error) {
-      mapError(error);
-    }
-  }
+  // async update(id: string, updateExperimentDto: UpdateExperimentDto) {
+  //   try {
+  //     return await this.collection.doc(id).update({ ...updateExperimentDto });
+  //   } catch (error) {
+  //     if (error.code === 5) {
+  //       throw new NotFoundException('Resource not found');
+  //     }
+  //     throw error;
+  //   }
+  // }
 
   private getResistors(exp: Experiment) {
     let newResistors;
@@ -164,31 +150,27 @@ export class ExperimentsService {
     }
     return newCapacitors;
   }
-
-  private mapper(doc: DocumentSnapshot, lab?: CourseLabDto) {
-    const exp = doc.data() as Experiment;
+  // TODO add the fields to the CourseLabs Entity
+  private mapper(exp: Experiment, lab?: any) {
     if (lab?.timeRef) {
       exp.timeRef = lab.timeRef;
     }
-    // Check if programming options are provided in the lab
-    if (lab?.programming) {
+    // Update programming based on the new programmingType logic
+    if (lab?.programmingType) {
       labProgrammingOverridden = true;
-      // If programming is disabled in the lab, disable it in the experiment
-      if (!lab.programming.enabled) {
-        exp.programming = { enabled: false };
+      if (lab.programmingType === 'none') {
+        exp.programming = { ...exp.programming, enabled: false };
       } else {
-        // If programming is enabled, update the type if provided
-        if (lab.programming.type) {
-          exp.programming = {
-            ...exp.programming,
-            type: lab.programming.type,
-          };
-        }
-        // Ensure programming is marked as enabled
-        exp.programming.enabled = true;
+        exp.programming = {
+          ...exp.programming,
+          enabled: true,
+          type: lab.programmingType,
+        };
       }
+    } else {
+      labProgrammingOverridden = false;
     }
-    else{labProgrammingOverridden = false;}
+
     if (lab?.inputValidation) {
       exp.inputValidation = lab.inputValidation;
     }
@@ -203,7 +185,6 @@ export class ExperimentsService {
       }
       exp.metadata = metadata;
     }
-    exp.id = doc.id;
     exp.resistors = this.getResistors(exp);
     exp.capacitors = this.getCapacitors(exp);
 
@@ -296,7 +277,7 @@ export class ExperimentsService {
     return newText;
   }
 
-  private async updateExpWithCustOptions(exp: Experiment, user: User) {
+  private async updateExpWithCustOptions(exp: Experiment, user: UserDto) {
     const custId = user.customer?.id;
     try {
       let updatedExp = { ...exp };
@@ -308,11 +289,9 @@ export class ExperimentsService {
         //experimentOptions if only we get to decide which avatars to use
         updatedExp.avatars = customer.experimentOptions.avatars;
       }
-      if (customer?.experiment) {
-        updatedExp = {
-          ...exp,
-          ...customer.experiment,
-        };
+      if (customer?.experimentOptions?.leaderboard) {
+        //experimentOptions if only we get to decide which leaderboard options to use
+        updatedExp.leaderboard = customer.experimentOptions.leaderboard;
       }
       if (customer.experimentOptions?.accessibility) {
         const acc = customer.experimentOptions?.accessibility;
@@ -331,14 +310,14 @@ export class ExperimentsService {
     }
   }
 
-  private async updateExpWithCourseOptions(exp: Experiment, courseId: string, score: CreateScoreDto) {
+  private async updateExpWithCourseOptions(exp: Experiment, courseId: string, scores: CreateScoreDto[]) {
     if (!courseId) {
       return exp;
     }
 
     try {
       const course = await this.coursesService.findOne(courseId);
-      const expMerger = new ExperimentMerger(exp, score);
+      const expMerger = new ExperimentMerger(exp, scores);
       const updatedExp = expMerger.course(course).build();
       return updatedExp;
     } catch (error) {

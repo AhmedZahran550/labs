@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { Role } from 'src/auth/auth.model';
 import { AuthUser, Roles } from 'src/auth/decorator';
-import { User } from 'src/auth/entities/user.entity';
+import { UserDto } from 'src/common/models/user.model';
 import { DraftsService } from './drafts.service';
 import { CreateDraftDto } from './dto/create-draft.dto';
 import { UpdateDraftDto } from './dto/update-draft.dto';
@@ -49,7 +49,7 @@ export class DraftsController {
   updateStatus(
     @Param('id') id: string,
     @Body() updateDraftDto: UpdateDraftDto,
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
   ) {
     return this.draftsService.updateStatus(id, updateDraftDto, user);
   }

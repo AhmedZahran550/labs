@@ -1,16 +1,51 @@
-import { FirestoreService } from '@common/firestore.service';
-import { CreateCustomerDto, CreateUserDto } from './dto/create-customer.dto';
+import { Injectable, BadRequestException, NotFoundException, Inject, forwardRef } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { FilterOperator } from 'nestjs-paginate';
+import { DBService } from 'src/database/db.service';
+import { DeepPartial, FindManyOptions, FindOptions, FindOptionsWhere, In, Repository } from 'typeorm';
+import { Customer } from 'src/database/entities/customer.entity';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
-import { Injectable, Inject } from '@nestjs/common';
+import { handleError } from 'src/database/db.errors';
+import { CreateCustomerDto } from './dto/create-customer.dto';
+import { ExperimentService } from 'src/experiments/experiments.service';
+import { QueryOptions } from 'src/database/query-options';
+import { AddLabsDto } from './dto/add-customer-labs.dto';
+import { Lab } from 'src/database/entities/lab.entity';
 import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
-import { Customer } from './entities/customer.entity';
-import { DocumentData, DocumentSnapshot } from 'firebase-admin/firestore';
 
-export const CUSTOMERS = 'customers';
+export const CUSTOMER_PAGINATION_CONFIG: any = {
+  sortableColumns: ['email', 'firstName', 'lastName'],
+  filterableColumns: {
+    email: [FilterOperator.ILIKE],
+    type: [FilterOperator.EQ, FilterOperator.NULL]
+  },
+  defaultSortBy: [['email', 'ASC']],
+};
 @Injectable()
-export class CustomersService extends FirestoreService<CreateCustomerDto, UpdateCustomerDto> {
-  constructor(@Inject(CACHE_MANAGER) cacheManager: CacheStore) {
-    super(CUSTOMERS, cacheManager);
+export class CustomersService extends DBService<Customer, CreateCustomerDto, UpdateCustomerDto> {
+  constructor(
+    @InjectRepository(Customer)
+    private customerRepository: Repository<Customer>,
+    @Inject(forwardRef(() => ExperimentService))
+    private ExperimentService: ExperimentService,
+    @InjectRepository(Lab)
+    private labRepository: Repository<Lab>,
+    @Inject(CACHE_MANAGER)cacheManger:CacheStore,
+  ) {
+    super(customerRepository, CUSTOMER_PAGINATION_CONFIG,cacheManger,3600*24);
+  }
+
+
+  
+  async update(id: string, data: UpdateCustomerDto): Promise<Customer> {
+    delete data.labs;
+    delete data.classes;
+    const entity = await this.findOne(id);
+    if (data.experimentOptions) {
+      data.experimentOptions = { ...entity.experimentOptions, ...data.experimentOptions };
+    }
+    const mergeEntity = this.customerRepository.merge(entity, data as any as DeepPartial<Customer>);
+    return await this.customerRepository.save(mergeEntity);
   }
 
   async updateCustomerOptions(id: string, { customerOptions }: UpdateCustomerDto) {
@@ -45,33 +80,51 @@ export class CustomersService extends FirestoreService<CreateCustomerDto, Update
     return super.update(id, JSON.parse(JSON.stringify({ customerOptions })));
   }
 
-  mapper(doc: DocumentSnapshot<DocumentData>):CreateCustomerDto {
-    const customerData = doc.data();
-    const customerDto: CreateCustomerDto = {
-      ...customerData,
-      id: doc.id,
-      // Map other properties from customerData to CreateCustomerDto
-      name: customerData.name,
-      experiment: customerData.experiment,
-      vCode: customerData.vCode,
-      usersIds: customerData.usersIds,
-      maxConcurrentUsers: customerData.maxConcurrentUsers,
-      maxUsers: customerData.maxUsers,
-      maxConcurrentSessionsPerUser: customerData.maxConcurrentSessionsPerUser,
-      allowConcurrentLogin: customerData.allowConcurrentLogin,
-      country: customerData.country,
-      email: customerData.email,
-      phoneNumber: customerData.phoneNumber,
-      user: customerData.user
-    };
-    try {
-      const timestamp = customerData.timestamp?.toDate();
-      const expireAt = customerData.expireAt?.toDate();
-      (customerDto as any).timestamp = timestamp;
-      (customerDto as any).expireAt = expireAt;
-    } catch (error) {
-      console.error(error);
+  async getCustomerLabs(customerId: string, options: QueryOptions<Lab>) {
+    return await this.ExperimentService.findAll({...options, where:{ customers: { id: customerId } }});
+  }
+
+  async deleteCustomerLabs(labId: string, customerId: string) {
+    const customer = await this.findOne(customerId, { relations: ['labs'] });
+    if (!customer) {
+      throw new NotFoundException(`Customer not found`);
     }
-    return customerDto;
+
+    const labExists = customer.labs.some((lab) => lab.id === labId);
+    if (!labExists) {
+      throw new NotFoundException(`Lab doesn't exist under this customer`);
+    }
+
+    customer.labs = customer.labs.filter((lab) => lab.id !== labId);
+    await this.customerRepository.save(customer); // Make sure to use repository.save to update the customer entity
+
+    return { message: 'Lab removed from customer successfully' };
+  }
+
+  async addLabsToCustomer(customerId: string, addLabsDto: AddLabsDto) {
+    // Correctly find the customer with the relations
+    const customer = await this.customerRepository.findOne({
+      where: { id: customerId },
+      relations: ['labs'],
+    });
+
+    if (!customer) {
+      throw new NotFoundException(`Customer not found`);
+    }
+
+    // Find labs by their IDs using the find method with where clause
+    const labs = await this.labRepository.find({
+      where: { id: In(addLabsDto.labIds) },
+    });
+
+    if (labs.length !== addLabsDto.labIds.length) {
+      throw new NotFoundException(`One or more labs not found`);
+    }
+
+    // Add the labs to the customer's labs array, avoiding duplicates
+    customer.labs = [...new Set([...customer.labs, ...labs])];
+
+    await this.customerRepository.save(customer);
+    return { message: 'Labs added to customer successfully' };
   }
 }

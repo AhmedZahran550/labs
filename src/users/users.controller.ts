@@ -3,23 +3,23 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
-  ForbiddenException,
   Param,
   Patch,
   Post,
   Put,
   Query,
 } from '@nestjs/common';
-import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
-import { PageDto } from '../common/paging/page.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
-import { User } from 'src/auth/entities/user.entity';
+import { PaginateQuery, Paginate } from 'nestjs-paginate';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { CreateUserDto } from 'src/auth/dto/create-user.dto';
+import { UserDto } from '../common/models/user.model';
 
 @Controller('users')
 @Roles(Role.ADMIN)
@@ -27,69 +27,51 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
-  create(@Body() userDto: CreateUserDto) {
-    return this.usersService.create(new User({ ...userDto }));
+  create(@Body() userDto: CreateUserDto, @AuthUser() user: UserDto) {
+    return this.usersService.createUser({ ...userDto, createdBy: user.id } as any);
   }
 
-  @Put(':id')
-  set(@Param('id') id: string, @Body() userDto: CreateUserDto) {
-    userDto.id = id;
-    return this.usersService.set(id, new User({ ...userDto }));
+  @Get()
+  findAll(@Paginate() query: PaginateQuery) {
+    return this.usersService.findAll({ ...query }); //Remove cache
+  }
+
+  @Roles(Role.ADMIN, Role.LEARNER, Role.INSTRUCTOR, Role.LMS_ADMIN)
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.usersService.findOne(id, {
+      relations: ['customer'],
+      relationLoadStrategy: 'query',
+      select: ['customer.id' as any],
+      enableCache: true,
+      ttl: 3600,
+    });
   }
 
   @Patch(':id')
-  patch(@Param('id') userId: string, @Body() userDto: UpdateUserDto) {
-    userDto.id = userId;
-    return this.usersService.update(userId, { ...userDto });
-  }
-
-  @Patch(':id/profile')
-  @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
-  update(
-    @Param('id') userId: string,
-    @Body() userDto: UpdateUserDto,
-    @AuthUser() user: User,
-  ) {
-    userDto.id = userId;
-    this.checkAccess(user, userId);
-    return this.usersService.update(userId, userDto);
+  update(@Param('id') id: string, @Body() updateKitDto: UpdateUserDto) {
+    return this.usersService.update(id, { ...updateKitDto } as any);
   }
 
   @Delete(':id/profile')
   @Roles(Role.LEARNER, Role.ADMIN)
   @HttpCode(HttpStatus.ACCEPTED)
-  deleteAccount(@Param('id') userId: string, @AuthUser() user: User) {
+  deleteAccount(@Param('id') userId: string, @AuthUser() user: UserDto) {
     !user.roles.includes(Role.ADMIN) && this.checkAccess(user, userId);
     return this.usersService.deleteAccount(userId);
   }
 
-  @Get()
-  @Roles(Role.MANAGER, Role.ADMIN)
-  findAll(@Query() paging: PageDto) {
-    return this.usersService.findAllPaginated(paging);
-  }
-
-  @Get(':id')
-  @UseNotFoundInterceptor()
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(id);
-  }
-
-  // @Patch(':id')
-  // @HttpCode(HttpStatus.NO_CONTENT)
-  // @IsNotEmptyPayload()
-  // @Roles(Role.ADMIN)
-  // update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-  //   return this.usersService.update(id, updateUserDto);
-  // }
-
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(id);
+  remove(@Param('id') id: string, @Query('forceDelete') forceDelete: string) {
+    if (!!forceDelete) {
+      return this.usersService.delete(id);
+    } else {
+      return this.usersService.softDelete(id);
+    }
   }
 
-  checkAccess(user: User, userId?: string) {
+  checkAccess(user: UserDto, userId?: string) {
     if (user.id !== userId) {
       throw new ForbiddenException('Access denied');
     }

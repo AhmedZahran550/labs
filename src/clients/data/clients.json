@@ -1,0 +1,28 @@
+[
+  {
+    "installer": {
+      "upgradeUrl": "https://storage.googleapis.com/siminds.appspot.com/osx/installer/staging/StandaloneOSX/siminds_installer.dmg",
+      "url": "https://storage.googleapis.com/siminds.appspot.com/osx/installer/staging/StandaloneOSX/siminds_installer.pkg",
+      "fileName": "siminds_installer.dmg",
+      "pkgUrl": "https://storage.googleapis.com/siminds.appspot.com/osx/installer/staging/StandaloneOSX/siminds_installer.pkg"
+    },
+    "version": { "hard": "0.3.69" },
+    "id": "macos"
+  },
+  {
+    "version": { "hard": "0.1.2" },
+    "installer": {
+      "upgradeUrl": "https://storage.googleapis.com/siminds.appspot.com/simindsx/windows/installer/staging/simindsx_installer.msi",
+      "firstName": "simindsx_installer.msi"
+    },
+    "id": "simindsx_windows"
+  },
+  {
+    "installer": {
+      "fileName": "siminds_installer.msi",
+      "upgradeUrl": "https://storage.googleapis.com/siminds.appspot.com/windows/installer/staging/siminds_installer.msi"
+    },
+    "version": { "hard": "0.3.90" },
+    "id": "windows"
+  }
+]

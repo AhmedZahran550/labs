@@ -37,9 +37,7 @@ export class CreateFeedbackDto {
   @IsNotEmpty()
   experimentId: string;
 
-  @IsString()
-  @IsNotEmpty()
-  sessionId: string;
+  sessionId?: string;
 }
 
 export class FeedbacksQuery extends PageDto {

@@ -9,7 +9,7 @@ import {
 import { Role } from './auth.model';
 import { AuthService } from './auth.service';
 import { AuthUser, Public, Roles } from './decorator';
-import { User } from './entities/user.entity';
+import { UserDto } from '../common/models/user.model';
 import { CustomTokenDto } from './dto/custom-token.dto';
 import { TempTokenDto } from './dto/temp.token.dto';
 @Controller('auth')
@@ -18,12 +18,12 @@ export class AuthController {
 
   @Roles(Role.ADMIN, Role.LMS_ADMIN)
   @Post(':id/impersonate')
-  impersonate(@Param('id') id: string, @AuthUser() user: User) {
+  impersonate(@Param('id') id: string, @AuthUser() user: UserDto) {
     return this.authService.impersonate(id, user);
   }
 
   @Post(':id/session/renew')
-  postLogin(@Param('id') id: string, @AuthUser() user: User) {
+  postLogin(@Param('id') id: string, @AuthUser() user: UserDto) {
     if (id !== user.id) {
       throw new ForbiddenException();
     }
@@ -31,7 +31,7 @@ export class AuthController {
   }
 
   @Delete(':id/session')
-  deleteSession(@Param('id') id: string, @AuthUser() user: User) {
+  deleteSession(@Param('id') id: string, @AuthUser() user: UserDto) {
     if (id !== user.id) {
       throw new ForbiddenException();
     }
@@ -40,7 +40,7 @@ export class AuthController {
 
   @Delete('logout')
   @Roles(Role.USER)
-  logout(@AuthUser() user: User) {
+  logout(@AuthUser() user: UserDto) {
     return this.authService.logout(user);
   }
 

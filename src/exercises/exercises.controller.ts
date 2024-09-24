@@ -13,10 +13,11 @@ import {
 } from '@nestjs/common';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
-import { User } from '../auth/entities/user.entity';
+import { UserDto } from '../common/models/user.model';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ExercisesService } from './exercises.service';
+import { Paginate, PaginateQuery } from 'nestjs-paginate';
 
 @Controller('exercises')
 @Roles(Role.ADMIN)
@@ -24,15 +25,15 @@ export class ExercisesController {
   constructor(private readonly exercisesService: ExercisesService) {}
 
   @Get()
-  findAll() {
-    return this.exercisesService.findAll();
+  findAll(@Paginate() query: PaginateQuery) {
+    return this.exercisesService.findAll(query);
   }
 
   @Get(':id')
   @UseNotFoundInterceptor()
   @Roles(Role.INSTRUCTOR)
   findOne(@Param('id') id: string) {
-    return this.exercisesService.findOne(id);
+    return this.exercisesService.findOne(id,{loadRelationIds:true});
   }
 
   @Post(':id')
@@ -40,13 +41,13 @@ export class ExercisesController {
   createWithId(
     @Param('id') id: string,
     @AnyValidBody() createExerciseDto: CreateExerciseDto,
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
     @Headers('sessionId') sessionId: string,
   ) {
     sessionId && (createExerciseDto.sessionId = sessionId);
-    return this.exercisesService.set(id, {
-      ...this.addUserData(createExerciseDto, user),
-    });
+    return this.exercisesService.setEx(id, {
+      ...createExerciseDto
+    },user);
   }
 
   @Patch(':id')
@@ -55,40 +56,21 @@ export class ExercisesController {
   async patch(
     @Param('id') id: string,
     @AnyValidBody() updateExerciseDto: UpdateExerciseDto,
-    @AuthUser() user: User,
+    @AuthUser() user: UserDto,
   ) {
-    const edto = this.addUserData(updateExerciseDto, user);
-    await this.exercisesService.update(id, { ...edto });
+    await this.exercisesService.update(id, updateExerciseDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.exercisesService.remove(id);
+    return this.exercisesService.delete(id);
   }
 
-  private addUserData(obj: any, user?: User) {
-    const name = user.firstName
-      ? user.firstName + ' ' + user.lastName
-      : user.email;
-    return {
-      ...obj,
-      user: {
-        id: user.id,
-        displayName: user.displayName ?? name,
-        customer: {
-          id:
-            user.customer?.id ??
-            (user as any).profile?.customer?.id ??
-            (user as any).customerId,
-        },
-      },
-    } as CreateExerciseDto;
-  }
-
+ 
   @Get('/:id/score')
   @Roles(Role.INSTRUCTOR, Role.ADMIN, Role.LEARNER)
   @UseNotFoundInterceptor()
   getScore(@Param('id') id: string) {
-    return this.exercisesService.getScore(id);
+    return this.exercisesService.getScore({where:{id}});
   }
 }

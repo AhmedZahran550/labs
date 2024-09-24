@@ -1,126 +1,235 @@
 import { FirestoreService } from '@common/firestore.service';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateScoreDto, ScoreHistory } from 'src/scores/dto/create-score.dto';
-import { ScoresService } from 'src/scores/scores.service';
+import { CreateScoreDto } from 'src/exercises/dto/create-score.dto';
 import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ScoreCalculator } from './score.calculator';
 import { CoursesService } from 'src/courses/courses.service';
-import { CourseLabsService } from '../courses/courseLabs.service';
+import { CourseLab } from 'src/database/entities/courseLab.entity';
+import { DataSource, FindOptionsWhere, Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
+import { StudentCourse } from 'src/database/entities/studentCourse.entity';
+import { DBService } from 'src/database/db.service';
+import { Exercise } from 'src/database/entities/exercise.entity';
+import { UserDto } from '@common/models/user.model';
+import { handleError } from 'src/database/db.errors';
+import { FindOneEntityOptions, QueryConfig, QueryOptions } from 'src/database/query-options';
+import { FilterOperator, paginate } from 'nestjs-paginate';
+import { FindOneOptions } from '@common/types/typeorm.types';
+import { Notification, NotificationType } from 'src/database/entities/notification.entity';
+import { v4 as uuid } from 'uuid';
 
-export const EXERCISESES = 'exercises';
+export const EXERCISE_PAGINATION_CONFIG: QueryConfig<Exercise> = {
+  sortableColumns: ['createdAt'],
+  relations: ['courseLab', 'courseLab.lab', 'studentCourse', 'studentCourse.user', 'studentCourse.course'],
+  filterableColumns: {
+    createdBy: [FilterOperator.EQ],
+  },
+  defaultSortBy: [['createdAt', 'DESC']],
+};
 @Injectable()
-export class ExercisesService extends FirestoreService<
-  CreateExerciseDto,
-  UpdateExerciseDto
-> {
+export class ExercisesService extends DBService<Exercise, CreateExerciseDto, UpdateExerciseDto> {
   constructor(
-    private readonly scoresService: ScoresService,
-    private readonly _CoursesService: CoursesService,
-    private readonly _CourseLabsService: CourseLabsService,
+    @InjectRepository(Exercise)
+    private readonly exerciseRepository: Repository<Exercise>,
+    @InjectRepository(CourseLab)
+    private readonly courseLabRepository: Repository<CourseLab>,
+    @InjectRepository(StudentCourse)
+    private readonly studentCourseRepository: Repository<StudentCourse>,
+    private readonly dataSource: DataSource, // Inject DataSource
   ) {
-    super(EXERCISESES);
+    super(exerciseRepository, EXERCISE_PAGINATION_CONFIG);
   }
 
-  async create(createExerciseDto: Omit<CreateExerciseDto, 'id'>) {
-    const newDto = await super.create(createExerciseDto);
-    const course = await this._CoursesService.findOne(newDto?.courseId);
-    const lab = await this._CourseLabsService.findOne(
-      newDto?.courseId,
-      newDto?.experimentId,
-    );
-    const calc = new ScoreCalculator(newDto, lab, course).score;
-    try {
-      const scoreId = `${createExerciseDto.courseId}:${
-        createExerciseDto.experimentId
-      }:${(createExerciseDto as any)?.user?.id}`;
-      this.scoresService.set(scoreId, calc);
-    } catch (error) {
-      console.error(error);
-    }
-    return newDto;
-  }
+  // async create(createExerciseDto: Omit<CreateExerciseDto, 'id'>) {
+  //   const newDto = this.exerciseRepository.create(createExerciseDto);
+  //   const course = await this._CoursesService.findOne(createExerciseDto?.courseId);
+  //   const lab = await this.courseLabRepository.findOne({
+  //     where: { lab: { id: createExerciseDto?.experimentId }, course: { id: createExerciseDto?.courseId } },
+  //   });
+  //   const calc = new ScoreCalculator(createExerciseDto, lab, course).score;
+  //   newDto.score = { ...calc };
+  //   return await newDto.save();
+  // }
 
-  async set(id: string, createExerciseDto: Omit<CreateExerciseDto, 'id'>) {
-    const newDto = await super.set(id, createExerciseDto);
-    const scoreId = `${createExerciseDto.experimentId}:${
-      createExerciseDto.courseId
-    }:${(createExerciseDto as any)?.user?.id}`;
+  async setEx(id: string, createExerciseDto: Omit<CreateExerciseDto, 'id'>, user: UserDto) {
     try {
-      const [course, lab] = await Promise.all([
-        this._CoursesService.findOne(newDto?.courseId),
-        this._CourseLabsService.findOne(newDto?.courseId, newDto?.experimentId),
+      const [studentCourse, courseLab] = await Promise.all([
+        //TODO Get both from same query
+        this.studentCourseRepository.findOne({
+          where: { course: { id: createExerciseDto?.courseId }, user: { id: user.id } },
+          relations: ['course'],
+        }), // Ensure the class relation is loaded
+        this.courseLabRepository.findOne({
+          where: { lab: { id: createExerciseDto?.experimentId }, course: { id: createExerciseDto?.courseId } },
+        }),
       ]);
-      const score = await this.scoresService.findOne(scoreId);
-      const calc = new ScoreCalculator(newDto, lab, course)
-        .score as CreateScoreDto;
-
-      const scoreDto: CreateScoreDto = {
-        ...calc,
-        user: createExerciseDto.user,
-        course: {
-          id: createExerciseDto.courseId,
-        },
-        lab: {
-          id: createExerciseDto.experimentId,
-          name: lab?.name,
-        },
-      };
-      if (score) {
-        this.scoresService.updateScore(scoreDto, calc, score);
-      } else {
-        this.scoresService.setScore(
-          scoreId,
-          {
-            ...scoreDto,
-            sessionId: createExerciseDto.sessionId,
-          } as CreateScoreDto,
-          { ...calc, timestamp: (newDto as any).timestamp },
-        );
+      if (!courseLab) {
+        throw new NotFoundException('NOT FOUND RESOURCES');
       }
+      const calc = new ScoreCalculator(createExerciseDto, courseLab, studentCourse.course).score as CreateScoreDto;
+      const newDto = this.exerciseRepository.create({
+        createdBy: user.id,
+        ...createExerciseDto,
+        courseLab,
+        studentCourse,
+        id,
+        score: calc,
+      });
+      return await newDto.save();
     } catch (error) {
-      console.error(error);
+      handleError(error);
     }
-    return newDto;
   }
 
   async update(id: string, exerciseDto: Omit<UpdateExerciseDto, 'id'>) {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
     try {
       const result = await super.update(id, exerciseDto);
-      const updatedDto = await super.findOne(id);
-      const [course, lab] = await Promise.all([
-        await this._CoursesService.findOne(updatedDto?.courseId),
-        await this._CourseLabsService.findOne(
-          updatedDto?.courseId,
-          updatedDto?.experimentId,
-        ),
-      ]);
-      const calc = new ScoreCalculator(updatedDto, lab, course).score;
-      const scoreId = `${updatedDto.experimentId}:${updatedDto.courseId}:${(
-        updatedDto as any
-      )?.user?.id}`;
-      const scoreDto = calc;
-      const score = await this.scoresService.findOne(scoreId);
-
-      this.scoresService.updateScore(scoreDto, calc, score);
+      const updatedDto = await super.findOne(id, {
+        relations: ['studentCourse', 'studentCourse.course', 'studentCourse.user', 'courseLab'],
+      });
+      const calc = new ScoreCalculator(updatedDto, updatedDto?.courseLab, updatedDto?.studentCourse?.course).score;
+      updatedDto.score = { ...calc };
+      await queryRunner.manager.save(Exercise, updatedDto);
+      await queryRunner.commitTransaction();
       return result;
     } catch (error) {
-      console.error(error);
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
     }
   }
 
-  async getScore(excerciseId: string) {
-    const excercise = await this.findOne(excerciseId);
-    const lab =
-      excercise &&
-      (await this._CourseLabsService.findOne(
-        excercise?.courseId,
-        excercise?.experimentId,
-      ));
-    if (excercise && lab) {
-      const course = await this._CoursesService.findOne(excercise?.courseId);
-      const calculator = new ScoreCalculator(excercise, lab, course);
-      return calculator.score;
-    } else throw new NotFoundException("ٌResources Not Found");
+  async getScore(options?: FindOneEntityOptions<Exercise>) {
+    const exercise = await super.findOneBy(options);
+    if (!exercise) {
+      throw new NotFoundException('Exercise not found');
+    }
+    return this.mapScores(exercise) as CreateScoreDto;
+  }
+
+  async getAllScores(where?: FindOptionsWhere<Exercise>) {
+    const exercises = await super.findAllEntities({
+      where,
+      relations: ['courseLab', 'courseLab.lab', 'studentCourse', 'studentCourse.user', 'studentCourse.course'],
+    });
+    return exercises.map(this.mapScores);
+  }
+
+  async getAllScoresPage(options?: QueryOptions<Exercise>) {
+    const exercises = await super.findAll(options);
+    const scores = exercises.data.map(this.mapScores);
+    return { ...exercises, data: scores };
+  }
+
+  async getUniqueScoresPage(options?: QueryOptions<Exercise>, where?: FindOptionsWhere<Exercise>) {
+    const queryBuilder = this.repository
+      .createQueryBuilder('exercise')
+      .innerJoin('exercise.studentCourse', 'studentCourse')
+      .innerJoin('studentCourse.course', 'course')
+      .innerJoin('exercise.courseLab', 'courseLab')
+      .where(where || {})
+      .andWhere((qb) => {
+        const subQuery = qb
+          .subQuery()
+          .select('MAX(ex2.createdAt)', 'maxCreatedAt')
+          .from(Exercise, 'ex2')
+          .where('ex2.studentCourse_id = exercise.studentCourse_id')
+          .andWhere('ex2.courseLab_id = exercise.courseLab_id')
+          .getQuery();
+        return `exercise.createdAt = (${subQuery})`;
+      })
+      .orderBy('exercise.createdAt', 'DESC');
+
+    try {
+      const paginatedResults = await paginate(options, queryBuilder, this.queryConfig);
+
+      return {
+        data: paginatedResults.data.map(this.mapScores),
+        meta: paginatedResults.meta,
+      };
+    } catch (error) {
+      // Handle error (e.g., log it, return a user-friendly message)
+      console.error('Error fetching unique scores:', error);
+      throw new Error('Could not fetch unique scores. Please try again later.');
+    }
+  }
+
+  private mapScores(exercise: Exercise) {
+    const scoreData = {
+      ...exercise.score,
+      lab: { id: exercise.courseLab?.lab.id, name: exercise?.courseLab?.lab?.name },
+      course: { id: exercise.studentCourse?.course?.id },
+      user: exercise.studentCourse?.user,
+      mode: exercise.mode,
+      id: exercise.id,
+      createdAt: exercise.createdAt,
+    };
+
+    // Conditionally add assignmentName if courseType is 'assignment'
+    if (exercise?.studentCourse?.course?.courseType === 'assignment') {
+      scoreData.assignmentName = exercise?.studentCourse?.course?.name;
+    }
+
+    return scoreData;
+  }
+
+  async resetScore(courseId: string, userId: string, labId: string): Promise<void> {
+    // Create a query runner using the data source
+    const queryRunner = this.dataSource.createQueryRunner();
+
+    // Start a new transaction
+    await queryRunner.startTransaction();
+
+    try {
+      // Subquery to get all the relevant exercise IDs
+      const subQuery = this.exerciseRepository
+        .createQueryBuilder('exercise')
+        .select('exercise.id')
+        .innerJoin('exercise.studentCourse', 'studentCourse')
+        .innerJoin('exercise.courseLab', 'courseLab')
+        .where('studentCourse.course_id = :courseId', { courseId })
+        .andWhere('studentCourse.user_id = :userId', { userId })
+        .andWhere('courseLab.courseId = :courseId', { courseId })
+        .andWhere('courseLab.labId = :labId', { labId })
+        .getQuery();
+
+      // Use the subquery to delete the corresponding exercises
+      await queryRunner.manager
+        .createQueryBuilder()
+        .delete()
+        .from('exercise')
+        .where(`exercise.id IN (${subQuery})`)
+        .setParameters({ courseId, userId, labId })
+        .execute();
+
+      // Create a notification for the user
+      const notification = queryRunner.manager.create(Notification, {
+        id: uuid(),
+        title: 'Score Reset Notification',
+        content: `Your score for the lab "${labId}" in the course "${courseId}" has been reset.`,
+        url: `courses/${courseId}/`,
+        createdBy: userId,
+        type: NotificationType.COURSE_UPDATE,
+        user: { id: userId },
+      });
+
+      // Save the notification
+      await queryRunner.manager.save(Notification, notification);
+
+      // Commit the transaction
+      await queryRunner.commitTransaction();
+    } catch (error) {
+      // Rollback the transaction in case of an error
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      // Release the query runner
+      await queryRunner.release();
+    }
   }
 }

@@ -5,34 +5,23 @@ import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 
 import { CreateQueryDto } from './dto/create-query.dto';
 import { UpdateQueryDto } from './dto/update-query.dto';
+import { DBService } from 'src/database/db.service';
+import { QueryEntity } from 'src/database/entities/query.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 const QUERIES = 'queries';
 export const QUERIES_CACHE_TTL = 1000 * 60 * 60; // in milliseconds
 @Injectable()
-export class QueriesService extends FirestoreService<
-  CreateQueryDto,
-  UpdateQueryDto
-> {
-  constructor(@Inject(CACHE_MANAGER) cacheManager: CacheStore) {
-    super(QUERIES, cacheManager);
+export class QueriesService extends DBService<QueryEntity,  CreateQueryDto,
+UpdateQueryDto> {
+  constructor(
+    @InjectRepository(QueryEntity)
+    private queryEntityRepository: Repository<QueryEntity>,
+  ) {
+    super(queryEntityRepository);
   }
 
-  async findAll(options?: APIOptions) {
-    const queries = await super.findAll({
-      ...options,
-      cache: {
-        ttlInSec: QUERIES_CACHE_TTL,
-      },
-    });
-    return queries;
-  }
-  async findOne(id: string): Promise<CreateQueryDto> {
-    return await super.findOne(id);
-  }
 
-  async create(createDto: Omit<CreateQueryDto, 'id'>): Promise<CreateQueryDto> {
-    const newDto = await super.create(createDto);
-    // await this.cacheManager.del(QUERIES_CACHE_KEY);
-    return newDto;
-  }
+ 
 }

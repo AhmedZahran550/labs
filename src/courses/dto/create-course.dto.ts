@@ -2,6 +2,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsDate,
+  IsEnum,
   IsNumber,
   IsObject,
   IsOptional,
@@ -12,6 +13,29 @@ import { ProgrammingType } from 'src/experiments/entities/experiment.entity';
 import { Timestamp } from 'src/firebase';
 import { Experiment } from './../../experiments/entities/experiment.entity';
 
+export enum CourseStatus {
+  ONLINE = 'online',
+  DRAFT = 'draft',
+}
+export class Customer {
+  @IsString()
+  id: string;
+}
+export class CourseUser {
+  @IsString()
+  @IsOptional()
+  id: string;
+
+  @IsString()
+  @IsOptional()
+  displayName?: string;
+
+  @IsObject()
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => Customer)
+  customer?: Customer;
+}
 export class CourseExperiment {
   @IsString()
   id: string;
@@ -20,10 +44,10 @@ export class CourseExperiment {
   @IsString()
   curriculumType: string;
 }
-export class CourseUser {
-  @IsString()
-  id: string;
-}
+// export class CourseUser {
+//   @IsString()
+//   id: string;
+// }
 export class Weights {
   @IsNumber()
   steps: number;
@@ -72,19 +96,91 @@ export class ScorePerTrail {
   thirdTrail: number;
 }
 
-class TestModeCondition {
+export class Mode {
+  @IsOptional()
+  arduino: boolean;
+
+  @IsOptional()
+  enabled: boolean;
+}
+
+export class Modes {
+  @ValidateNested()
+  @Type(() => Mode)
+  accessibilityMode: Mode;
+
+  @ValidateNested()
+  @Type(() => Mode)
+  excerciseMode: Mode;
+
+  @ValidateNested()
+  @Type(() => Mode)
+  testMode: Mode;
+
+  @ValidateNested()
+  @Type(() => Mode)
+  viewOnlyMode: Mode;
+
+  @ValidateNested()
+  @Type(() => Mode)
+  virtualMode: Mode;
+}
+
+export class Tobii {
+  @IsOptional()
+  enabled: boolean;
+}
+
+export class VoiceCommand {
+  @IsOptional()
+  enabled: boolean;
+}
+
+export class Accessibility {
+  enabled: boolean; // Add this line to match AccessibilityDto
+  @ValidateNested()
+  @Type(() => Tobii)
+  tobii: Tobii;
+
+  @ValidateNested()
+  @Type(() => VoiceCommand)
+  voiceCommand: VoiceCommand;
+}
+
+export class Programming {
+  @IsOptional()
+  type: string;
+
+  @IsOptional()
+  enabled: boolean;
+}
+
+export class TestModeCondition {
   @IsNumber()
   threshold: number;
   @IsNumber()
   timesToPlay: number;
 }
-export class ExperimentOptions extends Experiment {
+
+export class ExperimentOptions{
+  @IsOptional()
   @IsNumber()
   exercisePlayTimes: number;
   @IsOptional()
   @ValidateNested({ each: true })
   @Type(() => TestModeCondition)
   testModeCondition?: TestModeCondition;
+  @ValidateNested()
+  @Type(() => Modes)
+  modes: Modes;
+
+  @ValidateNested()
+  @Type(() => Accessibility)
+  accessibility: Accessibility;
+
+  @ValidateNested()
+  @Type(() => Programming)
+  programming: Programming;
 }
 
 export class CreateCourseDto {
@@ -94,12 +190,36 @@ export class CreateCourseDto {
   @IsString()
   name: string;
 
+  @IsString()
   @IsOptional()
+  shortName?: string;
+
+  @IsString()
+  @IsOptional()
+  desc?: string;
+
+  @IsString()
+  @IsOptional()
+  type?: string;
+
+  @IsString()
+  courseType?: string;
+
+  @IsEnum(CourseStatus)
+  @IsOptional()
+  @Transform(({ value }) => value ?? CourseStatus.ONLINE)
+  status: CourseStatus = CourseStatus.ONLINE;
+
+  @IsNumber()
+  @IsOptional()
+  numberOfLabs?: number;
+
   @Transform(({ value }) => new Date(value))
+  @IsDate()
   startDate: Date;
 
-  @IsOptional()
   @Transform(({ value }) => new Date(value))
+  @IsDate()
   endDate: Date;
 
   @IsNumber()
@@ -109,11 +229,6 @@ export class CreateCourseDto {
   @IsArray()
   @Type(() => CourseExperiment)
   experiments: CourseExperiment[];
-
-  @ValidateNested({ each: true })
-  @IsObject()
-  @Type(() => CourseUser)
-  user: CourseUser;
 
   @IsOptional()
   @Type(() => Weights)
@@ -132,4 +247,8 @@ export class CreateCourseDto {
   @ValidateNested({ each: true })
   @Type(() => ExperimentOptions)
   experimentOptions?: ExperimentOptions;
+
+  @ValidateNested()
+  @Type(() => CourseUser)
+  user: CourseUser;
 }

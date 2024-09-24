@@ -11,7 +11,7 @@ export class RolesGuard implements CanActivate {
     const requiredRoles = this.reflector.getAllAndOverride<Role[]>(ROLES_KEY, [
       context.getHandler(),
       context.getClass(),
-    ]);
+    ]) ?? [Role.ADMIN];
     const isPublic = this.reflector.getAllAndOverride<Role[]>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),

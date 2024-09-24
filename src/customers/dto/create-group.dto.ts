@@ -20,6 +20,6 @@ export class CreateGroupDto {
   description: string;
 
   @IsArray()
-  @Type(() => CreateUserDto)
-  users: CreateUserDto[];
+  users: string[];
+
 }

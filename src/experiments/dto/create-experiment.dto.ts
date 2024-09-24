@@ -54,24 +54,25 @@ export class CreateExperimentDto {
         },
       ];
     };
-    timeRef?:{
-      estimatedTime:number;
+    timeRef?: {
+      estimatedTime: number;
     };
   };
 
-  timeRef:{
-    testMode:{
-      estimatedTime:number
-    },
-    excerciseMode:{
-      estimatedTime:number
-    },
-    virtualMode:{
-      estimatedTime:number
-    }
-  }
+  timeRef: {
+    testMode: {
+      estimatedTime: number;
+    };
+    excerciseMode: {
+      estimatedTime: number;
+    };
+    virtualMode: {
+      estimatedTime: number;
+    };
+  };
 
-  inputValidation?: [ //outside metadata
+  inputValidation?: [
+    //outside metadata
     {
       type: 'number' | 'equation';
       maxValue: number | string;
@@ -119,7 +120,7 @@ export class CreateExperimentDto {
 
 export interface LabScene {
   id: string;
-  type:'image' | 'video';
+  type: 'image' | 'video';
   visibility?: Boolean;
   media: {
     url: string;
@@ -174,6 +175,7 @@ export interface Graph {
   points: Point[];
 }
 export interface Step {
+  order:number ;
   id: string;
   // name: string;
   summaryEn: string;
@@ -214,4 +216,14 @@ export class Avatar {
   id: string;
   name: string;
   enabled: boolean;
+}
+
+export class LearningSystem {
+  grading: [
+    {
+      name: string;
+      grades: string[];
+    },
+  ];
+  name: string;
 }

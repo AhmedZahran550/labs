@@ -1,11 +1,13 @@
 import { IsEnum, IsOptional, IsString } from "class-validator";
-import { User } from "src/auth/entities/user.entity";
+import { UserDto } from "../../common/models/user.model";
 
 // GET: /api/leaderboard?exp=ph_1&mode=excercise&level=course&sortBy=[total|appliedLearning|criticalThinking|...]
 export enum LeaderboardLevel {
     COURSE='course',
     SCHOOL='school',
-    COUNTRY='country'
+    COUNTRY='country',
+    REGION = 'region',
+    GLOBAL = 'global'
 }
 
 export enum LeaderboardSortBy {
@@ -48,5 +50,5 @@ export class leaderboardQueryDto {
     @IsEnum(LeaderboardLevel)
     level: LeaderboardLevel;
 
-    user: User;
+    user: UserDto;
 }

@@ -1,34 +1,45 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { QueryDocumentSnapshot } from 'firebase-admin/firestore';
 import { mapError } from '../common/firebaseErrors';
 import { firestore } from '../firebase';
-import { Step } from './dto/create-experiment.dto';
+import { DBService } from 'src/database/db.service';
+import { Steps as StepEntity } from 'src/database/entities/steps.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { RemoveOptions, Repository, SaveOptions } from 'typeorm';
+import { Step } from 'src/experiments/entities/experiment.entity';
+import { ExperimentService } from './experiments.service';
+import { UserDto } from '@common/models/user.model';
+import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
+import { FindAllOptions, FindOneEntityOptions } from 'src/database/query-options';
 
-const EXPERIEMENTS = 'experiments';
-const STEPS = 'steps';
 @Injectable()
-export class StepsService {
-  collection = firestore.collection(EXPERIEMENTS);
-
-  private getStepsCollection(expId: string) {
-    return this.collection.doc(expId).collection(STEPS);
+export class StepsService extends DBService<StepEntity, Step> {
+  constructor(
+    @InjectRepository(StepEntity)
+    private stepEntityRepository: Repository<StepEntity>,
+    @Inject(CACHE_MANAGER)cacheManger:CacheStore
+  ) {
+    super(stepEntityRepository,{}as any,cacheManger,3600*24);
   }
 
-  async add(expirementId: string, step: Step) {
+  async add(experimentId: string, step: Step, user: UserDto) {
     try {
-      const stepsRef = this.getStepsCollection(expirementId);
-      stepsRef.add(step);
+      return this.create({
+        order: step.order,
+        content: { ...step },
+        lab: { id: experimentId },
+        createdBy: user.id,
+      } as any);
     } catch (error) {
       console.error(error);
       throw error;
     }
   }
 
-  async addBulk(expirementId: string, steps: Step[]) {
+  async addBulk(experimentId: string, steps: Step[], user: UserDto) {
     try {
-      const stepsRef = this.getStepsCollection(expirementId);
       for (const step of steps) {
-        await stepsRef.add(step);
+        await this.add(experimentId,step,user);
       }
     } catch (error) {
       console.error(error);
@@ -36,84 +47,55 @@ export class StepsService {
     }
   }
 
-  async set(expirementId: string, stepId: string, step: Step) {
-    try {
-      const stepsRef = this.getStepsCollection(expirementId);
-      stepsRef.add(step);
-    } catch (error) {
-      console.error(error);
-    }
-  }
-
-  async update(expirementId: string, stepId: string, step: Partial<Step>) {
-    try {
-      const stepsRef = this.getStepsCollection(expirementId);
-      await stepsRef.doc(stepId).update(step);
-    } catch (error) {
-      console.error(error);
-      throw error;
-    }
-  }
-
-  async findAll(expirementId: string, mode?: string) {
-    const stepsRef = this.getStepsCollection(expirementId).orderBy(
-      'order',
-      'asc',
-    );
-    const snapshot = await stepsRef.get();
-    if (!snapshot.empty) {
-      return snapshot.docs.map((doc) => this.mapper(doc, mode));
-    }
-    return [];
-  }
-
-  async findOne(expId: string, stepId: string, mode = '') {
-    const stepsRef = this.getStepsCollection(expId);
-    const doc = await stepsRef.doc(stepId).get();
-    if (doc.exists) {
+  async findOneStep(expId: string, stepId: string, mode = '',options?:FindOneEntityOptions<StepEntity>) {
+    const doc = await super.findOne(stepId,options);
+    if (doc) {
       return this.mapper(doc as any, mode);
     }
   }
 
-  async delete(expId: string, stepId: string) {
-    try {
-      const stepsRef = this.getStepsCollection(expId).doc(stepId);
-      await stepsRef.delete({
-        exists: true,
-      });
-    } catch (error) {
-      mapError(error);
+
+  async findAllSteps(experimentId: string, mode?: string,options?:FindAllOptions<StepEntity>) {
+    const data = await super.findAllEntities({
+      ...options,
+      where: { lab: { id: experimentId } },
+      order: { order: 'ASC' },  // Order the steps by the "order" field
+    });
+  
+    if (data?.length) {
+      return data.map((doc) => this.mapper(doc, mode));
     }
+    return [];
   }
 
-  private mapper(
-    stepDoc: QueryDocumentSnapshot<FirebaseFirestore.DocumentData>,
-    mode = '',
-  ) {
-    let step: Step = {
-      ...(stepDoc.data() as Step),
-      id: stepDoc.id,
-    };
-    const modes = stepDoc.data().modes;
+
+  private mapper(step: StepEntity, mode = '') {
+ 
+    const modes = step.content.modes;
 
     if (mode === 'test' && !!modes?.test) {
       try {
-        delete step.summaryAr;
-        delete step.summaryEn;
-        delete step.narration;
-        delete step.summary;
-        delete step.details;
+        delete step.content.summaryAr;
+        delete step.content.summaryEn;
+        delete step.content.narration;
+        delete step.content.summary;
+        delete step.content.details;
+        delete step.content.modes;
         step = {
-          ...step,
+          ...step.content,
           ...modes.test,
         };
-        step.summaryEn?.trim() === '' && delete step.summaryEn;
-        step.summaryAr?.trim() === '' && delete step.summaryAr;
+        step.content.summaryEn?.trim() === '' && delete step.content.summaryEn;
+        step.content.summaryAr?.trim() === '' && delete step.content.summaryAr;
       } catch (error) {
         console.error(error);
       }
-      delete step.modes;
     }
-    return step;
+    const returnedStep = {
+      ...step.content,
+      ...step
+      }
+      delete returnedStep.content
+    return returnedStep;
   }
 }
