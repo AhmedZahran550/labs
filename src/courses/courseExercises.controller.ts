@@ -8,11 +8,12 @@ import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { UserDto } from '../common/models/user.model';
 import { CoursesService } from './courses.service';
+import { defaultScoreResponse } from 'src/exercises/entities/default-score-response';
 
 @Controller('courses/:courseId/exercises')
 @Roles(Role.ADMIN)
 export class ExercisesController {
-  constructor(private readonly exercisesService: ExercisesService) {}
+  constructor(private readonly exercisesService: ExercisesService) { }
 
   // @Get(':exerciseId')
   // @UseNotFoundInterceptor()
@@ -38,14 +39,17 @@ export class ExercisesController {
 
   @Post(':exerciseId')
   @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
- async createWithId(
+  async createWithId(
     @Param('courseId') courseId: string,
     @Param('exerciseId') exerciseId: string,
     @AnyValidBody() createExerciseDto: CreateExerciseDto,
     @AuthUser() user: UserDto,
   ) {
     createExerciseDto.courseId = courseId;
-    return await this.exercisesService.setEx(exerciseId, createExerciseDto ,user);
+    if (courseId === 'test') {
+      return;
+    }
+    return await this.exercisesService.setEx(exerciseId, createExerciseDto, user);
   }
 
   @Patch(':exerciseId')
@@ -60,14 +64,16 @@ export class ExercisesController {
     if (courseId === 'test') {
       return; // Or return a custom response indicating that the operation was skipped
     }
-  return  await this.exercisesService.update(exerciseId, updateExerciseDto);
+    return await this.exercisesService.update(exerciseId, updateExerciseDto);
   }
 
   @Get('/:exerciseId/score')
   @UseNotFoundInterceptor()
   @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
-  getScore(@Param('exerciseId') exerciseId: string) {
-    return this.exercisesService.getScore({where:{id:exerciseId}});
+  getScore(@Param('exerciseId') exerciseId: string, @Param('courseId') courseId: string) {
+    if (courseId === 'test') {
+      return defaultScoreResponse;
+    }
+    return this.exercisesService.getScore({ where: { id: exerciseId } });
   }
-
 }
