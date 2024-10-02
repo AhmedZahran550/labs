@@ -61,12 +61,43 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
   ) {
     super(LabRepository, {} as any, cacheManger);
   }
-  async setExperiment(id: string, createExperimentDto: CreateExperimentDto) {
+
+  async putExperiment(id: string, userId: string, createExperimentDto: CreateExperimentDto): Promise<void> {
+    // Ensure that the provided key matches the id
     if (createExperimentDto.key !== id) {
       throw new BadRequestException('Invalid key');
     }
-    createExperimentDto.key = id;
-    await this.set({ ...createExperimentDto, id });
+    const content = { ...createExperimentDto } as any;
+    delete content.key;
+    delete content.name;
+    delete content.createdBy;
+    delete content.disabled;
+    delete content.subject;
+    delete content.type;
+    delete content.timeRef;
+    delete content.app;
+    delete content.contentStatus;
+    delete content.gameStatus;
+    delete content.learningSystem;
+
+    const existingLab = this.LabRepository.create({
+      id,
+      key: createExperimentDto.key,
+      name: createExperimentDto.name,
+      subject: createExperimentDto.subject,
+      type: createExperimentDto.type,
+      timeRef: createExperimentDto.timeRef,
+      app: createExperimentDto.app,
+      disabled: createExperimentDto.disabled,
+      contentStatus: createExperimentDto.contentStatus,
+      gameStatus: createExperimentDto.gameStatus,
+      learningSystem: createExperimentDto.learningSystem,
+      createdBy: userId,
+      content,
+    });
+
+    // Save the updated record
+    await this.LabRepository.save(existingLab);
   }
 
   mapContent(data: Lab) {
@@ -83,7 +114,8 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
 
   async findOneEx(id: string, options?: ApiOptionsDto, user?: UserDto) {
     try {
-      const expDoc = this.mapContent(await super.findOne(id));
+      const lab = await super.findOne(id);
+      const expDoc = this.mapContent(lab);
       if (expDoc) {
         const courseLab =
           options.courseId &&
@@ -110,17 +142,6 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
       throw error;
     }
   }
-
-  // async update(id: string, updateExperimentDto: UpdateExperimentDto) {
-  //   try {
-  //     return await this.collection.doc(id).update({ ...updateExperimentDto });
-  //   } catch (error) {
-  //     if (error.code === 5) {
-  //       throw new NotFoundException('Resource not found');
-  //     }
-  //     throw error;
-  //   }
-  // }
 
   private getResistors(exp: Experiment) {
     let newResistors;

@@ -85,7 +85,7 @@ export class Lab extends BaseEntity {
   timeRef: TimeRef;
 
   @Column({ type: 'jsonb', nullable: true })
-  content: Partial<Experiment>;
+  content: any;
 
   //   // ManyToMany relationship with the Customer entity
   @ManyToMany(() => Customer, (customer: Customer) => customer.labs, { onDelete: 'CASCADE' })
@@ -109,7 +109,6 @@ export class Lab extends BaseEntity {
   })
   steps: Steps[];
 
-
   @OneToMany(() => Surveys, (survey) => survey.experiment, {
     onDelete: 'CASCADE',
   })
@@ -119,5 +118,4 @@ export class Lab extends BaseEntity {
     onDelete: 'CASCADE',
   })
   feedbacks: Feedback[];
-
 }
