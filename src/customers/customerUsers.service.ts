@@ -12,18 +12,20 @@ import { User } from 'src/database/entities/user.entity';
 
 @Injectable()
 export class CustomerUsersService {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) { }
 
   async findAll(customerId: string, query: QueryOptions<User>) {
     try {
-      return this.usersService.findAll({...query, where:{customer:{id:customerId} }});
+      return this.usersService.findAll({
+        ...query, where: { customer: { id: customerId } }, enableCache: false // Disable caching here
+      });
     } catch (error) {
       console.error(error);
       throw error;
     }
   }
 
-  async findById(customerId: string, userId: string,options?:FindOneEntityOptions<User>) {
+  async findById(customerId: string, userId: string, options?: FindOneEntityOptions<User>) {
     try {
       const user = this.usersService.findOneBy({
         ...options,
@@ -38,6 +40,7 @@ export class CustomerUsersService {
           customer: {
             id: customerId,
           },
+          enableCache: false // Disable caching here
         },
       });
       if (!user) {
@@ -54,12 +57,12 @@ export class CustomerUsersService {
   }
 
   async update(id: string, updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id,{ ...updateUserDto });
+    return this.usersService.update(id, { ...updateUserDto });
   }
 
   async remove(id: string) {
     return this.usersService.deleteAccount(id);
   }
 
- 
+
 }
