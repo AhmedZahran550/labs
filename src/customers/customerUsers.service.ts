@@ -40,8 +40,8 @@ export class CustomerUsersService {
           customer: {
             id: customerId,
           },
-          enableCache: false // Disable caching here
         },
+        enableCache: false // Disable caching here
       });
       if (!user) {
         throw new ForbiddenException('access denied');
