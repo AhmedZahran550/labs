@@ -12,12 +12,14 @@ import { User } from 'src/database/entities/user.entity';
 
 @Injectable()
 export class CustomerUsersService {
-  constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
   async findAll(customerId: string, query: QueryOptions<User>) {
     try {
       return this.usersService.findAll({
-        ...query, where: { customer: { id: customerId } }, enableCache: false // Disable caching here
+        ...query,
+        where: { customer: { id: customerId } },
+        enableCache: false, // Disable caching here
       });
     } catch (error) {
       console.error(error);
@@ -40,8 +42,8 @@ export class CustomerUsersService {
           customer: {
             id: customerId,
           },
-          enableCache: false // Disable caching here
         },
+        enableCache: false, // Disable caching here
       });
       if (!user) {
         throw new ForbiddenException('access denied');
@@ -63,6 +65,4 @@ export class CustomerUsersService {
   async remove(id: string) {
     return this.usersService.deleteAccount(id);
   }
-
-
 }
