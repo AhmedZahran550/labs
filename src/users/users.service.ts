@@ -104,21 +104,10 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
     const profile = {
       ...customClaims.profile,
     };
-    // Check if the user is expired
-    const isExpired = profile.expireAt && new Date(profile.expireAt) < new Date();
-    if (isExpired && !userDto.expireAt) {
-      // Only throw an error if the user is expired and we are not trying to update the expireAt field
-      throw new ForbiddenException('Cannot update user: the user account is expired.');
-    }
-
-    // Allow updating expireAt even if the account is expired
-    if (userDto.expireAt) {
-      profile.expireAt = userDto.expireAt;
-    }
     !!userDto.policies && (customClaims.policies = userDto.policies);
     !!userDto.roles && (customClaims.roles = userDto.roles);
     !!userDto.customer && (profile.customer = userDto.customer);
-    !!userDto.expireAt && (profile.expireAt = userDto.expireAt);
+    //!!userDto.expireAt && (profile.expireAt = userDto.expireAt);
     !!userDto.firstName && (profile.firstName = userDto.firstName);
     !!userDto.lastName && (profile.lastName = userDto.lastName);
     typeof userDto.setNewPassword === 'boolean' && (profile.setNewPassword = userDto.setNewPassword);
