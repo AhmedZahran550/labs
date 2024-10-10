@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, NotFoundException, ForbiddenException ,Inject} from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, ForbiddenException, Inject } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FilterOperator } from 'nestjs-paginate';
 import { DBService } from 'src/database/db.service';
@@ -31,9 +31,9 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
     @InjectRepository(User)
     private userRepository: Repository<User>,
     private customersService: CustomersService,
-    @Inject(CACHE_MANAGER) cacheManager: CacheStore
+    @Inject(CACHE_MANAGER) cacheManager: CacheStore,
   ) {
-    super(userRepository, USER_PAGINATION_CONFIG,cacheManager);
+    super(userRepository, USER_PAGINATION_CONFIG, cacheManager);
   }
 
   async FireBaseAuthUser(createUserDto: CreateUserDto) {
@@ -63,7 +63,7 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
 
   async createUser(createUserDto: CreateUserDto): Promise<User> {
     try {
-      const customer = await this.customersService.findOne(createUserDto.customer?.id,{});
+      const customer = await this.customersService.findOne(createUserDto.customer?.id, {});
       if (!customer) {
         throw new NotFoundException(`Customer with ID ${createUserDto.customer?.id} not found.`);
       }
@@ -104,6 +104,17 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
     const profile = {
       ...customClaims.profile,
     };
+    // Check if the user is expired
+    const isExpired = profile.expireAt && new Date(profile.expireAt) < new Date();
+    if (isExpired && !userDto.expireAt) {
+      // Only throw an error if the user is expired and we are not trying to update the expireAt field
+      throw new ForbiddenException('Cannot update user: the user account is expired.');
+    }
+
+    // Allow updating expireAt even if the account is expired
+    if (userDto.expireAt) {
+      profile.expireAt = userDto.expireAt;
+    }
     !!userDto.policies && (customClaims.policies = userDto.policies);
     !!userDto.roles && (customClaims.roles = userDto.roles);
     !!userDto.customer && (profile.customer = userDto.customer);
@@ -128,7 +139,7 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
     const properties: CreateRequest = {};
     properties.disabled = true;
     const user = await auth.updateUser(id, properties);
-    if(user){
+    if (user) {
       await super.softDelete(id);
     }
   }
