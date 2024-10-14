@@ -107,7 +107,7 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
     !!userDto.policies && (customClaims.policies = userDto.policies);
     !!userDto.roles && (customClaims.roles = userDto.roles);
     !!userDto.customer && (profile.customer = userDto.customer);
-    //!!userDto.expireAt && (profile.expireAt = userDto.expireAt);
+    !!userDto.expireAt && (profile.expireAt = userDto.expireAt);
     !!userDto.firstName && (profile.firstName = userDto.firstName);
     !!userDto.lastName && (profile.lastName = userDto.lastName);
     typeof userDto.setNewPassword === 'boolean' && (profile.setNewPassword = userDto.setNewPassword);
