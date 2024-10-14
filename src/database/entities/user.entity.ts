@@ -22,6 +22,7 @@ import { KitActivation } from './kit_activations.entity';
 import { StudentCourse } from './studentCourse.entity';
 import { Exercise } from './exercise.entity';
 import { UserClass } from './userClass.entity';
+import { Log } from './log.entity';
 
 export const USER_EMAIL_IDX = 'user_email_idx';
 
@@ -122,4 +123,9 @@ export class User extends BaseEntity {
     onDelete: 'CASCADE',
   })
   kitActivations: KitActivation[];
+
+  @OneToMany(() => Log, (log) => log.user, {
+    onDelete: 'CASCADE',
+  })
+  logs: Log[];
 }

@@ -23,6 +23,7 @@ import { QueryEntity } from './entities/query.entity';
 import { Client } from 'src/database/entities/clients.entity';
 import { StudentCourse } from './entities/studentCourse.entity';
 import { Exercise } from './entities/exercise.entity';
+import { Log } from './entities/log.entity';
 
 @Global()
 @Module({
@@ -57,7 +58,8 @@ import { Exercise } from './entities/exercise.entity';
       Content,
       Client,
       QueryEntity,
-      StudentCourse
+      StudentCourse,
+      Log
     ]),
   ],
   providers: [BigQueryService],
