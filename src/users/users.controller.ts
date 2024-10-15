@@ -58,7 +58,7 @@ export class UsersController {
   @HttpCode(HttpStatus.ACCEPTED)
   deleteAccount(@Param('id') userId: string, @AuthUser() user: UserDto) {
     !user.roles.includes(Role.ADMIN) && this.checkAccess(user, userId);
-    return this.usersService.deleteAccount(userId);
+    return this.usersService.softDelete(userId);
   }
 
   @Delete(':id')

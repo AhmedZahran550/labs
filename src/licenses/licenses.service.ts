@@ -47,7 +47,7 @@ export class LicensesService {
       await this.customersService.delete(licenseId);
       // Delete courses where user.customer.id matches licenseId
       const usersIds = users.map((u) => {
-        this.usersService.remove(u.id);
+        this.usersService.delete(u.id);
         return u.id;
       });
       const course = await this.coursesService.findOneBy({ where: { createdBy: In(usersIds) }});
@@ -116,8 +116,8 @@ export class LicensesService {
           throw error;
         }
       } else {
-        await this.usersService.remove(createdStudentUser.id);
-        await this.usersService.remove(createdTeacherUser.id);
+        await this.usersService.delete(createdStudentUser.id);
+        await this.usersService.delete(createdTeacherUser.id);
         await queryRunner.rollbackTransaction();
       }
       handleError(error);

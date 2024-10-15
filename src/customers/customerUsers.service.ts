@@ -63,6 +63,6 @@ export class CustomerUsersService {
   }
 
   async remove(id: string) {
-    return this.usersService.deleteAccount(id);
+    return this.usersService.delete(id);
   }
 }
