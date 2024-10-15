@@ -22,6 +22,7 @@ import { CoursesService } from 'src/courses/courses.service';
 import { UpdateCourseDto } from 'src/courses/dto/update-course.dto';
 import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
 import { ClassesService } from './classes.service';
+import { UpdateClassAssignmentDto } from './dto/update-class-assignment.dto';
 
 @Controller('classes/:classId/assignments')
 @Roles(Role.INSTRUCTOR, Role.LMS_ADMIN)
@@ -51,7 +52,7 @@ export class ClassesAssignmentsController {
   async update(
     @Param('classId') classId: string,
     @Param('assignmentId') assignmentId: string,
-    @Body() updateCourseDto: UpdateCourseDto,
+    @Body() updateClassAssignmentDto: UpdateClassAssignmentDto,
     @AuthUser() user: UserDto,
   ) {
     const course = await this.coursesService.findOne(assignmentId);
@@ -59,7 +60,7 @@ export class ClassesAssignmentsController {
       throw new ForbiddenException('You do not have permission to update this assignment');
     }
 
-    return this.coursesService.update(assignmentId, updateCourseDto);
+    return this.classesAssignmentsService.updateCourseAndLab(assignmentId, updateClassAssignmentDto);
   }
 
   @Get()

@@ -16,6 +16,7 @@ import { ExercisesService } from 'src/exercises/exercises.service';
 import { PaginateQuery } from 'nestjs-paginate';
 import { Notification, NotificationType } from 'src/database/entities/notification.entity';
 import { UserClass } from 'src/database/entities/userClass.entity';
+import { UpdateClassAssignmentDto } from './dto/update-class-assignment.dto';
 
 @Injectable()
 export class ClassesAssignmentsService {
@@ -200,5 +201,75 @@ export class ClassesAssignmentsService {
       studentCourse: { course: { class: { id } } },
     });
     return scores;
+  }
+
+  async updateCourseAndLab(assignmentId: string, updateDto: UpdateClassAssignmentDto): Promise<Course> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // Fetch the existing course and related course lab
+      const course = await queryRunner.manager.findOne(Course, {
+        where: { id: assignmentId },
+        relations: ['courseLabs'],
+      });
+
+      if (!course) {
+        throw new NotFoundException('Course not found');
+      }
+
+      const courseLab = course.courseLabs[0];
+
+      // Update the Course fields only if they are provided in the updateDto
+      if (updateDto.name) {
+        course.name = updateDto.name;
+      }
+      if (updateDto.desc) {
+        course.desc = updateDto.desc;
+      }
+      if (updateDto.startDate) {
+        course.startDate = updateDto.startDate;
+      }
+      if (updateDto.endDate) {
+        course.endDate = updateDto.endDate;
+      }
+
+      // Update experimentOptions if present in the updateDto
+      if (updateDto.experimentOptions) {
+        course.experimentOptions = {
+          modes: updateDto.experimentOptions.modes || course.experimentOptions.modes,
+          accessibility: updateDto.experimentOptions.accessibility || course.experimentOptions.accessibility,
+          programming: updateDto.experimentOptions.programming || course.experimentOptions.programming,
+          exercisePlayTimes: updateDto.experimentOptions.exercisePlayTimes ?? 3,
+        };
+      }
+
+      // Update the CourseLab fields based on the payload
+      if (updateDto.timeRef) {
+        courseLab.timeRef = updateDto.timeRef;
+      }
+      if (updateDto.startDate) {
+        courseLab.startDate = updateDto.startDate;
+      }
+      if (updateDto.endDate) {
+        courseLab.endDate = updateDto.endDate;
+      }
+
+      // Save the updated Course and CourseLab
+      await queryRunner.manager.save(course);
+      await queryRunner.manager.save(courseLab);
+
+      await queryRunner.commitTransaction();
+
+      return course;
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw handleError(error);
+    } finally {
+      if (!queryRunner.isReleased) {
+        await queryRunner.release();
+      }
+    }
   }
 }

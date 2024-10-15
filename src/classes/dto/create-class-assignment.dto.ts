@@ -1,11 +1,21 @@
-import { Type } from "class-transformer";
-import { ArrayMaxSize, IsArray, IsDate, IsEnum, IsNumber, IsOptional, IsString, ValidateNested, IsBoolean } from "class-validator";
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsDate,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  ValidateNested,
+  IsBoolean,
+} from 'class-validator';
 
 enum ProgrammingType {
-  smcq = "smcq",
-  scratch = "scratch",
-  frq = "frq",
-  none = "none"
+  smcq = 'smcq',
+  scratch = 'scratch',
+  frq = 'frq',
+  none = 'none',
 }
 
 class ExerciseMode {
@@ -23,7 +33,7 @@ class VirtualMode {
   estimatedTime: number;
 }
 
-class TimeRef {
+export class TimeRef {
   @ValidateNested()
   @Type(() => ExerciseMode)
   excerciseMode: ExerciseMode;
