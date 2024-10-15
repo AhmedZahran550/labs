@@ -10,8 +10,10 @@ import {
 import { SessionsService } from './sessions.service';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { UpdateSessionDto } from './dto/update-session.dto';
-import { Roles } from 'src/auth/decorator';
+import { AuthUser, Roles } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
+import { Paginate, PaginateQuery } from 'nestjs-paginate';
+import { UserDto } from '@common/models/user.model';
 
 @Roles(Role.ADMIN)
 @Controller('sessions')
@@ -19,13 +21,13 @@ export class SessionsController {
   constructor(private readonly sessionsService: SessionsService) {}
 
   @Post()
-  create(@Body() createSessionDto: CreateSessionDto) {
-    return this.sessionsService.create(createSessionDto);
+  create(@Body() createSessionDto: CreateSessionDto,@AuthUser() user: UserDto) {
+    return this.sessionsService.create({...createSessionDto,createdBy:user.id} as any);
   }
 
   @Get()
-  findAll() {
-    return this.sessionsService.findAll();
+  findAll(@Paginate() query: PaginateQuery) {
+    return this.sessionsService.findAll(query);
   }
 
   @Get(':id')
@@ -40,6 +42,6 @@ export class SessionsController {
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.sessionsService.remove(id);
+    return this.sessionsService.delete(id);
   }
 }

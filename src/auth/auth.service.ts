@@ -17,20 +17,19 @@ export class AuthService {
   ) {}
 
   async renewSession(user: UserDto) {
-    const sixtyMinutesAfter = new Date().getTime() + 60 * 60000;
-    const expiry = this.sessionsService.fromMillisToTimestamp(sixtyMinutesAfter);
-    await this.sessionsService.update(user.id, {
+    const expiry = new Date().getTime() + 60 * 60000;
+    await this.sessionsService.update(user.sessionId, {
       expiry,
     });
   }
 
   async deleteSession(user: UserDto) {
-    await this.sessionsService.remove(user.id);
+    await this.sessionsService.delete(user.sessionId);
   }
 
   async logout(user: UserDto) {
     try {
-      return await this.sessionsService.remove(user.sessionId);
+      return await this.sessionsService.delete(user.sessionId);
     } catch (error) {}
   }
 
