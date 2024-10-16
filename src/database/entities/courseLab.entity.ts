@@ -1,5 +1,4 @@
 import { Column, Entity, Index, JoinColumn, JoinTable, ManyToMany, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { BaseEntity } from './base.entity';
 import { Course } from './course.entity';
 import { Lab, TimeRef } from './lab.entity';
 import { BaseIDEntity } from './base-id.entity';

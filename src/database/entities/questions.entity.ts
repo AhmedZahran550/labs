@@ -1,7 +1,7 @@
 import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne } from 'typeorm';
 import { Customer } from './customer.entity';
 import { BaseEntity } from './base.entity';
-import { PostQuizQuestion, PostAnswer } from 'src/experiments/entities/experiment.entity';
+import { PostQuizQuestion, PostAnswer } from '../../experiments/entities/experiment.entity';
 import { Lab } from './lab.entity';
 import { CourseLab } from './courseLab.entity';
 

@@ -1,7 +1,7 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
 import { IsArray, IsBoolean, IsDate, IsEnum, IsNumber, IsOptional, IsString, Max, Min, ValidateNested } from 'class-validator';
-import { Experiment } from 'src/experiments/entities/experiment.entity';
+import { Experiment } from '../../experiments/entities/experiment.entity';
 
 export class CreateUserDto {
   @IsString()

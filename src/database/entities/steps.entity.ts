@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne } from 'typeorm';
 import { BaseEntity } from './base.entity';
-import { Step } from 'src/experiments/entities/experiment.entity';
+import { Step } from '../../experiments/entities/experiment.entity';
 import { Lab } from './lab.entity';
 
 @Entity({ name: 'steps' })

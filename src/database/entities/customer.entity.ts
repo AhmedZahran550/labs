@@ -10,12 +10,10 @@ import {
 } from 'typeorm';
 import { User } from './user.entity';
 import { BaseEntity } from './base.entity';
-import { PartialType } from '@nestjs/mapped-types';
-import { Type } from 'class-transformer';
-import { Experiment } from 'src/experiments/entities/experiment.entity';
+import { Experiment } from '../../experiments/entities/experiment.entity';
 import { Lab } from './lab.entity';
 import { Class } from './class.entity';
-import { CustomerType } from 'src/customers/dto/create-customer.dto';
+import { CustomerType } from '../../customers/dto/create-customer.dto';
 import { Max, Min } from 'class-validator';
 import { Question } from './questions.entity';
 import { Kit } from './kit.entity';

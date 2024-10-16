@@ -10,17 +10,14 @@ import {
   Unique,
 } from 'typeorm';
 import { BaseEntity } from './base.entity';
-import { Gender, UserPolicy } from 'src/auth/dto/create-user.dto';
+import { Gender, UserPolicy } from '../../auth/dto/create-user.dto';
 import { Customer } from './customer.entity';
-import { Course } from './course.entity';
-import { Class } from './class.entity';
 import { Role } from '../../common/models/role.model';
 import { Surveys } from './surveys.entity';
 import { Feedback } from './feedback.entity';
 import { Notification } from './notification.entity';
 import { KitActivation } from './kit_activations.entity';
 import { StudentCourse } from './studentCourse.entity';
-import { Exercise } from './exercise.entity';
 import { UserClass } from './userClass.entity';
 import { Log } from './log.entity';
 import { Session } from './sessions.entity';

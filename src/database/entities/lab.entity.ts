@@ -4,11 +4,10 @@ import { CourseLab } from './courseLab.entity';
 import { Customer } from './customer.entity';
 import { Experiment } from '../../experiments/entities/experiment.entity';
 import { Question } from './questions.entity';
-import { LearningSystem } from 'src/experiments/dto/create-experiment.dto';
+import { LearningSystem } from '../../experiments/dto/create-experiment.dto';
 import { Steps } from './steps.entity';
 import { Surveys } from './surveys.entity';
 import { Feedback } from './feedback.entity';
-import { Exercise } from './exercise.entity';
 
 export enum LabType {
   experiment = 'experiment',

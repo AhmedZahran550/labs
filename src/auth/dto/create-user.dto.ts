@@ -1,4 +1,4 @@
-import appConstants from '@common/constants';
+import appConstants from '../../common/constants';
 import { Transform, Type } from 'class-transformer';
 import {
   IsArray,

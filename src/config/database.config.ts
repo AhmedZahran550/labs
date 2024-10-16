@@ -11,7 +11,7 @@ export default registerAs('database', (): TypeOrmModuleOptions => {
     database: process.env.DB_NAME,
     connectTimeoutMS: 5000,
     maxQueryExecutionTime: 5000,
-    synchronize: process.env.DB_SYNC ? Boolean(process.env.DB_SYNC) : false,
+    synchronize:false,
     logging: process.env.DB_LOGGING ? Boolean(process.env.DB_LOGGING) : false,
     entities: [`${__dirname}/../database/entities/*.entity{.ts,.js}`],
   };
