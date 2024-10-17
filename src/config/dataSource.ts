@@ -1,9 +1,9 @@
-import { DataSource } from 'typeorm';
+import { DataSource, DataSourceOptions } from 'typeorm';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-export const AppDataSource = new DataSource({
+export const dataSourceOptions:DataSourceOptions = {
   type: 'postgres',
   host: process.env.DB_HOST,
   port: parseInt(process.env.DB_PORT) || 5432,
@@ -14,4 +14,5 @@ export const AppDataSource = new DataSource({
   migrations: [`${__dirname} /../database/migrations/*{.ts,.js}`],
   synchronize: false,  // Disable sync for production, use migrations instead
   logging: Boolean(process.env.DB_LOGGING) || false,
-});
+}
+export const AppDataSource = new DataSource(dataSourceOptions);
