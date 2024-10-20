@@ -48,11 +48,11 @@ export class Step {
     test: any;
   };
 
-  order?:number;
-  
+  order?: number;
+
   hideTitle: boolean;
 
-  timer:timer;
+  timer: timer;
 
   mindUp: mindUp;
 
@@ -72,13 +72,13 @@ export class Step {
   @Type(() => Narration)
   narration?: Narration;
 }
-class image{
-  url?:string
+class image {
+  url?: string;
 }
-class timer{
+class timer {
   timeInSeconds: number;
 }
-class mindUp{
+class mindUp {
   expId?: string;
   stepId?: string;
   summary?: Localize;
@@ -126,8 +126,6 @@ class AvatarHint {
   @IsNumber()
   duration?: number;
 }
-
-
 
 class Component {
   @IsString()
@@ -357,8 +355,6 @@ class Answer {
   correct: boolean;
 }
 
-
-
 export class PostAnswer {
   @IsString()
   @IsOptional()
@@ -384,9 +380,7 @@ export class PostAnswer {
   points?: Point[];
 }
 
-
 export class PostQuizQuestion {
-  
   id: string;
 
   @IsString()
@@ -406,8 +400,6 @@ export class PostQuizQuestion {
 
   @IsIn(['graph', 'mcq'])
   questionType: 'graph' | 'mcq';
-
- 
 }
 
 class PostGraph {

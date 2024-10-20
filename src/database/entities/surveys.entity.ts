@@ -1,9 +1,8 @@
 import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne } from 'typeorm';
 import { BaseEntity } from './base.entity';
-import { Step } from 'src/experiments/entities/experiment.entity';
 import { Lab } from './lab.entity';
 import { User } from './user.entity';
-import { SurveyAnswer } from 'src/surveys/dto/create-answers.dto';
+import { SurveyAnswer } from '../../surveys/dto/create-answers.dto';
 
 @Entity({ name: 'survey' })
 export class Surveys extends BaseEntity {

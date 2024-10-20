@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, NotFoundException, ForbiddenException ,Inject} from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, ForbiddenException, Inject } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FilterOperator } from 'nestjs-paginate';
 import { DBService } from 'src/database/db.service';
@@ -31,9 +31,9 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
     @InjectRepository(User)
     private userRepository: Repository<User>,
     private customersService: CustomersService,
-    @Inject(CACHE_MANAGER) cacheManager: CacheStore
+    @Inject(CACHE_MANAGER) cacheManager: CacheStore,
   ) {
-    super(userRepository, USER_PAGINATION_CONFIG,cacheManager);
+    super(userRepository, USER_PAGINATION_CONFIG, cacheManager);
   }
 
   async FireBaseAuthUser(createUserDto: CreateUserDto) {
@@ -63,7 +63,7 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
 
   async createUser(createUserDto: CreateUserDto): Promise<User> {
     try {
-      const customer = await this.customersService.findOne(createUserDto.customer?.id,{});
+      const customer = await this.customersService.findOne(createUserDto.customer?.id, {});
       if (!customer) {
         throw new NotFoundException(`Customer with ID ${createUserDto.customer?.id} not found.`);
       }
@@ -124,19 +124,19 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
     return newDto;
   }
 
-  async deleteAccount(id: string) {
+  async softDelete(id: string) {
     const properties: CreateRequest = {};
     properties.disabled = true;
     const user = await auth.updateUser(id, properties);
-    if(user){
+    if (user) {
       await super.softDelete(id);
     }
   }
 
-  async remove(id: string) {
+  async delete(id: string) {
     try {
       await auth.deleteUser(id);
-      return await this.delete(id);
+      return await super.delete(id);
     } catch (error) {
       // TODO check logic and replace with handleError function
       if (Array.isArray(error.code) && error.code?.includes('auth/')) {

@@ -1,5 +1,5 @@
 import { Entity, Column, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
-import { User } from 'src/database/entities/user.entity';
+import { User } from '../../database/entities/user.entity';
 import { BaseEntity } from './base.entity';
 import { Message } from './ticketMessage.entity';
 import { Course } from './course.entity';

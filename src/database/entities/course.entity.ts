@@ -1,12 +1,10 @@
 import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, OneToMany } from 'typeorm';
-import { User } from './user.entity';
 import { BaseEntity } from './base.entity';
-import { ExperimentOptions, ScorePerTrail, TimeRef, Weights } from 'src/courses/dto/create-course.dto';
+import { ExperimentOptions, ScorePerTrail, TimeRef, Weights } from '../../courses/dto/create-course.dto';
 import { CourseLab } from './courseLab.entity';
 import { Class } from './class.entity';
 import { Ticket } from './tickets.entity';
 import { StudentCourse } from './studentCourse.entity';
-import { Exercise } from './exercise.entity';
 import { CourseClass } from './courseClass.entity';
 
 export enum CourseType {

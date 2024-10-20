@@ -1,22 +1,22 @@
-import { DBService } from 'src/database/db.service';
-import { Injectable, BadRequestException, Inject, forwardRef } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, Repository } from 'typeorm';
-import { CreateExperimentDto } from './dto/create-experiment.dto';
-import { Lab } from '../database/entities/lab.entity';
-import { QueryOptions, Page } from 'src/database/query-options';
-import { Experiment } from './entities/experiment.entity';
-import { CreateScoreDto } from 'src/exercises/dto/create-score.dto';
-import { ApiOptionsDto } from './dto/api-options.dto';
-import { UserDto } from '@common/models/user.model';
-import { CoursesService } from 'src/courses/courses.service';
-import { CoursesLabsService } from 'src/courses/courseLabs.service';
-import { CustomersService } from 'src/customers/customers.service';
 import { ApiUtil } from '@common/apiUtil';
-import { v4 as uuid } from 'uuid';
-import { ExperimentMerger } from './experiment.merger';
-import { ExercisesService } from 'src/exercises/exercises.service';
+import { UserDto } from '@common/models/user.model';
 import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
+import { BadRequestException, Inject, Injectable, forwardRef } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { CoursesLabsService } from 'src/courses/courseLabs.service';
+import { CoursesService } from 'src/courses/courses.service';
+import { CustomersService } from 'src/customers/customers.service';
+import { DBService } from 'src/database/db.service';
+import { Page, QueryOptions } from 'src/database/query-options';
+import { CreateScoreDto } from 'src/exercises/dto/create-score.dto';
+import { ExercisesService } from 'src/exercises/exercises.service';
+import { Repository } from 'typeorm';
+import { v4 as uuid } from 'uuid';
+import { Lab } from '../database/entities/lab.entity';
+import { ApiOptionsDto } from './dto/api-options.dto';
+import { CreateExperimentDto } from './dto/create-experiment.dto';
+import { Experiment } from './entities/experiment.entity';
+import { ExperimentMerger } from './experiment.merger';
 export interface VariableItem {
   id: string;
   name: string;
@@ -57,16 +57,47 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     private readonly courseLabsService: CoursesLabsService,
     private readonly customersService: CustomersService,
     private readonly exerciseService: ExercisesService,
-    @Inject(CACHE_MANAGER)cacheManger:CacheStore
+    @Inject(CACHE_MANAGER) cacheManger: CacheStore,
   ) {
-    super(LabRepository,{}as any , cacheManger);
+    super(LabRepository, {} as any, cacheManger);
   }
-  async setExperiment(id: string, createExperimentDto: CreateExperimentDto) {
+
+  async putExperiment(id: string, userId: string, createExperimentDto: CreateExperimentDto): Promise<void> {
+    // Ensure that the provided key matches the id
     if (createExperimentDto.key !== id) {
       throw new BadRequestException('Invalid key');
     }
-    createExperimentDto.key = id;
-    await this.set({ ...createExperimentDto, id });
+    const content = { ...createExperimentDto } as any;
+    delete content.key;
+    delete content.name;
+    delete content.createdBy;
+    delete content.disabled;
+    delete content.subject;
+    delete content.type;
+    delete content.timeRef;
+    delete content.app;
+    delete content.contentStatus;
+    delete content.gameStatus;
+    delete content.learningSystem;
+
+    const existingLab = this.LabRepository.create({
+      id,
+      key: createExperimentDto.key,
+      name: createExperimentDto.name,
+      subject: createExperimentDto.subject,
+      type: createExperimentDto.type,
+      timeRef: createExperimentDto.timeRef,
+      app: createExperimentDto.app,
+      disabled: createExperimentDto.disabled,
+      contentStatus: createExperimentDto.contentStatus,
+      gameStatus: createExperimentDto.gameStatus,
+      learningSystem: createExperimentDto.learningSystem,
+      createdBy: userId,
+      content,
+    });
+
+    // Save the updated record
+    await this.LabRepository.save(existingLab);
   }
 
   mapContent(data: Lab) {
@@ -83,7 +114,8 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
 
   async findOneEx(id: string, options?: ApiOptionsDto, user?: UserDto) {
     try {
-      const expDoc = this.mapContent(await super.findOne(id));
+      const lab = await super.findOne(id);
+      const expDoc = this.mapContent(lab);
       if (expDoc) {
         const courseLab =
           options.courseId &&
@@ -110,17 +142,6 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
       throw error;
     }
   }
-
-  // async update(id: string, updateExperimentDto: UpdateExperimentDto) {
-  //   try {
-  //     return await this.collection.doc(id).update({ ...updateExperimentDto });
-  //   } catch (error) {
-  //     if (error.code === 5) {
-  //       throw new NotFoundException('Resource not found');
-  //     }
-  //     throw error;
-  //   }
-  // }
 
   private getResistors(exp: Experiment) {
     let newResistors;

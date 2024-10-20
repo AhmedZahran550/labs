@@ -7,11 +7,11 @@ import {
   Extras,
   ScientificThinking,
   TechnicalSkills,
-} from 'src/exercises/dto/create-exercise.dto';
+} from '../../exercises/dto/create-exercise.dto';
 import { Course } from './course.entity';
 import { Lab } from './lab.entity';
 import { BaseEntity } from './base.entity';
-import { CreateScoreDto } from 'src/exercises/dto/create-score.dto';
+import { CreateScoreDto } from '../../exercises/dto/create-score.dto';
 import { StudentCourse } from './studentCourse.entity';
 import { CourseLab } from './courseLab.entity';
 

@@ -1,7 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { User } from './user.entity'; // Assuming you have a User entity
-import { Customer } from './customer.entity'; // Assuming you have a Customer entity
 
 export enum NotificationStatus {
   OPENED = 'opened',

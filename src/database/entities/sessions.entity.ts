@@ -1,0 +1,25 @@
+import {
+    Entity,
+    Column,
+    ManyToOne,
+    JoinColumn,
+  } from 'typeorm';
+  import { User } from './user.entity';
+import { BaseEntity } from './base.entity';
+  
+  @Entity({ name: 'session' })  // Maps the entity to the "session" table
+  export class Session extends BaseEntity  {
+  
+    @Column()
+    signInIp: string;
+  
+    @Column()
+    userAgent: string;
+  
+
+    @ManyToOne(() => User, (user) => user.sessions)
+    @JoinColumn({ name: 'user_id'})
+    user: User;
+  
+  }
+  

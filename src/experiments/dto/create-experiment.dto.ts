@@ -1,11 +1,17 @@
+import { LabSubject, LabType, Status } from 'src/database/entities/lab.entity';
+
 export class CreateExperimentDto {
   id: string;
   code: string;
+  subject: LabSubject;
+  type: LabType;
+  app: string;
   key: string;
   name: string;
+  learningSystem: LearningSystem[];
   status: 'draft' | 'online';
-  contentStatus: 'draft' | 'online';
-  gameStatus: 'draft' | 'in-progress' | 'online';
+  contentStatus: Status;
+  gameStatus: Status;
   ownedBy: string;
   disabled: boolean;
   timeBetweenAnswers: number;
@@ -175,7 +181,7 @@ export interface Graph {
   points: Point[];
 }
 export interface Step {
-  order:number ;
+  order: number;
   id: string;
   // name: string;
   summaryEn: string;
