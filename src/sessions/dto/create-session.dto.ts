@@ -1,7 +1,20 @@
-export class CreateSessionDto {
-  ip: string;
-  agent: string;
-  expiry: any;
+import { UserDto } from "@common/models/user.model";
+import { IsDate, IsOptional, IsString } from "class-validator";
 
-  customer: { id: string };
+export class CreateSessionDto {
+  id:string;
+  @IsString()
+  @IsOptional()
+  signInIp: string;
+
+  @IsString()
+  @IsOptional()
+  userAgent: string;
+  @IsDate()
+  @IsOptional()
+  lastActiveDate :Date;
+
+  expiry? :number;
+  user:UserDto;
+
 }
