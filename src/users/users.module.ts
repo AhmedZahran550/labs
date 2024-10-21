@@ -5,9 +5,8 @@ import { CustomersModule } from '../customers/customers.module';
 import { ProfileController } from './profile.controller';
 import { UsersCSVUploadController } from './users-csv.controller';
 import { UsersCSVService } from './users-csv.service';
-import { SessionsModule } from 'src/sessions/sessions.module';
 @Module({
-  imports:[forwardRef(() =>CustomersModule),SessionsModule],
+  imports:[forwardRef(() =>CustomersModule)],
   controllers: [UsersController, ProfileController, UsersCSVUploadController],
   providers: [UsersService, UsersCSVService],
   exports: [UsersService, UsersCSVService],

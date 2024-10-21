@@ -33,11 +33,12 @@ export class SessionsController {
   }
 
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN, Role.RESELLER, Role.MANAGER)
-  @Patch(':id/lastActive')
-  lastActiveDate(@Param('id') id: string, @Body() updateSessionDto: UpdateSessionDto, @AuthUser() user: UserDto) {
+  @Patch('lastActive')
+  lastActiveDate(@Body() updateSessionDto: UpdateSessionDto, @AuthUser() user: UserDto) {
     const { lastActiveDate } = updateSessionDto;
-    return this.sessionsService.update(id, { lastActiveDate }, { where: { user: { id: user.id } } });
+    return this.sessionsService.update(user.sessionId, { lastActiveDate });
   }
+
 
   @Delete(':id')
   remove(@Param('id') id: string) {

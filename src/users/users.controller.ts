@@ -20,16 +20,11 @@ import { PaginateQuery, Paginate } from 'nestjs-paginate';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { UserDto } from '../common/models/user.model';
-import { SessionsService } from 'src/sessions/sessions.service';
-import { UpdateSessionDto } from 'src/sessions/dto/update-session.dto';
 
 @Controller('users')
 @Roles(Role.ADMIN)
 export class UsersController {
-  constructor(
-    private readonly usersService: UsersService,
-    private readonly sessionsService: SessionsService,
-  ) {}
+  constructor(private readonly usersService: UsersService) {}
 
   @Post()
   create(@Body() userDto: CreateUserDto, @AuthUser() user: UserDto) {
@@ -74,13 +69,6 @@ export class UsersController {
     } else {
       return this.usersService.softDelete(id);
     }
-  }
-
-  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN, Role.RESELLER, Role.MANAGER)
-  @Patch('lastActive')
-  lastActiveDate(@Body() updateSessionDto: UpdateSessionDto, @AuthUser() user: UserDto) {
-    const { lastActiveDate } = updateSessionDto;
-    return this.sessionsService.update(user.sessionId, { lastActiveDate });
   }
 
   checkAccess(user: UserDto, userId?: string) {
