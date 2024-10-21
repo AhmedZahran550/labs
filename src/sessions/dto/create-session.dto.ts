@@ -1,8 +1,9 @@
-import { UserDto } from "@common/models/user.model";
-import { IsDate, IsOptional, IsString } from "class-validator";
+import { UserDto } from '@common/models/user.model';
+import { Type } from 'class-transformer';
+import { IsDate, IsOptional, IsString } from 'class-validator';
 
 export class CreateSessionDto {
-  id:string;
+  id: string;
   @IsString()
   @IsOptional()
   signInIp: string;
@@ -12,9 +13,9 @@ export class CreateSessionDto {
   userAgent: string;
   @IsDate()
   @IsOptional()
-  lastActiveDate :Date;
+  @Type(() => Date)
+  lastActiveDate: Date;
 
-  expiry? :number;
-  user:UserDto;
-
+  expiry?: number;
+  user: UserDto;
 }
