@@ -16,6 +16,11 @@ import { BaseEntity } from './base.entity';
     @Column()
     userAgent: string;
   
+    @Column({
+      type: 'timestamptz', 
+      default: () => 'CURRENT_TIMESTAMP',
+    })
+    lastActiveDate : Date;
 
     @ManyToOne(() => User, (user) => user.sessions)
     @JoinColumn({ name: 'user_id'})

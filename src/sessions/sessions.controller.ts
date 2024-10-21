@@ -1,12 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { SessionsService } from './sessions.service';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { UpdateSessionDto } from './dto/update-session.dto';
@@ -21,8 +13,8 @@ export class SessionsController {
   constructor(private readonly sessionsService: SessionsService) {}
 
   @Post()
-  create(@Body() createSessionDto: CreateSessionDto,@AuthUser() user: UserDto) {
-    return this.sessionsService.create({...createSessionDto,createdBy:user.id} as any);
+  create(@Body() createSessionDto: CreateSessionDto, @AuthUser() user: UserDto) {
+    return this.sessionsService.create({ ...createSessionDto, createdBy: user.id } as any);
   }
 
   @Get()
