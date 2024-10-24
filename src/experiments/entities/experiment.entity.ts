@@ -658,6 +658,9 @@ export class Experiment {
   @IsObject()
   programming?: any;
 
+  @IsOptional()
+  missions?: { id: string }[];
+
   @ValidateNested({ each: true })
   @Type(() => Obj)
   objects: Obj[];

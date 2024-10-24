@@ -10,7 +10,7 @@ export class ActionSkill {
   // Many-to-one relation with MissionOption
   @ManyToOne(() => MissionAction, { onDelete: 'CASCADE', nullable: false })
   @JoinColumn({ name: 'missionAction_id' }) // Specify the foreign key column
-  missionOption: MissionAction;
+  missionAction: MissionAction;
 
   // Many-to-one relation with Skill
   @ManyToOne(() => Skill, { eager: true, nullable: false }) // Eagerly load Skill relation

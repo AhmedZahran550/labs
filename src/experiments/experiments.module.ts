@@ -8,11 +8,22 @@ import { PostquizController } from './postquiz.controller';
 import { ExperimentService } from './experiments.service';
 import { QuestionsModule } from 'src/questions/questions.module';
 import { ExercisesModule } from 'src/exercises/exercises.module';
+import { ActionSkill } from 'src/database/entities/actionSkills.entity';
+import { MissionAction } from 'src/database/entities/missionActions.entity';
+import { Mission } from 'src/database/entities/missions.entity';
+import { Lab } from 'src/database/entities/lab.entity';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
-  imports: [CustomersModule, forwardRef(() => CoursesModule),QuestionsModule,ExercisesModule],
-  controllers: [StepsController, ExperimentsController,PostquizController],
-  providers: [StepsService,ExperimentService],
+  imports: [
+    TypeOrmModule.forFeature([Lab, Mission, MissionAction, ActionSkill]),
+    CustomersModule,
+    forwardRef(() => CoursesModule),
+    QuestionsModule,
+    ExercisesModule,
+  ],
+  controllers: [StepsController, ExperimentsController, PostquizController],
+  providers: [StepsService, ExperimentService],
   exports: [ExperimentService],
 })
 export class ExperimentsModule {}
