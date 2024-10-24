@@ -20,6 +20,7 @@ import { ExperimentMerger } from './experiment.merger';
 import { Mission } from 'src/database/entities/missions.entity';
 import { MissionAction } from 'src/database/entities/missionActions.entity';
 import { ActionSkill } from 'src/database/entities/actionSkills.entity';
+import { CourseSkill } from 'src/database/entities/courseSkill.entity';
 export interface VariableItem {
   id: string;
   name: string;
@@ -63,6 +64,8 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     @InjectRepository(Mission) private missionRepository: Repository<Mission>,
     @InjectRepository(MissionAction) private missionActionRepository: Repository<MissionAction>,
     @InjectRepository(ActionSkill) private actionSkillRepository: Repository<ActionSkill>,
+    @InjectRepository(CourseSkill)
+    private readonly courseSkillRepository: Repository<CourseSkill>,
     @Inject(CACHE_MANAGER) cacheManger: CacheStore,
   ) {
     super(LabRepository, {} as any, cacheManger);
@@ -357,32 +360,44 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
 
   private async getMissionsForCourse(courseId: string): Promise<{ id: string }[]> {
     try {
+      // Step 1: Validate that the course exists
       const course = await this.coursesService.findOne(courseId);
-      if (!course) throw new NotFoundException(`Course with ID ${courseId} not found.`);
-
-      const selectedSkills = course.selectedSkills;
-      if (!selectedSkills || selectedSkills.length === 0) {
-        return []; // Return an empty array if no skills are selected
+      if (!course) {
+        throw new NotFoundException(`Course with ID ${courseId} not found.`);
       }
 
+      // Step 2: Retrieve associated skills from the course_skill table
+      const courseSkills = await this.courseSkillRepository.find({
+        where: { course: { id: courseId } },
+        relations: ['skill'], // Fetch the related skills
+      });
+
+      // Extract skill IDs from the courseSkills records
+      const skillIds = courseSkills.map((cs) => cs.skill.id);
+      if (skillIds.length === 0) {
+        return []; // Return an empty array if no skills are associated with the course
+      }
+
+      // Step 3: Find actions associated with the selected skills
       const actionSkills = await this.actionSkillRepository.find({
-        where: { skill: { id: In(selectedSkills) } },
-        relations: ['missionAction'], // Use the correct relation name
+        where: { skill: { id: In(skillIds) } },
+        relations: ['missionAction'], // Ensure the relation name is correct
       });
 
       const actionIds = [...new Set(actionSkills.map((as) => as.missionAction.id))];
-
       if (actionIds.length === 0) {
-        return []; // Return an empty array if no actions are found
+        return []; // Return an empty array if no matching actions are found
       }
 
+      // Step 4: Fetch missions that contain the selected actions
       const missions = await this.missionRepository
         .createQueryBuilder('mission')
         .leftJoin('mission.actions', 'missionAction')
         .where('missionAction.id IN (:...actionIds)', { actionIds })
         .getMany();
 
-      return missions.map((mission) => ({ id: mission.id })); // Return only the mission IDs
+      // Step 5: Return only the mission IDs
+      return missions.map((mission) => ({ id: mission.id }));
     } catch (error) {
       console.error('Error fetching missions for course:', error);
       return []; // Return an empty array on error

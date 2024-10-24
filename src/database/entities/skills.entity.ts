@@ -1,4 +1,5 @@
-import { Entity, PrimaryColumn, Column } from 'typeorm';
+import { Entity, PrimaryColumn, Column, OneToMany } from 'typeorm';
+import { CourseSkill } from './courseSkill.entity';
 
 @Entity()
 export class Skill {
@@ -10,4 +11,7 @@ export class Skill {
 
   @Column()
   category: string;
+
+  @OneToMany(() => CourseSkill, (courseSkill) => courseSkill.skill)
+  courseSkills: CourseSkill[];
 }

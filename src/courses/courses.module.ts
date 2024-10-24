@@ -19,6 +19,11 @@ import { StudentCoursesService } from './student-course.service';
 import { CourseClassEnrollmentController } from './courseClassEnrollment.controller';
 import { CourseClassEnrollmentService } from './courseClassEnrollment.service';
 import { QuestionsModule } from 'src/questions/questions.module';
+import { CourseSkill } from 'src/database/entities/courseSkill.entity';
+import { Skill } from 'src/database/entities/skills.entity';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from 'src/database/entities/user.entity';
+import { StudentCourse } from 'src/database/entities/studentCourse.entity';
 
 @Module({
   controllers: [
@@ -30,10 +35,33 @@ import { QuestionsModule } from 'src/questions/questions.module';
     UserCoursesController,
     CourseEnrollmentController,
     StudentCoursesController,
-    CourseClassEnrollmentController
+    CourseClassEnrollmentController,
   ],
-  providers: [CoursesService, CoursesLabsService, CourseLabPostQuizService, CourseUsersService, CourseEnrollmentService, StudentCoursesService, CourseClassEnrollmentService],
-  exports: [CoursesService, CoursesLabsService, CourseLabPostQuizService, CourseUsersService, CourseEnrollmentService, StudentCoursesService, CourseClassEnrollmentService],
-  imports: [forwardRef(() => ExperimentsModule),UsersModule,QuestionsModule,forwardRef(() => ExercisesModule)],
+  providers: [
+    CoursesService,
+    CoursesLabsService,
+    CourseLabPostQuizService,
+    CourseUsersService,
+    CourseEnrollmentService,
+    StudentCoursesService,
+    CourseClassEnrollmentService,
+  ],
+  exports: [
+    CoursesService,
+    CoursesLabsService,
+    CourseLabPostQuizService,
+    CourseUsersService,
+    CourseEnrollmentService,
+    StudentCoursesService,
+    CourseClassEnrollmentService,
+    TypeOrmModule,
+  ],
+  imports: [
+    forwardRef(() => ExperimentsModule),
+    UsersModule,
+    QuestionsModule,
+    forwardRef(() => ExercisesModule),
+    TypeOrmModule.forFeature([Skill, CourseSkill, User, StudentCourse]),
+  ],
 })
 export class CoursesModule {}

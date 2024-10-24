@@ -20,6 +20,7 @@ import { checkAccess } from '@common/auth-utils';
 import { UserDto } from '@common/models/user.model';
 import { isDate } from 'class-validator';
 import { Course } from 'src/database/entities/course.entity';
+import { AddSkillsToCourseDto } from './dto/add-skill-to-course.dto';
 
 @Controller('users/:userId/courses')
 @Roles(Role.INSTRUCTOR)
@@ -32,6 +33,17 @@ export class UserCoursesController {
       userId,
     });
     return this.coursesService.create({ ...createCourseDto, createdBy: user.id } as any);
+  }
+
+  // New endpoint to create course_skill records
+  @Post(':courseId/skills')
+  async addSkillsToCourse(
+    @Param('courseId') courseId: string,
+    @Body() addSkillsToCourseDto: AddSkillsToCourseDto,
+    @AuthUser() user: UserDto,
+  ) {
+    const { skillIds } = addSkillsToCourseDto;
+    return this.coursesService.addSkillsToCourse(courseId, skillIds, user);
   }
 
   @Patch(':courseId')

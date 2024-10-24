@@ -1,5 +1,5 @@
 import { DBService } from 'src/database/db.service';
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, In, Repository } from 'typeorm';
 import { CreateCourseDto } from './dto/create-course.dto';
@@ -9,6 +9,9 @@ import { Page, QueryOptions } from 'src/database/query-options';
 import { paginate } from 'nestjs-paginate';
 import { StudentCourse } from 'src/database/entities/studentCourse.entity';
 import { CourseLab } from 'src/database/entities/courseLab.entity';
+import { CourseSkill } from 'src/database/entities/courseSkill.entity';
+import { Skill } from 'src/database/entities/skills.entity';
+import { UserDto } from '@common/models/user.model';
 
 @Injectable()
 export class CoursesService extends DBService<Course, CreateCourseDto> {
@@ -19,6 +22,10 @@ export class CoursesService extends DBService<Course, CreateCourseDto> {
     private userRepository: Repository<User>,
     @InjectRepository(StudentCourse)
     private readonly studentCourseRepository: Repository<StudentCourse>,
+    @InjectRepository(Skill)
+    private readonly skillRepository: Repository<Skill>,
+    @InjectRepository(CourseSkill)
+    private readonly courseSkillRepository: Repository<CourseSkill>,
   ) {
     super(courseRepository);
   }
@@ -102,5 +109,28 @@ export class CoursesService extends DBService<Course, CreateCourseDto> {
       console.error('Error fetching courses with stats:', error);
       throw new Error('Could not fetch courses with statistics. Please try again later.');
     }
+  }
+
+  // Method to add skills to a course
+  async addSkillsToCourse(courseId: string, skillIds: string[], user: UserDto): Promise<CourseSkill[]> {
+    // Validate the course exists
+    const course = await this.courseRepository.findOne({ where: { id: courseId } });
+    if (!course) {
+      throw new NotFoundException(`Course with ID ${courseId} not found.`);
+    }
+
+    // Validate the skills exist
+    const skills = await this.skillRepository.find({ where: { id: In(skillIds) } });
+    if (skills.length !== skillIds.length) {
+      throw new BadRequestException('Some skill IDs are invalid or do not exist.');
+    }
+
+    console.log(skills);
+
+    // Create CourseSkill entries
+    const courseSkills = skills.map((skill) =>
+      this.courseSkillRepository.create({ course, skill, createdBy: user.id }),
+    );
+    return await this.courseSkillRepository.save(courseSkills);
   }
 }

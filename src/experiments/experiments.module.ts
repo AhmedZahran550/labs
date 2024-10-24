@@ -13,10 +13,11 @@ import { MissionAction } from 'src/database/entities/missionActions.entity';
 import { Mission } from 'src/database/entities/missions.entity';
 import { Lab } from 'src/database/entities/lab.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CourseSkill } from 'src/database/entities/courseSkill.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Lab, Mission, MissionAction, ActionSkill]),
+    TypeOrmModule.forFeature([Lab, Mission, MissionAction, ActionSkill, CourseSkill]),
     CustomersModule,
     forwardRef(() => CoursesModule),
     QuestionsModule,

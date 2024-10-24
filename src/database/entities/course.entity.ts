@@ -6,6 +6,7 @@ import { Class } from './class.entity';
 import { Ticket } from './tickets.entity';
 import { StudentCourse } from './studentCourse.entity';
 import { CourseClass } from './courseClass.entity';
+import { CourseSkill } from './courseSkill.entity';
 
 export enum CourseType {
   general = 'general',
@@ -92,6 +93,6 @@ export class Course extends BaseEntity {
   @OneToMany(() => Ticket, (ticket) => ticket.course)
   tickets: Ticket[];
 
-  @Column({ type: 'jsonb', nullable: true })
-  selectedSkills: string[]; // New column for storing selected skills
+  @OneToMany(() => CourseSkill, (courseSkill) => courseSkill.course, { cascade: true })
+  courseSkills: CourseSkill[];
 }
