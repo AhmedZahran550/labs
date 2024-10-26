@@ -1,7 +1,7 @@
 import { ApiUtil } from '@common/apiUtil';
 import { UserDto } from '@common/models/user.model';
 import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
-import { BadRequestException, Inject, Injectable, forwardRef } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CoursesLabsService } from 'src/courses/courseLabs.service';
 import { CoursesService } from 'src/courses/courses.service';
@@ -10,13 +10,17 @@ import { DBService } from 'src/database/db.service';
 import { Page, QueryOptions } from 'src/database/query-options';
 import { CreateScoreDto } from 'src/exercises/dto/create-score.dto';
 import { ExercisesService } from 'src/exercises/exercises.service';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { v4 as uuid } from 'uuid';
 import { Lab } from '../database/entities/lab.entity';
 import { ApiOptionsDto } from './dto/api-options.dto';
 import { CreateExperimentDto } from './dto/create-experiment.dto';
 import { Experiment } from './entities/experiment.entity';
 import { ExperimentMerger } from './experiment.merger';
+import { Mission } from 'src/database/entities/missions.entity';
+import { MissionAction } from 'src/database/entities/missionActions.entity';
+import { ActionSkill } from 'src/database/entities/actionSkills.entity';
+import { CourseSkill } from 'src/database/entities/courseSkill.entity';
 export interface VariableItem {
   id: string;
   name: string;
@@ -57,6 +61,11 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     private readonly courseLabsService: CoursesLabsService,
     private readonly customersService: CustomersService,
     private readonly exerciseService: ExercisesService,
+    @InjectRepository(Mission) private missionRepository: Repository<Mission>,
+    @InjectRepository(MissionAction) private missionActionRepository: Repository<MissionAction>,
+    @InjectRepository(ActionSkill) private actionSkillRepository: Repository<ActionSkill>,
+    @InjectRepository(CourseSkill)
+    private readonly courseSkillRepository: Repository<CourseSkill>,
     @Inject(CACHE_MANAGER) cacheManger: CacheStore,
   ) {
     super(LabRepository, {} as any, cacheManger);
@@ -131,6 +140,9 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
           }));
         const exp = this.mapper(expDoc, courseLab);
         let updatedExp = await this.updateExpWithCustOptions(exp, user);
+        // Dynamically add relevant missions to the experiment based on the course
+        const missions = await this.getMissionsForCourse(options.courseId);
+        updatedExp.missions = missions; // Attach missions dynamically
         updatedExp = await this.updateExpWithCourseOptions(updatedExp, options.courseId, scores);
         if (options?.fields) {
           updatedExp = ApiUtil.filterFields<Experiment>(updatedExp, options?.fields) as Experiment;
@@ -343,6 +355,52 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
       return updatedExp;
     } catch (error) {
       return exp;
+    }
+  }
+
+  private async getMissionsForCourse(courseId: string): Promise<{ id: string }[]> {
+    try {
+      // Step 1: Validate that the course exists
+      const course = await this.coursesService.findOne(courseId);
+      if (!course) {
+        throw new NotFoundException(`Course with ID ${courseId} not found.`);
+      }
+
+      // Step 2: Retrieve associated skills from the course_skill table
+      const courseSkills = await this.courseSkillRepository.find({
+        where: { course: { id: courseId } },
+        relations: ['skill'], // Fetch the related skills
+      });
+
+      // Extract skill IDs from the courseSkills records
+      const skillIds = courseSkills.map((cs) => cs.skill.id);
+      if (skillIds.length === 0) {
+        return []; // Return an empty array if no skills are associated with the course
+      }
+
+      // Step 3: Find actions associated with the selected skills
+      const actionSkills = await this.actionSkillRepository.find({
+        where: { skill: { id: In(skillIds) } },
+        relations: ['missionAction'], // Ensure the relation name is correct
+      });
+
+      const actionIds = [...new Set(actionSkills.map((as) => as.missionAction.id))];
+      if (actionIds.length === 0) {
+        return []; // Return an empty array if no matching actions are found
+      }
+
+      // Step 4: Fetch missions that contain the selected actions
+      const missions = await this.missionRepository
+        .createQueryBuilder('mission')
+        .leftJoin('mission.actions', 'missionAction')
+        .where('missionAction.id IN (:...actionIds)', { actionIds })
+        .getMany();
+
+      // Step 5: Return only the mission IDs
+      return missions.map((mission) => ({ id: mission.id }));
+    } catch (error) {
+      console.error('Error fetching missions for course:', error);
+      return []; // Return an empty array on error
     }
   }
 }

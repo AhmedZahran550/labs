@@ -1,21 +1,21 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToMany, JoinTable, PrimaryColumn } from 'typeorm';
-import { Skill } from './skills.entity';
+import { Entity, PrimaryColumn, Column, OneToMany } from 'typeorm';
+import { MissionAction } from './missionActions.entity';
 
 @Entity()
 export class Mission {
-    @PrimaryColumn()
-    id: string;
+  @PrimaryColumn()
+  id: string;
 
-    @Column()
-    name: string;
+  @Column()
+  name: string;
 
-    @Column()
-    scope: string;
+  @Column()
+  scope: string;
 
-    @Column()
-    type: string;
+  @Column()
+  type: string;
 
-    @ManyToMany(() => Skill, skill => skill.missions)
-    @JoinTable({ name: 'mission_skills' })
-    skills: Skill[];
+  // One mission can have multiple actions
+  @OneToMany(() => MissionAction, (action) => action.mission, { cascade: true })
+  actions: MissionAction[];
 }

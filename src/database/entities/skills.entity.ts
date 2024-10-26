@@ -1,17 +1,17 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToMany, PrimaryColumn } from 'typeorm';
-import { Mission } from './missions.entity';
+import { Entity, PrimaryColumn, Column, OneToMany } from 'typeorm';
+import { CourseSkill } from './courseSkill.entity';
 
 @Entity()
 export class Skill {
-    @PrimaryColumn()
-    id: string;
+  @PrimaryColumn()
+  id: string;
 
-    @Column()
-    skillName: string;
+  @Column()
+  skillName: string;
 
-    @Column()
-    category: string;
+  @Column()
+  category: string;
 
-    @ManyToMany(() => Mission, mission => mission.skills)
-    missions: Mission[];
+  @OneToMany(() => CourseSkill, (courseSkill) => courseSkill.skill)
+  courseSkills: CourseSkill[];
 }
