@@ -12,6 +12,7 @@ import { CourseLab } from 'src/database/entities/courseLab.entity';
 import { CourseSkill } from 'src/database/entities/courseSkill.entity';
 import { Skill } from 'src/database/entities/skills.entity';
 import { UserDto } from '@common/models/user.model';
+import { AddSkillsToCourseDto } from './dto/add-skill-to-course.dto';
 
 @Injectable()
 export class CoursesService extends DBService<Course, CreateCourseDto> {
@@ -112,25 +113,78 @@ export class CoursesService extends DBService<Course, CreateCourseDto> {
   }
 
   // Method to add skills to a course
-  async addSkillsToCourse(courseId: string, skillIds: string[], user: UserDto): Promise<CourseSkill[]> {
+  async addSkillsToCourse(
+    courseId: string,
+    { skillsToAdd = [], skillsToRemove = [] }: AddSkillsToCourseDto,
+    user: UserDto,
+  ): Promise<CourseSkill[]> {
     // Validate the course exists
-    const course = await this.courseRepository.findOne({ where: { id: courseId } });
+    const course = await this.courseRepository.findOne({
+      where: { id: courseId },
+      select: ['id'], // Only fetch the ID
+    });
+
     if (!course) {
       throw new NotFoundException(`Course with ID ${courseId} not found.`);
     }
 
-    // Validate the skills exist
-    const skills = await this.skillRepository.find({ where: { id: In(skillIds) } });
-    if (skills.length !== skillIds.length) {
-      throw new BadRequestException('Some skill IDs are invalid or do not exist.');
+    // Collect all unique skill IDs to validate in one query
+    const allSkillIds = [...new Set([...skillsToAdd, ...skillsToRemove])];
+
+    if (allSkillIds.length > 0) {
+      const validSkillCount = await this.skillRepository.count({
+        where: { id: In(allSkillIds) },
+      });
+
+      // Ensure all provided skill IDs exist in the skills table
+      if (validSkillCount !== allSkillIds.length) {
+        throw new BadRequestException('Some skill IDs are invalid or do not exist.');
+      }
     }
 
-    console.log(skills);
+    // Fetch only the existing course-skill relations that are relevant
+    const existingCourseSkills = await this.courseSkillRepository.find({
+      where: {
+        course: { id: courseId },
+        skill: { id: In([...skillsToAdd, ...skillsToRemove]) },
+      },
+      relations: ['skill'], // Load skill relation to access skill IDs
+    });
 
-    // Create CourseSkill entries
-    const courseSkills = skills.map((skill) =>
-      this.courseSkillRepository.create({ course, skill, createdBy: user.id }),
-    );
-    return await this.courseSkillRepository.save(courseSkills);
+    // Filter out the relations that need to be removed
+    const courseSkillsToRemove = existingCourseSkills.filter((cs) => skillsToRemove.includes(cs.skill.id));
+
+    // Bulk delete outdated course-skill relations
+    if (courseSkillsToRemove.length > 0) {
+      await this.courseSkillRepository.remove(courseSkillsToRemove);
+    }
+
+    // Identify new skills to add by excluding already existing ones
+    const existingSkillIds = new Set(existingCourseSkills.map((cs) => cs.skill.id));
+    const newSkillsToAdd = skillsToAdd.filter((id) => !existingSkillIds.has(id));
+
+    // Create and save new CourseSkill records in bulk
+    if (newSkillsToAdd.length > 0) {
+      const newCourseSkills = newSkillsToAdd.map((skillId) =>
+        this.courseSkillRepository.create({ course, skill: { id: skillId }, createdBy: user.id }),
+      );
+      await this.courseSkillRepository.save(newCourseSkills);
+    }
+
+    // Return the updated list of course-skill relations
+    return this.courseSkillRepository.find({
+      where: { course: { id: courseId } },
+      relations: ['skill'], // Ensure 'skill' relation is loaded
+    });
+  }
+
+  // New method to get all skills under a course
+  async getSkillsByCourse(courseId: string) {
+    const courseSkills = await this.courseSkillRepository.find({
+      where: { course: { id: courseId } },
+      relations: ['skill'],
+    });
+
+    return courseSkills.map((courseSkill) => courseSkill.skill);
   }
 }
