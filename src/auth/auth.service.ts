@@ -120,10 +120,11 @@ export class AuthService {
     }
   }
 
-  async handleLogin(user: UserDto, metadata: RequestMetadata) {
+  async postlogin(user: UserDto, metadata: RequestMetadata) {
     const { ipAddress, userAgent } = metadata;
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
 
-    // Fetch user details with related customer and sessions
+    // Fetch the user and associated customer
     const userEntity = await this.userRepository.findOne({
       where: { id: user.id },
       relations: ['customer'],
@@ -131,13 +132,15 @@ export class AuthService {
 
     const customer = userEntity.customer;
 
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-    const activeSessions = await this.sessionRepository.find({
-      where: {
-        user: { customer: { id: customer.id } },
-        lastActiveDate: MoreThan(oneHourAgo),
-      },
-    });
+    // Fetch all sessions under this customer within the past hour
+    const activeSessions = await this.sessionRepository
+      .createQueryBuilder('session')
+      .innerJoin('session.user', 'user')
+      .innerJoin('user.customer', 'customer')
+      .where('customer.id = :customerId', { customerId: customer.id })
+      .andWhere('session.lastActiveDate > :oneHourAgo', { oneHourAgo })
+      .select(['session.id']) // Select only necessary fields for performance
+      .getCount(); // Get only the count of active sessions
 
     // if (!customer.allowConcurrentLogin) {
     //   const existingSession = activeSessions.find((s) => s.user.id === user.id);
@@ -146,10 +149,12 @@ export class AuthService {
     //   }
     // }
 
-    if (customer.maxConcurrentUsers > 0 && activeSessions.length >= customer.maxConcurrentUsers) {
+    // Check for max concurrent users
+    if (customer.maxConcurrentUsers > 0 && activeSessions > customer.maxConcurrentUsers) {
       throw new ForbiddenException('Max concurrent users reached. Contact administrator.');
     }
 
+    // Create new session
     const sessionId = uuid();
     const newSession = this.sessionRepository.create({
       id: sessionId,
@@ -159,11 +164,10 @@ export class AuthService {
       createdBy: user.id,
     });
 
-    await this.sessionRepository.save(newSession);
+    // Execute both operations concurrently
+    await Promise.all([this.sessionRepository.save(newSession), this.createLoginAnalytics(user, sessionId)]);
 
-    // Create an analytics record for login
-    await this.createLoginAnalytics(user, sessionId);
-
+    // Return session claims
     return {
       sessionClaims: {
         sessionId,
@@ -180,13 +184,9 @@ export class AuthService {
     analyticsDto.name = 'login'; // Name of the event is 'login'
     analyticsDto.userId = user.id; // User ID
     analyticsDto.sessionId = sessionId; // Session ID
-    analyticsDto.expirement = { id: '', mode: '' }; // Placeholder experiment data
     analyticsDto.app = {
-      version: '',
-      platform: '',
       platformInfo: {
-        name: '',
-        version: '',
+        name: 'LMS_PORTAL',
       },
     };
 

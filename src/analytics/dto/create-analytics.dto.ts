@@ -17,16 +17,19 @@ class ExpirementData {
 class PlatformInfo {
   @IsString()
   name: string;
+
+  @IsOptional()
   @IsString()
-  version: string;
+  version?: string;
 }
 class AppData {
   @IsString()
-  version: string;
+  @IsOptional()
+  version?: string;
 
   @IsString()
   @IsOptional()
-  platform: string;
+  platform?: string;
 
   @IsOptional()
   @ValidateNested()
@@ -45,7 +48,8 @@ export class CreateAnalyticsDto {
   @ValidateNested()
   @Type(() => ExpirementData)
   @IsNotEmpty()
-  expirement: ExpirementData;
+  @IsOptional()
+  expirement?: ExpirementData;
 
   @ValidateNested()
   @Type(() => AppData)

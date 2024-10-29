@@ -17,7 +17,7 @@ export class AuthController {
   }
 
   @Post(':id/session/renew')
-  postLogin(@Param('id') id: string, @AuthUser() user: UserDto) {
+  renewSession(@Param('id') id: string, @AuthUser() user: UserDto) {
     if (id !== user.id) {
       throw new ForbiddenException();
     }
@@ -25,17 +25,13 @@ export class AuthController {
   }
 
   @Roles(Role.USER)
-  @Post('/postLogin')
-  async handleLogin(
+  @Post('/postlogin')
+  async postlogin(
     @AuthUser() user: UserDto, // Extract user from the request
     @RequestMetadata() metadata: Metadata, // Extract IP and User-Agent
   ) {
-    if (!user) {
-      throw new UnauthorizedException('User not authenticated');
-    }
-
     // Call the service with the user and request metadata
-    return this.authService.handleLogin(user, metadata);
+    return this.authService.postlogin(user, metadata);
   }
 
   @Delete(':id/session')
