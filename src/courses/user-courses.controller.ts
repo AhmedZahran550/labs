@@ -36,7 +36,7 @@ export class UserCoursesController {
   }
 
   // New endpoint to create course_skill records
-  @Post(':courseId/skills')
+  @Post(':courseId/skills/bulk')
   async addSkillsToCourse(
     @Param('courseId') courseId: string,
     @Body() addSkillsToCourseDto: AddSkillsToCourseDto,

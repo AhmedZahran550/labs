@@ -1,6 +1,7 @@
-import { IsString, IsUUID, IsNotEmpty, IsArray, ValidateNested, IsNumber } from 'class-validator';
+import { IsString, IsNotEmpty, IsArray, ValidateNested, IsNumber } from 'class-validator';
 import { Type } from 'class-transformer';
 
+// SkillDto definition
 class SkillDto {
   @IsString()
   skillId: string;
@@ -10,6 +11,7 @@ class SkillDto {
   weight: number;
 }
 
+// ActionDto definition
 export class ActionDto {
   @IsString()
   @IsNotEmpty()
@@ -25,9 +27,5 @@ export class ActionDto {
   skills: SkillDto[];
 }
 
-export class CreateMissionActionsDto {
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ActionDto)
-  actions: ActionDto[];
-}
+// CreateMissionActionsDto now directly accepts an array of ActionDto
+export class CreateMissionActionsDto extends Array<ActionDto> {}

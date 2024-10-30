@@ -12,23 +12,20 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { MissionsService } from './missions.service';
-import { CreateMissionActionsDto } from 'src/missions/dto/create-mission-action.dto';
+import { ActionDto, CreateMissionActionsDto } from 'src/missions/dto/create-mission-action.dto';
 import { UpdateMissionDto } from './dto/update-mission.dto';
 import { Roles } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
 
-@Controller('missions/:missionId/actions')
+@Controller('missions/:missionId/actions/bulk')
 @Roles(Role.ADMIN)
 export class MissionsController {
   constructor(private readonly missionsService: MissionsService) {}
 
   @Post()
-  async addMissionActions(
-    @Param('missionId') missionId: string,
-    @Body() createMissionActionsDto: CreateMissionActionsDto,
-  ) {
+  async addMissionActions(@Param('missionId') missionId: string, @Body() actions: ActionDto[]) {
     try {
-      const newActions = await this.missionsService.addMissionActions(missionId, createMissionActionsDto.actions);
+      const newActions = await this.missionsService.addMissionActions(missionId, actions);
       return newActions;
     } catch (error) {
       console.error(error);

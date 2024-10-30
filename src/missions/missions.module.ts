@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MissionsService } from './missions.service';
-import { MissionsController } from './missions.controller';
+import { MissionsController } from './missionActions.controller';
 import { Mission } from 'src/database/entities/missions.entity';
 import { MissionAction } from '../database/entities/missionActions.entity';
 import { Skill } from '../database/entities/skills.entity';

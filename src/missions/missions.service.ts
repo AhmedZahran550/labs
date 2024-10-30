@@ -24,7 +24,6 @@ export class MissionsService {
   ) {}
 
   async addMissionActions(missionId: string, actions: ActionDto[]) {
-    // Step 1: Find the mission using the provided ID
     const mission = await this.missionRepository.findOne({ where: { id: missionId } });
 
     if (!mission) {
@@ -33,7 +32,6 @@ export class MissionsService {
 
     const newActions = [];
 
-    // Step 2: Create and save actions for the mission
     for (const actionData of actions) {
       const newAction = this.missionActionRepository.create({
         code: actionData.code,
@@ -42,8 +40,7 @@ export class MissionsService {
       });
       await this.missionActionRepository.save(newAction);
 
-      // Step 3: Create and save related skills for each action
-      for (const skillData of actionData.skills) {
+      const skillPromises = actionData.skills.map(async (skillData) => {
         const skill = await this.skillRepository.findOne({ where: { id: skillData.skillId } });
 
         if (!skill) {
@@ -56,9 +53,10 @@ export class MissionsService {
           weight: skillData.weight,
         });
 
-        await this.actionSkillRepository.save(actionSkill);
-      }
+        return this.actionSkillRepository.save(actionSkill);
+      });
 
+      await Promise.all(skillPromises);
       newActions.push(newAction);
     }
 
