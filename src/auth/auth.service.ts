@@ -150,7 +150,7 @@ export class AuthService {
     // }
 
     // Check for max concurrent users
-    if (customer.maxConcurrentUsers > 0 && activeSessions >= customer.maxConcurrentUsers) {
+    if (customer.maxConcurrentUsers > 0 && activeSessions > customer.maxConcurrentUsers) {
       throw new ForbiddenException('Max concurrent users reached. Contact administrator.');
     }
 
