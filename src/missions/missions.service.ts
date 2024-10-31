@@ -2,7 +2,7 @@
 
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { MissionAction } from 'src/database/entities/missionActions.entity';
 import { Mission } from 'src/database/entities/missions.entity';
 import { Skill } from 'src/database/entities/skills.entity';
@@ -30,37 +30,51 @@ export class MissionsService {
       throw new NotFoundException(`Mission with ID "${missionId}" not found`);
     }
 
-    const newActions = [];
+    // Collect unique skill IDs required by all actions
+    const skillIds = [...new Set(actions.flatMap((action) => action.skills.map((skill) => skill.skillId)))];
 
+    // Fetch all skills needed in a single query
+    const skills = await this.skillRepository.find({
+      where: { id: In(skillIds) },
+    });
+
+    // Create a map for easy access to each skill by ID
+    const skillMap = new Map(skills.map((skill) => [skill.id, skill]));
+
+    const savedActions = [];
+    const actionSkills = [];
+
+    // First, create and save each MissionAction to ensure each has an ID
     for (const actionData of actions) {
       const newAction = this.missionActionRepository.create({
         code: actionData.code,
         description: actionData.description,
         mission,
       });
-      await this.missionActionRepository.save(newAction);
+      const savedAction = await this.missionActionRepository.save(newAction);
+      savedActions.push(savedAction);
 
-      const skillPromises = actionData.skills.map(async (skillData) => {
-        const skill = await this.skillRepository.findOne({ where: { id: skillData.skillId } });
+      // Then create ActionSkills associated with each saved MissionAction
+      for (const skillData of actionData.skills) {
+        const skill = skillMap.get(skillData.skillId);
 
         if (!skill) {
           throw new NotFoundException(`Skill with ID "${skillData.skillId}" not found`);
         }
 
         const actionSkill = this.actionSkillRepository.create({
-          missionAction: newAction,
+          missionAction: savedAction, // Associate with the saved MissionAction
           skill,
           weight: skillData.weight,
         });
-
-        return this.actionSkillRepository.save(actionSkill);
-      });
-
-      await Promise.all(skillPromises);
-      newActions.push(newAction);
+        actionSkills.push(actionSkill);
+      }
     }
 
-    return newActions;
+    // Bulk insert all ActionSkills
+    await this.actionSkillRepository.save(actionSkills);
+
+    return savedActions;
   }
 
   findAll() {
