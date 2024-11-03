@@ -1,14 +1,8 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  ForbiddenException,
-  Param,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Param, Post, UnauthorizedException } from '@nestjs/common';
 import { Role } from './auth.model';
 import { AuthService } from './auth.service';
 import { AuthUser, Public, Roles } from './decorator';
+import { RequestMetadata, RequestMetadata as Metadata } from './decorator/request-metadata.decorator';
 import { UserDto } from '../common/models/user.model';
 import { CustomTokenDto } from './dto/custom-token.dto';
 import { TempTokenDto } from './dto/temp.token.dto';
@@ -23,11 +17,21 @@ export class AuthController {
   }
 
   @Post(':id/session/renew')
-  postLogin(@Param('id') id: string, @AuthUser() user: UserDto) {
+  renewSession(@Param('id') id: string, @AuthUser() user: UserDto) {
     if (id !== user.id) {
       throw new ForbiddenException();
     }
     return this.authService.renewSession(user);
+  }
+
+  @Roles(Role.USER)
+  @Post('/postlogin')
+  async postlogin(
+    @AuthUser() user: UserDto, // Extract user from the request
+    @RequestMetadata() metadata: Metadata, // Extract IP and User-Agent
+  ) {
+    // Call the service with the user and request metadata
+    return this.authService.postlogin(user, metadata);
   }
 
   @Delete(':id/session')
@@ -55,7 +59,7 @@ export class AuthController {
   async getCustomToken(@Body() dto: CustomTokenDto) {
     const ctoken = await this.authService.generateCustomToken(dto.tempToken);
     return {
-      ctoken
+      ctoken,
     };
   }
 }

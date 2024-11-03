@@ -1,8 +1,13 @@
-import { IsArray, IsString, ArrayNotEmpty } from 'class-validator';
+import { IsArray, IsString, IsOptional } from 'class-validator';
 
 export class AddSkillsToCourseDto {
-  @IsArray()
-  @ArrayNotEmpty()
-  @IsString({ each: true })
-  skillIds: string[];
+  @IsOptional() // Make the field optional
+  @IsArray() // Ensure it's an array
+  @IsString({ each: true }) // Ensure each element is a string
+  skillsToAdd?: string[];
+
+  @IsOptional() // Make the field optional
+  @IsArray() // Ensure it's an array
+  @IsString({ each: true }) // Ensure each element is a string
+  skillsToRemove?: string[];
 }

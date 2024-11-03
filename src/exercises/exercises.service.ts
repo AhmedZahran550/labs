@@ -70,6 +70,7 @@ export class ExercisesService extends DBService<Exercise, CreateExerciseDto, Upd
       const calc = new ScoreCalculator(createExerciseDto, courseLab, studentCourse.course).score as CreateScoreDto;
       const newDto = this.exerciseRepository.create({
         createdBy: user.id,
+        sessionId: user.sessionId,
         ...createExerciseDto,
         courseLab,
         studentCourse,

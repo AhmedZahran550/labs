@@ -39,6 +39,7 @@ import { DatabaseModule } from './database/database.module';
 import { JwtModule } from '@nestjs/jwt';
 import { join } from 'path';
 import { QuestionsModule } from './questions/questions.module';
+import { MissionsModule } from './missions/missions.module';
 import databaseConfig from './config/database.config';
 
 const envFilePath = [
@@ -100,6 +101,7 @@ const envFilePath = [
     ClassesModule,
     LeaderboardsModule,
     QuestionsModule,
+    MissionsModule,
   ],
   providers: [
     {

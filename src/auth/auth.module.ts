@@ -12,15 +12,19 @@ import { FirebaseAuthStrategy } from './firebase-auth.strategy';
 import { FirebaseAuthGuard } from './guard';
 import { PoliciesGuard } from './guard/policies.guard';
 import { RolesGuard } from './guard/roles.guard';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Analytics } from 'src/analytics/entities/analytics.entity';
+import { AnalyticsService } from 'src/analytics/analytics.service';
 
 @Module({
-  exports: [CaslAbilityFactory, AuthService],
+  exports: [CaslAbilityFactory, AuthService, AnalyticsService],
   imports: [
     UsersModule,
     CustomersModule,
     forwardRef(() => CoursesModule),
     PassportModule.register({ defaultStrategy: 'firebase-auth' }),
     SessionsModule,
+    TypeOrmModule.forFeature([Analytics]),
   ],
   controllers: [AuthController],
   providers: [
@@ -42,6 +46,7 @@ import { RolesGuard } from './guard/roles.guard';
     RolesGuard,
     PoliciesGuard,
     AuthService,
+    AnalyticsService,
   ],
 })
 export class AuthModule {}

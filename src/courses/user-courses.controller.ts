@@ -36,14 +36,13 @@ export class UserCoursesController {
   }
 
   // New endpoint to create course_skill records
-  @Post(':courseId/skills')
+  @Post(':courseId/skills/bulk')
   async addSkillsToCourse(
     @Param('courseId') courseId: string,
     @Body() addSkillsToCourseDto: AddSkillsToCourseDto,
     @AuthUser() user: UserDto,
   ) {
-    const { skillIds } = addSkillsToCourseDto;
-    return this.coursesService.addSkillsToCourse(courseId, skillIds, user);
+    return this.coursesService.addSkillsToCourse(courseId, addSkillsToCourseDto, user);
   }
 
   @Patch(':courseId')
@@ -116,6 +115,19 @@ export class UserCoursesController {
     //   throw new ForbiddenException('You are not allowed to view this course');
     // }
     return course;
+  }
+
+  // New endpoint to get all skills under a course
+  @Get(':courseId/skills')
+  async getSkillsByCourse(
+    @Param('userId') userId: string,
+    @Param('courseId') courseId: string,
+    @AuthUser() user: UserDto,
+  ) {
+    checkAccess(user, {
+      userId,
+    });
+    return this.coursesService.getSkillsByCourse(courseId);
   }
 
   @Delete(':courseId')
