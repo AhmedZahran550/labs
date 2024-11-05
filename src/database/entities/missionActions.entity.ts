@@ -8,7 +8,7 @@ export class MissionAction {
   id: string;
 
   // Unique code for this option
-  @Column({ unique: true })
+  @Column()
   code: string;
 
   @Column()
