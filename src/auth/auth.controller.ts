@@ -24,7 +24,7 @@ export class AuthController {
     return this.authService.renewSession(user);
   }
 
-  @Roles(Role.USER)
+  @Roles(Role.USER, Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN, Role.RESELLER, Role.MANAGER)
   @Post('/postlogin')
   async postlogin(
     @AuthUser() user: UserDto, // Extract user from the request
