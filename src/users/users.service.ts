@@ -15,6 +15,7 @@ import { mapError } from '@common/firebaseErrors';
 import { QueryConfig } from 'src/database/query-options';
 import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
+import { Role } from 'src/auth/auth.model';
 
 export const USER_PAGINATION_CONFIG: QueryConfig<User> = {
   sortableColumns: ['email', 'firstName', 'lastName', 'createdAt'],
@@ -63,6 +64,10 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
 
   async createUser(createUserDto: CreateUserDto): Promise<User> {
     try {
+      // Ensure Role.USER is present in the roles array
+      if (!createUserDto.roles.includes(Role.USER)) {
+        createUserDto.roles.push(Role.USER);
+      }
       const customer = await this.customersService.findOne(createUserDto.customer?.id, {});
       if (!customer) {
         throw new NotFoundException(`Customer with ID ${createUserDto.customer?.id} not found.`);
