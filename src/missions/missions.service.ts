@@ -9,6 +9,7 @@ import { Skill } from 'src/database/entities/skills.entity';
 import { ActionSkill } from 'src/database/entities/actionSkills.entity';
 import { ActionDto } from 'src/missions/dto/create-mission-action.dto';
 import { UpdateMissionDto } from './dto/update-mission.dto';
+import { UpdateActionSkillsDto } from './dto/update-action-skill.dto';
 
 @Injectable()
 export class MissionsService {
@@ -75,6 +76,47 @@ export class MissionsService {
     await this.actionSkillRepository.save(actionSkills);
 
     return savedActions;
+  }
+
+  async updateActionSkills(missionActionId: string, updateSkillsDto: UpdateActionSkillsDto) {
+    const { skillsToAdd = [], skillsToRemove = [] } = updateSkillsDto;
+
+    // Prepare add and remove operations as promises
+    const addSkillsPromise =
+      skillsToAdd.length > 0
+        ? this.actionSkillRepository.save(
+            skillsToAdd.map((skillData) =>
+              this.actionSkillRepository.create({
+                missionAction: { id: missionActionId }, // Reference MissionAction by ID
+                skill: { id: skillData.skillId }, // Reference Skill by ID
+                weight: skillData.weight,
+              }),
+            ),
+          )
+        : Promise.resolve();
+
+    const removeSkillsPromise =
+      skillsToRemove.length > 0
+        ? this.actionSkillRepository.delete({
+            missionAction: { id: missionActionId },
+            skill: { id: In(skillsToRemove) },
+          })
+        : Promise.resolve();
+
+    // Execute add and remove operations in parallel
+    try {
+      await Promise.all([addSkillsPromise, removeSkillsPromise]);
+    } catch (error) {
+      throw error; // Re-throw any database or unique constraint errors
+    }
+
+    // Fetch and return updated ActionSkills with related Skill entities
+    const updatedSkills = await this.actionSkillRepository.find({
+      where: { missionAction: { id: missionActionId } },
+      relations: ['skill'],
+    });
+
+    return { missionActionId, skills: updatedSkills };
   }
 
   findAll() {

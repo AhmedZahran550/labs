@@ -16,13 +16,14 @@ import { ActionDto, CreateMissionActionsDto } from 'src/missions/dto/create-miss
 import { UpdateMissionDto } from './dto/update-mission.dto';
 import { Roles } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
+import { UpdateActionSkillsDto } from './dto/update-action-skill.dto';
 
-@Controller('missions/:missionId/actions/bulk')
+@Controller('missions/:missionId/actions')
 @Roles(Role.ADMIN)
 export class MissionsController {
   constructor(private readonly missionsService: MissionsService) {}
 
-  @Post()
+  @Post('/bulk')
   async addMissionActions(@Param('missionId') missionId: string, @Body() actions: ActionDto[]) {
     try {
       const newActions = await this.missionsService.addMissionActions(missionId, actions);
@@ -30,6 +31,17 @@ export class MissionsController {
     } catch (error) {
       console.error(error);
       throw new InternalServerErrorException('An error occurred while adding mission actions.');
+    }
+  }
+
+  @Post(':actionId/skills/bulk')
+  async updateActionSkills(@Param('actionId') actionId: string, @Body() updateSkillsDto: UpdateActionSkillsDto) {
+    try {
+      const updatedAction = await this.missionsService.updateActionSkills(actionId, updateSkillsDto);
+      return updatedAction;
+    } catch (error) {
+      console.error(error);
+      throw new InternalServerErrorException('An error occurred while updating action skills.');
     }
   }
 

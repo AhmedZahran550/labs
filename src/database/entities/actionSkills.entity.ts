@@ -1,8 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { MissionAction } from './missionActions.entity';
 import { Skill } from './skills.entity';
 
+const KEY_IDX = 'action_skill_key_idx';
+
 @Entity('action_skill')
+@Index(KEY_IDX, ['missionAction.id', 'skill.id'], { unique: true })
 export class ActionSkill {
   @PrimaryGeneratedColumn('uuid')
   id: string;

@@ -39,27 +39,35 @@ export class MissionActionsService {
       throw new NotFoundException(`Mission with ID '${missionId}' not found.`);
     }
 
-    // Step 2: Verify if the mission action exists (if provided)
     let missionAction = null;
-    if (action?.id) {
+
+    // Step 2: Fetch MissionAction based on the status
+    if (status === 'start_mission' || status === 'end_mission') {
+      // Fetch the MissionAction with the specified missionId and status code
       missionAction = await this.missionActionRepository.findOne({
-        where: { code: action.id },
+        where: { mission: { id: missionId }, code: status },
       });
+      if (!missionAction) {
+        throw new NotFoundException(`Mission action with status '${status}' not found for mission ID '${missionId}'.`);
+      }
+    } else if (status === 'add_action' && action?.id) {
+      // If the status is add_action, look for the specific action by ID
+      missionAction = await this.missionActionRepository.findOne({ where: { code: action.id } });
       if (!missionAction) {
         throw new NotFoundException(`Mission action with ID '${action.id}' not found.`);
       }
+    } else {
+      throw new BadRequestException('Invalid status or missing action ID for add_action.');
     }
 
     // Step 3: Create a new ExerciseAction record
     const exerciseAction = this.exerciseActionRepository.create({
-      mission,
       exercise: { id: exerciseId },
       missionAction: missionAction ? { id: missionAction.id } : null,
-      status,
       createdBy: user.id,
     });
 
-    // Save the new record
+    // Save and return the new record
     return await this.exerciseActionRepository.save(exerciseAction);
   }
 

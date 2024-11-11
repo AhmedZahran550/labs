@@ -27,7 +27,6 @@ import { FindAllOptions, FindOneEntityOptions } from 'src/database/query-options
 const CUSTOMERS = 'customers';
 @Injectable()
 export class LicensesService {
- 
   constructor(
     @InjectRepository(CourseLab)
     private courseLabRepository: Repository<CourseLab>,
@@ -37,8 +36,7 @@ export class LicensesService {
     private authService: AuthService,
     private emailService: EmailService,
     private dataSource: DataSource,
-  ) {
-  }
+  ) {}
 
   async removeLicense(userId: string, licenseId: string) {
     try {
@@ -50,7 +48,7 @@ export class LicensesService {
         this.usersService.delete(u.id);
         return u.id;
       });
-      const course = await this.coursesService.findOneBy({ where: { createdBy: In(usersIds) }});
+      const course = await this.coursesService.findOneBy({ where: { createdBy: In(usersIds) } });
       console.log(usersIds);
       await this.coursesService.delete(course.id);
       return {
@@ -61,10 +59,13 @@ export class LicensesService {
     }
   }
 
-  async findAllLicense(userId: string,options?:FindAllOptions<Customer>): Promise<Customer[]> {
+  async findAllLicense(userId: string, options?: FindAllOptions<Customer>): Promise<Customer[]> {
     try {
       // Get all customers
-      const filteredCustomers = await this.customersService.findAllEntities({...options, where:{createdBy: userId}});
+      const filteredCustomers = await this.customersService.findAllEntities({
+        ...options,
+        where: { createdBy: userId },
+      });
       // Return the filtered customers
       return filteredCustomers;
     } catch (error) {
@@ -72,10 +73,10 @@ export class LicensesService {
     }
   }
 
-  async findOneLicense(userId: string, licenseId: string,options?:FindOneEntityOptions<Customer>): Promise<Customer> {
+  async findOneLicense(userId: string, licenseId: string, options?: FindOneEntityOptions<Customer>): Promise<Customer> {
     try {
       // Find the customer by licenseId
-      const customer = await this.customersService.findOne(licenseId,options);
+      const customer = await this.customersService.findOne(licenseId, options);
       // Check if the customer exists and if its user ID matches the userId
       if (!customer || !customer.createdBy || customer.createdBy !== userId) {
         throw new NotFoundException('Customer not found or access denied');
@@ -95,15 +96,20 @@ export class LicensesService {
     let createdStudentUser: User;
     let createdTeacherUser: User;
     let createdCourse: Course;
-    const queryRunner =  this.dataSource.createQueryRunner();
+    const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
     try {
       await this.validateMaxLicensesPerUser(user);
-      createdCustomer = await this.createCustomer(user.id, createLicenseDto,queryRunner);
-      createdStudentUser = await this.createUserUnderCustomer(createdCustomer, user.id, Role.LEARNER,queryRunner);
-      createdTeacherUser = await this.createUserUnderCustomer(createdCustomer, user.id, Role.INSTRUCTOR,queryRunner);
-      createdCourse = await this.createCourse(createdTeacherUser?.id, createdStudentUser, createLicenseDto.experiments,queryRunner);
+      createdCustomer = await this.createCustomer(user.id, createLicenseDto, queryRunner);
+      createdStudentUser = await this.createUserUnderCustomer(createdCustomer, user.id, Role.LEARNER, queryRunner);
+      createdTeacherUser = await this.createUserUnderCustomer(createdCustomer, user.id, Role.INSTRUCTOR, queryRunner);
+      createdCourse = await this.createCourse(
+        createdTeacherUser?.id,
+        createdStudentUser,
+        createLicenseDto.experiments,
+        queryRunner,
+      );
       await queryRunner.commitTransaction();
       await this.sendEmail(createdCustomer.email, createdCourse, createdStudentUser);
       return { ...createLicenseDto, id: createdCustomer.id };
@@ -126,7 +132,7 @@ export class LicensesService {
     }
   }
 
-  private async createCustomer(userId: string, dto: CreateLicenseDto,queryRunner:QueryRunner) {
+  private async createCustomer(userId: string, dto: CreateLicenseDto, queryRunner: QueryRunner) {
     try {
       const defaultExperimentOptions = {
         modes: {
@@ -192,7 +198,7 @@ export class LicensesService {
     }
   }
 
-  private async createUserUnderCustomer(customer: Customer, userId: string, role: Role,queryRunner:QueryRunner) {
+  private async createUserUnderCustomer(customer: Customer, userId: string, role: Role, queryRunner: QueryRunner) {
     try {
       const name = customer.name;
       // Define default student email address
@@ -210,7 +216,7 @@ export class LicensesService {
         firstName: role === Role.LEARNER ? 'Student' : 'Teacher',
         createdBy: userId,
         lastName: name,
-        roles: role === Role.LEARNER ? [Role.LEARNER] : [Role.INSTRUCTOR], // Assuming default roles
+        roles: role === Role.LEARNER ? [Role.LEARNER, Role.USER] : [Role.INSTRUCTOR, Role.USER], // Assuming default roles
         showPrivacyApproval: false, // Assuming default value
         emailVerified: true, // Assuming default value
         setNewPassword: false, // Assuming default value
@@ -231,7 +237,12 @@ export class LicensesService {
     }
   }
 
-  private async createCourse(teacherUserId: string, studentUser: User, experimentsIds: string[],queryRunner:QueryRunner) {
+  private async createCourse(
+    teacherUserId: string,
+    studentUser: User,
+    experimentsIds: string[],
+    queryRunner: QueryRunner,
+  ) {
     try {
       const experimentOptions = {
         modes: {
@@ -306,7 +317,7 @@ export class LicensesService {
 
       // Create the StudentCourse record to link the student to the course
       const studentCourse = queryRunner.manager.create(StudentCourse, {
-        id:uuid(),
+        id: uuid(),
         user: studentUser,
         createdBy: teacherUserId,
         course: savedCourse,
@@ -335,7 +346,7 @@ export class LicensesService {
 
   async sendEmail(customerEmail: string, createdCourse: Course, createdStudentUser: User) {
     try {
-      const courseLabs = await this.courseLabRepository.find( {
+      const courseLabs = await this.courseLabRepository.find({
         where: { course: { id: createdCourse.id } },
         relations: ['lab', 'course'],
       });
@@ -390,7 +401,7 @@ export class LicensesService {
     if (!user.maxActiveLicenses) {
       return;
     }
-    const customers = await this.customersService.findAllEntities({where:{ createdBy: user.id}});
+    const customers = await this.customersService.findAllEntities({ where: { createdBy: user.id } });
     const filteredCustomers = customers.filter((customer) => customer.expireAt > new Date());
     if (filteredCustomers?.length >= user.maxActiveLicenses) {
       throw new UnprocessableEntityException('User has reached the maximum number of licenses');

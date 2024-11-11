@@ -1,6 +1,11 @@
 import { Type } from 'class-transformer';
 import { IsEnum, IsOptional, IsString, ValidateNested } from 'class-validator';
-import { MissionStatus } from 'src/database/entities/exerciseActions.entity';
+
+export enum MissionStatus {
+  START = 'start_mission',
+  END = 'end_mission',
+  ADD_ACTION = 'add_action',
+}
 
 // Define the structure of the action object
 class ActionDto {
