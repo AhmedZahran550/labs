@@ -155,7 +155,7 @@ export class AuthService {
     }
 
     // Create new session
-    const sessionId = uuid();
+    const sessionId = user.sessionId;
     const newSession = this.sessionRepository.create({
       id: sessionId,
       signInIp: ipAddress,
@@ -166,15 +166,6 @@ export class AuthService {
 
     // Execute both operations concurrently
     await Promise.all([this.sessionRepository.save(newSession), this.createLoginAnalytics(user, sessionId)]);
-
-    // Return session claims
-    return {
-      sessionClaims: {
-        sessionId,
-        signInIp: ipAddress,
-        userAgent,
-      },
-    };
   }
 
   // Helper method to create a login analytics record
