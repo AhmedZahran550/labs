@@ -155,7 +155,7 @@ export class AuthService {
     }
 
     // Create new session
-    const sessionId = user.sessionId;
+    const sessionId = user.sessionId ? user.sessionId : uuid();
     const newSession = this.sessionRepository.create({
       id: sessionId,
       signInIp: ipAddress,
