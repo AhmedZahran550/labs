@@ -3,12 +3,13 @@ import { PostQuizQuestion } from '../../experiments/entities/experiment.entity';
 import { mapError } from '../../common/firebaseErrors';
 import { ApiOptionsDto } from '../../experiments/dto/api-options.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { CourseLab } from 'src/database/entities/courseLab.entity';
 import { DBService } from 'src/database/db.service';
 import { QuestionsService } from 'src/questions/questions.service';
 import { UserDto } from '@common/models/user.model';
 import { systemAdminQuestions } from 'src/experiments/postquiz.controller';
+import { ExperimentService } from 'src/experiments/experiments.service';
 
 @Injectable()
 export class CourseLabPostQuizService extends DBService<CourseLab> {
@@ -16,13 +17,14 @@ export class CourseLabPostQuizService extends DBService<CourseLab> {
     @InjectRepository(CourseLab)
     private courseLabRepository: Repository<CourseLab>,
     private questionsService: QuestionsService,
+    private labService: ExperimentService,
   ) {
     super(courseLabRepository);
   }
 
   async addQuestion(courseId: string, labId: string, questionId: string, user: UserDto) {
     try {
-      const question = await this.questionsService.findOne(questionId,{ relations: ['lab', 'customer'] });
+      const question = await this.questionsService.findOne(questionId, { relations: ['lab', 'customer'] });
       const courseLab = await super.findOneBy({
         where: { lab: { id: labId }, course: { id: courseId } },
         relations: ['questions'],
@@ -64,18 +66,24 @@ export class CourseLabPostQuizService extends DBService<CourseLab> {
     }
   }
 
-  async findAllLabPostquiz(courseId: string, labId: string, options: ApiOptionsDto): Promise<any[]> {
+  async findAllLabPostquiz(courseId: string, labId: string, user: UserDto, options: ApiOptionsDto): Promise<any[]> {
     let questions = [];
     let graphQuestions = [];
     let mcqQuestions = [];
 
-    if (courseId !== 'test') { //Handle teacher playing
+    // Fetch the lab and its `app` value
+    const lab = await this.labService.findOneBy({ where: { id: labId } }); // Assuming you have a service to fetch lab details
+    const app = lab?.app || 'labsForHome'; // Default to 'labsForHome' if app is null
+
+    if (courseId !== 'test') {
+      // If student is playing get questions from courseLab
       const courseLab = await super.findOneBy({
         where: { lab: { id: labId }, course: { id: courseId } },
         relations: ['questions'],
       });
 
-      if (courseLab.questions.length) { //In case of finding questions under courseLab
+      if (courseLab.questions.length) {
+        // In case of finding questions under courseLab
         // Map the questions to the desired structure using the spread operator
         questions = courseLab.questions.map((question) => ({
           ...question, // Spread existing properties
@@ -90,7 +98,37 @@ export class CourseLabPostQuizService extends DBService<CourseLab> {
     }
 
     if (options?.unity) {
-      const experimentPostquizQuestions = await this.questionsService.findAllEntities({where:{ lab: { id: labId } }});
+      // In case the player is a teacher or a student with no questions in his course
+      const experimentPostquizQuestions = await this.questionsService.findAllEntities({
+        where: [
+          {
+            lab: { id: labId },
+            customer: {
+              id: user.customer.id,
+            },
+          }, // Match user's customer ID
+          {
+            lab: { id: labId },
+            customer: {
+              id: null,
+            },
+          }, // Match NULL customer_id
+        ],
+      });
+
+      // If app is 'simindsx', return 3 random questions regardless of type
+      if (app === 'simindsx') {
+        const randomQuestions = experimentPostquizQuestions
+          .sort(() => Math.random() - 0.5) // Shuffle questions randomly
+          .slice(0, 3) // Select 3 questions
+          .map((question) => ({
+            ...question,
+            text: question.question, // Rename 'question' to 'text'
+            questionType: question.type, // Rename 'type' to 'questionType'
+          }));
+
+        return randomQuestions;
+      }
 
       // Add more MCQ questions if there are less than 2
       if (mcqQuestions.length < 2) {
