@@ -15,13 +15,13 @@ export class StepsController {
   @Get(':stepId')
   @UseNotFoundInterceptor()
   findOne(@Param('id') expId: string, @Param('stepId') stepId: string, @Query('mode') mode: string) {
-    return this.stepsService.findOneStep(expId, stepId, mode, { enableCache: false });
+    return this.stepsService.findOneStep(expId, stepId, mode, { enableCache: true });
   }
 
   @Get()
   @Roles(Role.LEARNER, Role.ADMIN, Role.INSTRUCTOR)
   async findAll(@Param('id') expId: string, @Query('mode') mode: string) {
-    return await this.stepsService.findAllSteps(expId, mode, { enableCache: false });
+    return await this.stepsService.findAllSteps(expId, mode, { enableCache: true });
   }
 
   @Post()
