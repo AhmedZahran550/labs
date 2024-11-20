@@ -54,67 +54,54 @@ export class StepsService extends DBService<StepEntity, Step> {
     }
   }
 
-  async findAllSteps(experimentId: string, mode?: string, options?: FindAllOptions<StepEntity>): Promise<any[]> {
-    if (mode) {
-      // Use QueryBuilder to filter by mode within the JSON content
-      const data = await this.stepEntityRepository
-        .createQueryBuilder('steps')
-        .where('steps.lab_id = :experimentId', { experimentId })
-        .andWhere(`steps.content->'modes' ? :mode`, { mode }) // Check if the mode exists in content.modes
-        .orderBy('steps.order', 'ASC') // Order by the "order" field
-        .getMany();
+  async findAllSteps(experimentId: string, mode?: string, options?: FindAllOptions<StepEntity>) {
+    const data = await super.findAllEntities({
+      ...options,
+      where: { lab: { id: experimentId } },
+      order: { order: 'ASC' }, // Order the steps by the "order" field
+    });
 
-      // Map and return the data
+    if (data?.length) {
       return data.map((doc) => this.mapper(doc, mode));
-    } else {
-      // Use the standard find method for normal requests
-      const data = await super.findAllEntities({
-        ...options,
-        where: { lab: { id: experimentId } },
-        order: { order: 'ASC' },
-      });
-
-      // Map and return the data
-      return data.map((doc) => this.mapper(doc));
     }
+    return [];
   }
 
   private mapper(step: StepEntity, mode = '') {
-    const modes = step.content.modes;
+    // Clone the content to avoid mutating the original step content
+    const contentClone = { ...step.content };
+    const modes = contentClone.modes;
 
-    // Handle mode-specific mapping
     if (mode === 'test' && !!modes?.test) {
       try {
-        const testMode = modes.test;
+        // Remove unnecessary fields from the cloned content
+        delete contentClone.summaryAr;
+        delete contentClone.summaryEn;
+        delete contentClone.narration;
+        delete contentClone.summary;
+        delete contentClone.details;
+        delete contentClone.modes;
 
-        // Check and delete fields only if they exist
-        if (step.content.summaryAr) delete step.content.summaryAr;
-        if (step.content.summaryEn) delete step.content.summaryEn;
-        if (step.content.narration) delete step.content.narration;
-        if (step.content.summary) delete step.content.summary;
-        if (step.content.details) delete step.content.details;
-        if (step.content.modes) delete step.content.modes;
+        // Merge test-specific fields into the content clone
+        const testModeData = modes.test;
+        contentClone.summaryEn?.trim() === '' && delete contentClone.summaryEn;
+        contentClone.summaryAr?.trim() === '' && delete contentClone.summaryAr;
 
-        // Merge test mode fields into the step
         step = {
-          ...step.content,
-          ...testMode,
+          ...contentClone,
+          ...testModeData,
         };
-
-        // Check and delete empty summary fields in the test mode
-        if (step.content?.summaryEn?.trim() === '') delete step.content.summaryEn;
-        if (step.content?.summaryAr?.trim() === '') delete step.content.summaryAr;
       } catch (error) {
-        console.error('Error mapping step for test mode:', error);
+        console.error('Error while processing test mode:', error);
       }
     }
 
-    // Return the transformed step
+    // Merge the original or transformed content into the step
     const returnedStep = {
-      ...step.content,
+      ...contentClone, // Use the cloned (and possibly transformed) content
       ...step,
     };
-    delete returnedStep.content;
+    delete returnedStep.content; // Remove the nested content reference
     return returnedStep;
   }
 }
