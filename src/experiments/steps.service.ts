@@ -17,9 +17,9 @@ export class StepsService extends DBService<StepEntity, Step> {
   constructor(
     @InjectRepository(StepEntity)
     private stepEntityRepository: Repository<StepEntity>,
-    @Inject(CACHE_MANAGER)cacheManger:CacheStore
+    @Inject(CACHE_MANAGER) cacheManger: CacheStore,
   ) {
-    super(stepEntityRepository,{}as any,cacheManger,3600*24);
+    super(stepEntityRepository, {} as any, cacheManger, 3600 * 24);
   }
 
   async add(experimentId: string, step: Step, user: UserDto) {
@@ -39,7 +39,7 @@ export class StepsService extends DBService<StepEntity, Step> {
   async addBulk(experimentId: string, steps: Step[], user: UserDto) {
     try {
       for (const step of steps) {
-        await this.add(experimentId,step,user);
+        await this.add(experimentId, step, user);
       }
     } catch (error) {
       console.error(error);
@@ -47,55 +47,61 @@ export class StepsService extends DBService<StepEntity, Step> {
     }
   }
 
-  async findOneStep(expId: string, stepId: string, mode = '',options?:FindOneEntityOptions<StepEntity>) {
-    const doc = await super.findOne(stepId,options);
+  async findOneStep(expId: string, stepId: string, mode = '', options?: FindOneEntityOptions<StepEntity>) {
+    const doc = await super.findOne(stepId, options);
     if (doc) {
       return this.mapper(doc as any, mode);
     }
   }
 
-
-  async findAllSteps(experimentId: string, mode?: string,options?:FindAllOptions<StepEntity>) {
+  async findAllSteps(experimentId: string, mode?: string, options?: FindAllOptions<StepEntity>) {
     const data = await super.findAllEntities({
       ...options,
       where: { lab: { id: experimentId } },
-      order: { order: 'ASC' },  // Order the steps by the "order" field
+      order: { order: 'ASC' }, // Order the steps by the "order" field
     });
-  
+
     if (data?.length) {
       return data.map((doc) => this.mapper(doc, mode));
     }
     return [];
   }
 
-
   private mapper(step: StepEntity, mode = '') {
- 
-    const modes = step.content.modes;
+    // Clone the content to avoid mutating the original step content
+    const contentClone = { ...step.content };
+    const modes = contentClone.modes;
 
     if (mode === 'test' && !!modes?.test) {
       try {
-        delete step.content.summaryAr;
-        delete step.content.summaryEn;
-        delete step.content.narration;
-        delete step.content.summary;
-        delete step.content.details;
-        delete step.content.modes;
+        // Remove unnecessary fields from the cloned content
+        delete contentClone.summaryAr;
+        delete contentClone.summaryEn;
+        delete contentClone.narration;
+        delete contentClone.summary;
+        delete contentClone.details;
+        delete contentClone.modes;
+
+        // Merge test-specific fields into the content clone
+        const testModeData = modes.test;
+        contentClone.summaryEn?.trim() === '' && delete contentClone.summaryEn;
+        contentClone.summaryAr?.trim() === '' && delete contentClone.summaryAr;
+
         step = {
-          ...step.content,
-          ...modes.test,
+          ...contentClone,
+          ...testModeData,
         };
-        step.content.summaryEn?.trim() === '' && delete step.content.summaryEn;
-        step.content.summaryAr?.trim() === '' && delete step.content.summaryAr;
       } catch (error) {
-        console.error(error);
+        console.error('Error while processing test mode:', error);
       }
     }
+
+    // Merge the original or transformed content into the step
     const returnedStep = {
-      ...step.content,
-      ...step
-      }
-      delete returnedStep.content
+      ...contentClone, // Use the cloned (and possibly transformed) content
+      ...step,
+    };
+    delete returnedStep.content; // Remove the nested content reference
     return returnedStep;
   }
 }

@@ -9,11 +9,12 @@ import { AuthUser, Roles } from '../auth/decorator';
 import { UserDto } from '../common/models/user.model';
 import { CoursesService } from './courses.service';
 import { defaultScoreResponse } from 'src/exercises/entities/default-score-response';
+import { v4 as uuid } from 'uuid';
 
 @Controller('courses/:courseId/exercises')
 @Roles(Role.ADMIN)
 export class ExercisesController {
-  constructor(private readonly exercisesService: ExercisesService) { }
+  constructor(private readonly exercisesService: ExercisesService) {}
 
   // @Get(':exerciseId')
   // @UseNotFoundInterceptor()
@@ -36,6 +37,21 @@ export class ExercisesController {
   //     this.addUserData(createExerciseDto, user),
   //   );
   // }
+
+  @Post()
+  @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
+  async create(
+    @Param('courseId') courseId: string,
+    @AnyValidBody() createExerciseDto: CreateExerciseDto,
+    @AuthUser() user: UserDto,
+  ) {
+    const exerciseId = uuid();
+    createExerciseDto.courseId = courseId;
+    if (courseId === 'test') {
+      return;
+    }
+    return await this.exercisesService.setEx(exerciseId, createExerciseDto, user);
+  }
 
   @Post(':exerciseId')
   @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)

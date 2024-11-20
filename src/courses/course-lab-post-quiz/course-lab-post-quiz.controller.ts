@@ -35,8 +35,13 @@ export class CourseLabPostQuizController {
 
   @Get()
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER)
-  findAll(@Param('courseId') courseId: string, @Param('labId') labId: string, @Query() options: ApiOptionsDto) {
-    return this.courseLabPostQuizService.findAllLabPostquiz(courseId, labId, options);
+  findAll(
+    @Param('courseId') courseId: string,
+    @Param('labId') labId: string,
+    @AuthUser() user: UserDto,
+    @Query() options: ApiOptionsDto,
+  ) {
+    return this.courseLabPostQuizService.findAllLabPostquiz(courseId, labId, user, options);
   }
 
   @Get(':id')
