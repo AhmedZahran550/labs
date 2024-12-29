@@ -14,6 +14,7 @@ import { Mission } from 'src/database/entities/missions.entity';
 import { Lab } from 'src/database/entities/lab.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CourseSkill } from 'src/database/entities/courseSkill.entity';
+import { ComponentsService } from 'src/components/components.service';
 
 @Module({
   imports: [
@@ -24,7 +25,7 @@ import { CourseSkill } from 'src/database/entities/courseSkill.entity';
     ExercisesModule,
   ],
   controllers: [StepsController, ExperimentsController, PostquizController],
-  providers: [StepsService, ExperimentService],
+  providers: [StepsService, ExperimentService, ComponentsService],
   exports: [ExperimentService],
 })
 export class ExperimentsModule {}

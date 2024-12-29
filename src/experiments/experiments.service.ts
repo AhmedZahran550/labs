@@ -21,6 +21,7 @@ import { Mission } from 'src/database/entities/missions.entity';
 import { MissionAction } from 'src/database/entities/missionActions.entity';
 import { ActionSkill } from 'src/database/entities/actionSkills.entity';
 import { CourseSkill } from 'src/database/entities/courseSkill.entity';
+import { ComponentsService } from 'src/components/components.service';
 export interface VariableItem {
   id: string;
   name: string;
@@ -61,6 +62,7 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     private readonly courseLabsService: CoursesLabsService,
     private readonly customersService: CustomersService,
     private readonly exerciseService: ExercisesService,
+    private readonly componentsService: ComponentsService,
     @InjectRepository(Mission) private missionRepository: Repository<Mission>,
     @InjectRepository(MissionAction) private missionActionRepository: Repository<MissionAction>,
     @InjectRepository(ActionSkill) private actionSkillRepository: Repository<ActionSkill>,
@@ -147,6 +149,10 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
         if (options?.fields) {
           updatedExp = ApiUtil.filterFields<Experiment>(updatedExp, options?.fields) as Experiment;
         }
+        // Process componentsKeys with the optimized addComponentDescriptions method
+        if (updatedExp.componentsKeys) {
+          updatedExp.componentsKeys = await this.addComponentDescriptions(exp.componentsKeys);
+        }
         return updatedExp;
       }
       return expDoc;
@@ -183,6 +189,24 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     }
     return newCapacitors;
   }
+  private async addComponentDescriptions(components: any[]): Promise<any[]> {
+    const keys = components.map((component) => component.key);
+    const summariesMap = await this.componentsService.getSummariesByKeys(keys);
+
+    return components.map((component) => ({
+      ...component,
+      image: {
+        url: `${process.env.GC_STORAGE_URL_ROOT}/images/components/${component.key}.png`,
+      },
+      summary: summariesMap[component.key] || {
+        text: {
+          ar: 'الوصف غير متوفر',
+          en: 'Description not available',
+        },
+      },
+    }));
+  }
+
   // TODO add the fields to the CourseLabs Entity
   private mapper(exp: Experiment, lab?: any) {
     if (lab?.timeRef) {
@@ -225,13 +249,6 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     if (userInput) {
       exp.userInput = userInput;
     }
-    const components = exp?.componentsKeys?.map((component) => ({
-      ...component,
-      image: {
-        url: `${process.env.GC_STORAGE_URL_ROOT}/images/components/${component.key}.png`,
-      },
-    }));
-    exp.componentsKeys = components;
     if (exp.survey) {
       const uid = uuid();
       exp.survey.id = uid;
