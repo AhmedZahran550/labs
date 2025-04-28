@@ -15,6 +15,10 @@ export class Mission {
   @Column()
   type: string;
 
+  // New column for experiments (array of strings)
+  @Column('text', { array: true, nullable: true })
+  experiments: string[];
+
   // One mission can have multiple actions
   @OneToMany(() => MissionAction, (action) => action.mission, { cascade: true })
   actions: MissionAction[];

@@ -143,7 +143,7 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
         const exp = this.mapper(expDoc, courseLab);
         let updatedExp = await this.updateExpWithCustOptions(exp, user);
         // Dynamically add relevant missions to the experiment based on the course
-        const missions = await this.getMissionsForCourse(options.courseId);
+        const missions = await this.getMissionsForCourse(options.courseId, exp.id);
         updatedExp.missions = missions; // Attach missions dynamically
         updatedExp = await this.updateExpWithCourseOptions(updatedExp, options.courseId, scores);
         if (options?.fields) {
@@ -375,7 +375,7 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     }
   }
 
-  private async getMissionsForCourse(courseId: string): Promise<{ id: string }[]> {
+  private async getMissionsForCourse(courseId: string, experimentId: string): Promise<{ id: string }[]> {
     try {
       // Step 1: Validate that the course exists
       const course = await this.coursesService.findOne(courseId);
@@ -406,15 +406,23 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
         return []; // Return an empty array if no matching actions are found
       }
 
-      // Step 4: Fetch missions that contain the selected actions
-      const missions = await this.missionRepository
+      // Step 4: Start building the query for missions
+      const missionsQuery = this.missionRepository
         .createQueryBuilder('mission')
         .leftJoin('mission.actions', 'missionAction')
-        .where('missionAction.id IN (:...actionIds)', { actionIds })
-        .getMany();
+        .where('missionAction.id IN (:...actionIds)', { actionIds });
 
-      // Step 5: Return only the mission IDs
-      return missions.map((mission) => ({ id: mission.id }));
+      // Step 5: Add filtering for experiments
+      // Always include missions with NULL or empty 'experiments' array
+      missionsQuery.andWhere("mission.experiments IS NULL OR mission.experiments = '{}'");
+
+      // Add the filter for missions where 'experiments' contains the provided 'experimentId'
+      missionsQuery.orWhere('mission.experiments @> ARRAY[:...experimentIds]', { experimentIds: [experimentId] });
+
+      // Step 6: Execute the query and return only the mission IDs
+      const fetchedMissions = await missionsQuery.getMany();
+
+      return fetchedMissions.map((mission) => ({ id: mission.id }));
     } catch (error) {
       console.error('Error fetching missions for course:', error);
       return []; // Return an empty array on error
