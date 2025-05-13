@@ -196,12 +196,12 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     return components.map((component) => {
       const summaryData = summariesMap[component.key] ?? {
         title: {
-          ar: 'العنوان غير متوفر',
-          en: 'Title not available',
+          ar: '',
+          en: '',
         },
         text: {
-          ar: 'الوصف غير متوفر',
-          en: 'Description not available',
+          ar: '',
+          en: '',
         },
       };
 

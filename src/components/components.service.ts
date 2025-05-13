@@ -35,12 +35,12 @@ export class ComponentsService extends DBService<Component, CreateComponentDto, 
         component.name,
         {
           title: component.title ?? {
-            ar: 'العنوان غير متوفر',
-            en: 'Title not available',
+            ar: '',
+            en: '',
           },
           text: component.summary?.text ?? {
-            ar: 'الوصف غير متوفر',
-            en: 'Description not available',
+            ar: '',
+            en: '',
           },
         },
       ]),
