@@ -190,11 +190,11 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     return newCapacitors;
   }
   private async addComponentDescriptions(components: any[]): Promise<any[]> {
-    const keys = components.map((component) => component.key);
+    const keys = components.map((c) => c.key);
     const summariesMap = await this.componentsService.getSummariesByKeys(keys);
 
     return components.map((component) => {
-      const data = summariesMap[component.key] || {
+      const summaryData = summariesMap[component.key] ?? {
         title: {
           ar: 'العنوان غير متوفر',
           en: 'Title not available',
@@ -210,10 +210,8 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
         image: {
           url: `${process.env.GC_STORAGE_URL_ROOT}/images/components/${component.key}.png`,
         },
-        title: data.title,
-        summary: {
-          text: data.text,
-        },
+        title: summaryData.title,
+        summary: { text: summaryData.text },
       };
     });
   }

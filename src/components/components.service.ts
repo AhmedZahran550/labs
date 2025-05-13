@@ -21,30 +21,29 @@ export class ComponentsService extends DBService<Component, CreateComponentDto, 
   }
 
   async getSummariesByKeys(keys: string[]): Promise<Record<string, any>> {
-    if (!keys || keys.length === 0) {
+    if (!keys?.length) {
       return {};
     }
 
     const components = await this.componentRepository.find({
       where: { name: In(keys) },
-      select: ['name', 'summary', 'title'], // Assumes 'title' is stored separately
+      select: ['name', 'summary', 'title'],
     });
 
-    return components.reduce(
-      (map, component) => {
-        map[component.name] = {
-          title: component.title || {
+    return Object.fromEntries(
+      components.map((component) => [
+        component.name,
+        {
+          title: component.title ?? {
             ar: 'العنوان غير متوفر',
             en: 'Title not available',
           },
-          text: component.summary?.text || {
+          text: component.summary?.text ?? {
             ar: 'الوصف غير متوفر',
             en: 'Description not available',
           },
-        };
-        return map;
-      },
-      {} as Record<string, any>,
+        },
+      ]),
     );
   }
 }
