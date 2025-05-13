@@ -190,21 +190,30 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     return newCapacitors;
   }
   private async addComponentDescriptions(components: any[]): Promise<any[]> {
-    const keys = components.map((component) => component.key);
+    const keys = components.map((c) => c.key);
     const summariesMap = await this.componentsService.getSummariesByKeys(keys);
 
-    return components.map((component) => ({
-      ...component,
-      image: {
-        url: `${process.env.GC_STORAGE_URL_ROOT}/images/components/${component.key}.png`,
-      },
-      summary: summariesMap[component.key] || {
-        text: {
-          ar: 'الوصف غير متوفر',
-          en: 'Description not available',
+    return components.map((component) => {
+      const summaryData = summariesMap[component.key] ?? {
+        title: {
+          ar: '',
+          en: '',
         },
-      },
-    }));
+        text: {
+          ar: '',
+          en: '',
+        },
+      };
+
+      return {
+        ...component,
+        image: {
+          url: `${process.env.GC_STORAGE_URL_ROOT}/images/components/${component.key}.png`,
+        },
+        title: summaryData.title,
+        summary: { text: summaryData.text },
+      };
+    });
   }
 
   // TODO add the fields to the CourseLabs Entity
