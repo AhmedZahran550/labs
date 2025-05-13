@@ -193,18 +193,29 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     const keys = components.map((component) => component.key);
     const summariesMap = await this.componentsService.getSummariesByKeys(keys);
 
-    return components.map((component) => ({
-      ...component,
-      image: {
-        url: `${process.env.GC_STORAGE_URL_ROOT}/images/components/${component.key}.png`,
-      },
-      summary: summariesMap[component.key] || {
+    return components.map((component) => {
+      const data = summariesMap[component.key] || {
+        title: {
+          ar: 'العنوان غير متوفر',
+          en: 'Title not available',
+        },
         text: {
           ar: 'الوصف غير متوفر',
           en: 'Description not available',
         },
-      },
-    }));
+      };
+
+      return {
+        ...component,
+        image: {
+          url: `${process.env.GC_STORAGE_URL_ROOT}/images/components/${component.key}.png`,
+        },
+        title: data.title,
+        summary: {
+          text: data.text,
+        },
+      };
+    });
   }
 
   // TODO add the fields to the CourseLabs Entity

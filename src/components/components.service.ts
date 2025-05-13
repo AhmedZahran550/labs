@@ -27,16 +27,19 @@ export class ComponentsService extends DBService<Component, CreateComponentDto, 
 
     const components = await this.componentRepository.find({
       where: { name: In(keys) },
-      select: ['name', 'summary'], // Only fetch the required fields
+      select: ['name', 'summary', 'title'], // Assumes 'title' is stored separately
     });
 
-    // Transform the result into a map for quick lookup
     return components.reduce(
       (map, component) => {
-        map[component.name] = component.summary || {
-          text: {
-            ar: 'الوصف غير متوفر', // Default Arabic text
-            en: 'Description not available', // Default English text
+        map[component.name] = {
+          title: component.title || {
+            ar: 'العنوان غير متوفر',
+            en: 'Title not available',
+          },
+          text: component.summary?.text || {
+            ar: 'الوصف غير متوفر',
+            en: 'Description not available',
           },
         };
         return map;
