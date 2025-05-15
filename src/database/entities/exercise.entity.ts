@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { User } from './user.entity';
 import {
   Application,
@@ -8,13 +8,13 @@ import {
   ScientificThinking,
   TechnicalSkills,
 } from '../../exercises/dto/create-exercise.dto';
-import { Course } from './course.entity';
-import { Lab } from './lab.entity';
 import { BaseEntity } from './base.entity';
 import { CreateScoreDto } from '../../exercises/dto/create-score.dto';
 import { StudentCourse } from './studentCourse.entity';
 import { CourseLab } from './courseLab.entity';
 
+@Index(' EXERCISE_STUDENT_COURSE_COURSE_LAB_CREATED_AT_IDX', ['courseLab','studentCourse','createdAt'])
+@Index(' EXERCISE_STUDENT_COURSE_COURSE_LAB_IDX', ['courseLab','studentCourse'])
 @Entity({ name: 'exercise' })
 export class Exercise extends BaseEntity {
 
