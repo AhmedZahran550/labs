@@ -163,7 +163,7 @@ export class ExercisesService extends DBService<Exercise, CreateExerciseDto, Upd
   private mapScores(exercise: Exercise) {
     const scoreData = {
       ...exercise.score,
-      lab: { id: exercise.courseLab?.lab.id, name: exercise?.courseLab?.lab?.name },
+      lab: { id: exercise.courseLab?.lab.id, name: exercise?.courseLab?.lab?.name, app: exercise?.courseLab?.lab?.app },
       course: { id: exercise.studentCourse?.course?.id },
       user: exercise.studentCourse?.user,
       mode: exercise.mode,
