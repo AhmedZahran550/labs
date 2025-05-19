@@ -161,15 +161,27 @@ export class ExercisesService extends DBService<Exercise, CreateExerciseDto, Upd
   }
 
   private mapScores(exercise: Exercise) {
-    const scoreData = {
-      ...exercise.score,
-      lab: { id: exercise.courseLab?.lab.id, name: exercise?.courseLab?.lab?.name, app: exercise?.courseLab?.lab?.app },
-      course: { id: exercise.studentCourse?.course?.id },
-      user: exercise.studentCourse?.user,
+    const { score, courseLab, studentCourse, ...cleanedExercise } = exercise;
+    const scoreData: any = {
+      ...score,
+      lab: {
+        id: courseLab?.lab?.id,
+        name: courseLab?.lab?.name,
+        app: courseLab?.lab?.app,
+      },
+      course: {
+        id: studentCourse?.course?.id,
+      },
+      user: studentCourse?.user,
       mode: exercise.mode,
       id: exercise.id,
       createdAt: exercise.createdAt,
     };
+
+    // Conditionally include exercise if lab.app === 'simindsx'
+    if (courseLab?.lab?.app === 'simindsx') {
+      scoreData.exercise = cleanedExercise;
+    }
 
     // Conditionally add assignmentName if courseType is 'assignment'
     if (exercise?.studentCourse?.course?.courseType === 'assignment') {
