@@ -180,14 +180,15 @@ export class ExercisesService extends DBService<Exercise, CreateExerciseDto, Upd
 
     // Conditionally include exercise if lab.app === 'simindsx'
     if (courseLab?.lab?.app === 'simindsx') {
-      const backgroundInfo = courseLab?.lab?.content.backgroundInfo;
+      const backgroundInfo = courseLab?.lab?.content?.backgroundInfo;
+      const frqQuestion = backgroundInfo?.questions?.find((q) => q.type === 'frq');
 
-      // Extract backgroundInfo FRQ questions only
-      const frqQuestions = backgroundInfo?.questions?.filter((q) => q.type === 'frq') || [];
+      // Clone existing backgroundInfo from the exercise (e.g. student answers, time)
+      const studentBackgroundInfo = exercise.backgroundInfo || {};
 
-      // Inject only FRQs into backgroundInfo of exercise
       cleanedExercise.backgroundInfo = {
-        questions: frqQuestions,
+        ...studentBackgroundInfo,
+        localize: frqQuestion?.localize,
       } as any;
 
       scoreData.exercise = cleanedExercise;
