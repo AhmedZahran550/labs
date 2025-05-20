@@ -1,14 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Put,
-  UseInterceptors
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Put, UseInterceptors } from '@nestjs/common';
 import { Role } from '../auth/auth.model';
 import { Public, Roles } from '../auth/decorator';
 import { ClientsService } from './clients.service';
@@ -23,13 +13,13 @@ export class ClientsController {
 
   @Get()
   findAll() {
-    return this.clientsService.findAllEntities({enableCache:true , ttl:60*60*24});
+    return this.clientsService.findAllEntities({ enableCache: true, ttl: 60 * 60 * 24 });
   }
 
   @Get(':id')
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER)
   findOne(@Param('id') id: string) {
-    return this.clientsService.findOne(id,{enableCache:true , ttl:60*60*24});
+    return this.clientsService.findOne(id, { enableCache: false, ttl: 60 * 60 * 24 });
   }
 
   // @Post()
