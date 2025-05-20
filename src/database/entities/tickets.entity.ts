@@ -27,8 +27,8 @@ export enum TicketPriority {
 }
 
 @Entity({ name: 'tickets' })
-@Index('MESSAGE_TICKET_IDX', ['messages'])
-@Index('MESSAGE_USER_IDX', ['user'])
+@Index('TICKET_COURSE_IDX', ['course'])
+@Index('TICKET_USER_IDX', ['user'])
 export class Ticket extends BaseEntity {
   constructor(partial: Partial<Ticket>) {
     super();

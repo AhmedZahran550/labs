@@ -29,7 +29,6 @@ export enum Status {
 
 // TODO refactor this type to a shared location
 export type TimeRef = Experiment['timeRef'];
-@Index('LAB_CUSTOMER_IDX', ['customers'])
 @Entity({ name: 'lab' })
 export class Lab extends BaseEntity {
   constructor(partial: Partial<Lab>) {
