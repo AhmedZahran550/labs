@@ -380,14 +380,11 @@ export class ScoreCalculator {
       const biMCQs = biQuestions.filter((q) => q.type !== 'frq');
       const biFRQ = biQuestions.find((q) => q.type === 'frq');
 
-      const biTotalMCQs = biMCQs.length;
       const biCorrectMCQs = biMCQs.filter((q) => q.isCorrect === true)?.length ?? 0;
-
-      const biMCQMark = biTotalMCQs > 0 ? (biCorrectMCQs / biTotalMCQs) * (this.WEIGHTS.BACKGROUNDINFO_WEIGHT ?? 0) : 0;
 
       const biFRQMark = biFRQ?.isCorrect === true && backgroundInfo?.marks ? backgroundInfo.marks : 0;
 
-      const backgroundInfoMark = biMCQMark + biFRQMark;
+      const backgroundInfoMark = biCorrectMCQs + biFRQMark;
 
       // RESEARCH FRQ
       const researchFrq = research?.questions?.find((q) => q.type === 'frq');
