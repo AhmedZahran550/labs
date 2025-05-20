@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, OneToMany } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, JoinTable, ManyToMany, ManyToOne, OneToMany } from 'typeorm';
 import { Customer } from './customer.entity';
 import { User } from './user.entity';
 import { BaseEntity } from './base.entity';
@@ -6,6 +6,7 @@ import { Course } from './course.entity';
 import { CourseClass } from './courseClass.entity';
 import { UserClass } from './userClass.entity';
 
+@Index('CLASS_CUSTOMER_IDX', ['customer'])
 @Entity({ name: 'class' })
 export class Class extends BaseEntity {
   constructor(partial: Partial<Class>) {

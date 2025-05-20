@@ -1,7 +1,8 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { Mission } from './missions.entity';
 
 @Entity('mission_action')
+ @Index('MISSION_ACTION_MISSION_IDX', ['mission'])
 export class MissionAction {
   // New id column with UUID generation
   @PrimaryGeneratedColumn('uuid')

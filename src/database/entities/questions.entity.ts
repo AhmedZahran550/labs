@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, JoinTable, ManyToMany, ManyToOne } from 'typeorm';
 import { Customer } from './customer.entity';
 import { BaseEntity } from './base.entity';
 import { PostQuizQuestion, PostAnswer } from '../../experiments/entities/experiment.entity';
@@ -6,6 +6,8 @@ import { Lab } from './lab.entity';
 import { CourseLab } from './courseLab.entity';
 
 @Entity({ name: 'questions' })
+@Index('QUESTION_CUSTOMER_IDX', ['customer'])
+@Index('QUESTION_LAB_IDX', ['lab'])
 export class Question extends BaseEntity {
   constructor(partial: Partial<Question>) {
     super();

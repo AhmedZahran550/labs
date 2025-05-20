@@ -2,6 +2,7 @@ import {
   Column,
   DeleteDateColumn,
   Entity,
+  Index,
   JoinColumn,
   JoinTable,
   ManyToMany,
@@ -25,6 +26,7 @@ import { Session } from './sessions.entity';
 export const USER_EMAIL_IDX = 'user_email_idx';
 
 @Entity({ name: 'user' })
+@Index('USER_CUSTOMER_IDX', ['customer'])
 export class User extends BaseEntity {
   constructor(partial: Partial<User>) {
     super();

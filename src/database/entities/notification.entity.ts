@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { User } from './user.entity'; // Assuming you have a User entity
 
@@ -19,6 +19,7 @@ export enum NotificationType {
 }
 
 @Entity({ name: 'notification' })
+@Index('NOTIFICATION_USER_IDX', ['user'])
 export class Notification extends BaseEntity {
   constructor(partial: Partial<Notification>) {
     super();

@@ -9,6 +9,7 @@ import { UserClass } from './userClass.entity';
 const KEY_IDX = 'student_course_key_idx';
 @Entity({ name: 'student_course' })
 @Index(KEY_IDX, ['user.id', 'course.id'], { unique: true })
+@Index('student_course_user_class_idx', ['userClass'])
 export class StudentCourse extends BaseIDEntity {
   constructor(partial: Partial<StudentCourse>) {
     super();

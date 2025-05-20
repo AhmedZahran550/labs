@@ -1,4 +1,4 @@
-import { Entity, Column, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany, JoinColumn, Index } from 'typeorm';
 import { User } from '../../database/entities/user.entity';
 import { BaseEntity } from './base.entity';
 import { Message } from './ticketMessage.entity';
@@ -27,6 +27,8 @@ export enum TicketPriority {
 }
 
 @Entity({ name: 'tickets' })
+@Index('MESSAGE_TICKET_IDX', ['messages'])
+@Index('MESSAGE_USER_IDX', ['user'])
 export class Ticket extends BaseEntity {
   constructor(partial: Partial<Ticket>) {
     super();

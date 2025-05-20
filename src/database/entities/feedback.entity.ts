@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToMany, ManyToOne, OneToMany } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToMany, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { CourseLab } from './courseLab.entity';
 import { Customer } from './customer.entity';
@@ -18,6 +18,8 @@ export enum FeedbackType {
   }
   
   @Entity({ name: 'feedback' })
+  @Index('FEEDBACK_USER_IDX', ['user'])
+  @Index('FEEDBACK_EXPERIMENT_IDX', ['experiment'])
   export class Feedback extends BaseEntity {
     constructor(partial: Partial<Feedback>) {
       super();

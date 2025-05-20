@@ -1,9 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { User } from '../../database/entities/user.entity';
 import { Ticket } from './tickets.entity';
 import { BaseEntity } from './base.entity';
 
 @Entity({ name: 'tickets_message' })
+@Index('MESSAGE_USER_IDX', ['user'])
+@Index('MESSAGE_TICKET_IDX', ['ticket'])
 export class Message extends BaseEntity {
   constructor(partial: Partial<Message>) {
     super();

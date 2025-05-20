@@ -1,10 +1,12 @@
-import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, JoinTable, ManyToMany, ManyToOne } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { Lab } from './lab.entity';
 import { User } from './user.entity';
 import { SurveyAnswer } from '../../surveys/dto/create-answers.dto';
 
 @Entity({ name: 'survey' })
+@Index('SURVEY_EXPERIMENT_IDX', ['experiment'])
+@Index('SURVEY_USER_IDX', ['user'])
 export class Surveys extends BaseEntity {
   constructor(partial: Partial<Surveys>) {
     super();

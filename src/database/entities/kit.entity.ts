@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne, ManyToMany,OneToMany } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, ManyToMany,OneToMany, Index } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { Customer } from './customer.entity';
 import { User } from './user.entity';
@@ -6,6 +6,7 @@ import { User } from './user.entity';
 import { KitActivation } from './kit_activations.entity';
 
 @Entity({ name: 'kit' })
+@Index('KIT_CUSTOMER_IDX', ['customer'])
 export class Kit extends BaseEntity {
   constructor(partial: Partial<Kit>) {
     super();

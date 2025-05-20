@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, OneToMany } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, JoinTable, ManyToMany, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { ExperimentOptions, ScorePerTrail, TimeRef, Weights } from '../../courses/dto/create-course.dto';
 import { CourseLab } from './courseLab.entity';
@@ -19,7 +19,7 @@ export enum CourseStatus {
   ONLINE = 'online',
   DRAFT = 'draft',
 }
-
+@Index('COURSE_CLASS_IDX', ['class'])
 @Entity({ name: 'course' })
 export class Course extends BaseEntity {
   constructor(partial: Partial<Course>) {

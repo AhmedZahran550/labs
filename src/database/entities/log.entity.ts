@@ -1,8 +1,9 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { User } from './user.entity';
 
 @Entity({ name: 'log' })
+@Index('LOG_USER_IDX', ['user'])
 export class Log extends BaseEntity{
 
   @ManyToOne(() => User, (user) => user.logs, { onDelete: 'CASCADE' ,nullable:true})
