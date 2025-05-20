@@ -19,7 +19,7 @@ export class ClientsController {
   @Get(':id')
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER)
   findOne(@Param('id') id: string) {
-    return this.clientsService.findOne(id, { enableCache: false, ttl: 60 * 60 * 24 });
+    return this.clientsService.findOne(id, { enableCache: true, ttl: 60 * 60 * 24 });
   }
 
   // @Post()
