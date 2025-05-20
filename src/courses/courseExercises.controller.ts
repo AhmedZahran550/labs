@@ -99,4 +99,26 @@ export class ExercisesController {
     }
     return this.exercisesService.getScore({ where: { id: exerciseId } });
   }
+
+  @Patch(':exerciseId/marks')
+  @Roles(Role.LEARNER, Role.INSTRUCTOR, Role.ADMIN)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async addMarks(
+    @Param('courseId') courseId: string,
+    @Param('exerciseId') exerciseId: string,
+    @AnyValidBody() updateExerciseDto: UpdateExerciseDto,
+  ) {
+    // updateExerciseDto.courseId = courseId;
+    if (courseId === 'test') {
+      return; // Or return a custom response indicating that the operation was skipped
+    }
+
+    // ---- handle the typo ----
+    if ('graphAnalaysis' in updateExerciseDto) {
+      // @ts-ignore – we know this property only exists at runtime
+      updateExerciseDto.graphAnalysis = (updateExerciseDto as any).graphAnalaysis;
+      delete (updateExerciseDto as any).graphAnalaysis;
+    }
+    return await this.exercisesService.update(exerciseId, updateExerciseDto);
+  }
 }

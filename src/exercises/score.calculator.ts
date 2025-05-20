@@ -353,9 +353,9 @@ export class ScoreCalculator {
       // if (!this.exercise.research) {
       //   return score;
       // }
-      const backgroundInfo = this.exercise.backgroundInfo;
+      const backgroundInfo = this.exercise?.backgroundInfo;
 
-      const research = this.exercise.research;
+      const research = this.exercise?.research;
       const preQuiz = this.exercise?.preQuiz?.questions; //Getting Pre-quiz Questions
 
       const preQuizMarks = preQuiz.filter((c) => c.isCorrect === true)?.length ?? 0;
@@ -375,17 +375,25 @@ export class ScoreCalculator {
       //   rqFrqMark = RQFRQQuestion[0].mark;
       // }
 
-      // BACKGROUND INFO marks (proportional to correct answers)
-      const biQuestions = backgroundInfo.questions ?? [];
-      const biTotal = biQuestions.length;
-      const biCorrect = biQuestions.filter((q) => q.isCorrect === true)?.length ?? 0;
+      // BACKGROUND INFO
+      const biQuestions = backgroundInfo?.questions ?? [];
+      const biMCQs = biQuestions.filter((q) => q.type !== 'frq');
+      const biFRQ = biQuestions.find((q) => q.type === 'frq');
 
-      const backgroundInfoMark = biTotal > 0 ? (biCorrect / biTotal) * this.WEIGHTS.BACKGROUNDINFO_WEIGHT : 0;
+      const biTotalMCQs = biMCQs.length;
+      const biCorrectMCQs = biMCQs.filter((q) => q.isCorrect === true)?.length ?? 0;
 
-      // RESEARCH FRQ (check if any FRQ isCorrect)
-      const researchFrq = research.questions.find((q) => q.type === 'frq');
-      const researchFrqMark = researchFrq?.isCorrect ? this.WEIGHTS.RESEARCH_WEIGHT : 0;
+      const biMCQMark = biTotalMCQs > 0 ? (biCorrectMCQs / biTotalMCQs) * (this.WEIGHTS.BACKGROUNDINFO_WEIGHT ?? 0) : 0;
 
+      const biFRQMark = biFRQ?.isCorrect === true && backgroundInfo?.marks ? backgroundInfo.marks : 0;
+
+      const backgroundInfoMark = biMCQMark + biFRQMark;
+
+      // RESEARCH FRQ
+      const researchFrq = research?.questions?.find((q) => q.type === 'frq');
+      const researchFrqMark = researchFrq?.isCorrect === true && research?.marks ? research.marks : 0;
+
+      // TOTAL
       const duration = 0;
       const marks = preQuizMarks + backgroundInfoMark + researchFrqMark; //Each BI question has one mark, Each prequiz has one mark and research question has one mark
 
@@ -493,9 +501,9 @@ export class ScoreCalculator {
       // if (!this.exercise.graphType) {
       //   return score;
       // }
-      const graphType = this.exercise.graphType;
-      const equation = this.exercise.equation;
-      const graphAnalysis = this.exercise.graphAnalysis;
+      const graphType = this.exercise?.graphType;
+      const equation = this.exercise?.equation;
+      const graphAnalysis = this.exercise?.graphAnalysis;
 
       const GTQMark = graphType?.questions?.filter((c) => c.isCorrect === true)?.length ?? 0; //Graph Type
 
@@ -511,7 +519,7 @@ export class ScoreCalculator {
 
       // GRAPH ANALYSIS — FRQ gets 3 marks if correct
       const graphFrq = graphAnalysis?.questions?.find((q) => q.type === 'frq');
-      const gaFrqMark = graphFrq?.isCorrect ? this.WEIGHTS.GRAPH_ANALYSIS_WEIGHT : 0;
+      const gaFrqMark = graphFrq?.isCorrect ? graphAnalysis.marks : 0;
 
       const duration = 0;
       const marks = GTQMark + EQMark + gaFrqMark; // Components have 3 marks, qq has 1 and Step cluster has 3 marks
@@ -566,8 +574,8 @@ export class ScoreCalculator {
       const isCorrect = frqQuestion?.isCorrect === true;
 
       // Apply logic based on correctness
-      const marks = isCorrect ? this.REASONING_WEIGHT : 0;
-      const percentage = isCorrect ? 100 : 0;
+      const marks = isCorrect ? hypothesis.marks : 0;
+      const percentage = (marks / this.REASONING_WEIGHT) * 100;
 
       score = {
         questions: hypothesis?.questions?.length ?? 0,

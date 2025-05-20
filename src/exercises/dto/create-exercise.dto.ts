@@ -1,13 +1,5 @@
 import { Type } from 'class-transformer';
-import {
-  IsArray,
-  IsBoolean,
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsString,
-  ValidateNested,
-} from 'class-validator';
+import { IsArray, IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { UserDto } from 'src/common/models/user.model';
 
 export class Duration {
@@ -93,6 +85,9 @@ export class ExcerciseItem {
   @IsArray()
   @Type(() => Question)
   questions: Question[];
+
+  @IsOptional()
+  marks: number;
 }
 export class Application {
   @ValidateNested()
@@ -159,7 +154,6 @@ export class CreateExerciseDto {
   @IsNotEmpty()
   @Type(() => ExcerciseItem)
   codingSkills: ExcerciseItem;
- 
 
   @ValidateNested()
   @IsOptional()
