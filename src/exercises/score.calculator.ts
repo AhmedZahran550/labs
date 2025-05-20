@@ -502,10 +502,12 @@ export class ScoreCalculator {
       const equation = this.exercise?.equation;
       const graphAnalysis = this.exercise?.graphAnalysis;
 
-      const GTQMark = graphType?.questions?.filter((c) => c.isCorrect === true)?.length ?? 0; //Graph Type
+      const GTQMark = graphType?.questions?.filter((c) => c.isCorrect === true).length || 0; //Graph Type
 
-      const equationCorrectAnswers = equation?.questions?.filter((c) => c.isCorrect === true)?.length ?? 0;
-      const EQMark = (equationCorrectAnswers / equation?.questions.length) * this.WEIGHTS.EQUATION_WEIGHT; //Equation
+      const eqQuestionsLength = equation?.questions?.length || 0;
+      const equationCorrectAnswers = equation?.questions?.filter((c) => c.isCorrect === true).length || 0;
+      const EQMark =
+        eqQuestionsLength > 0 ? (equationCorrectAnswers / eqQuestionsLength) * (this.WEIGHTS.EQUATION_WEIGHT ?? 0) : 0;
 
       // let gaFrqMark = 0;
       // const GAFRQQuestion = graphAnalaysis?.questions?.filter((c) => c.type === 'frq');
@@ -516,7 +518,7 @@ export class ScoreCalculator {
 
       // GRAPH ANALYSIS — FRQ gets 3 marks if correct
       const graphFrq = graphAnalysis?.questions?.find((q) => q.type === 'frq');
-      const gaFrqMark = graphFrq?.isCorrect ? graphAnalysis.marks : 0;
+      const gaFrqMark = graphFrq?.isCorrect === true && graphAnalysis?.marks ? graphAnalysis.marks : 0;
 
       const duration = 0;
       const marks = GTQMark + EQMark + gaFrqMark; // Components have 3 marks, qq has 1 and Step cluster has 3 marks
