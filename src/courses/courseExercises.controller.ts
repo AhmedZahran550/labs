@@ -80,6 +80,13 @@ export class ExercisesController {
     if (courseId === 'test') {
       return; // Or return a custom response indicating that the operation was skipped
     }
+
+    // ---- handle the typo ----
+    if ('graphAnalaysis' in updateExerciseDto) {
+      // @ts-ignore – we know this property only exists at runtime
+      updateExerciseDto.graphAnalysis = (updateExerciseDto as any).graphAnalaysis;
+      delete (updateExerciseDto as any).graphAnalaysis;
+    }
     return await this.exercisesService.update(exerciseId, updateExerciseDto);
   }
 
