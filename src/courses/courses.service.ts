@@ -13,6 +13,7 @@ import { CourseSkill } from 'src/database/entities/courseSkill.entity';
 import { Skill } from 'src/database/entities/skills.entity';
 import { UserDto } from '@common/models/user.model';
 import { AddSkillsToCourseDto } from './dto/add-skill-to-course.dto';
+import { ActionSkill } from 'src/database/entities/actionSkills.entity';
 
 @Injectable()
 export class CoursesService extends DBService<Course, CreateCourseDto> {
@@ -27,6 +28,8 @@ export class CoursesService extends DBService<Course, CreateCourseDto> {
     private readonly skillRepository: Repository<Skill>,
     @InjectRepository(CourseSkill)
     private readonly courseSkillRepository: Repository<CourseSkill>,
+    @InjectRepository(ActionSkill)
+    private actionSkillRepository: Repository<ActionSkill>,
   ) {
     super(courseRepository);
   }
@@ -186,5 +189,55 @@ export class CoursesService extends DBService<Course, CreateCourseDto> {
     });
 
     return courseSkills.map((courseSkill) => courseSkill.skill);
+  }
+
+  async getSkillSummaryByUserAndCourse(userId: string, courseId: string) {
+    const result = await this.actionSkillRepository
+      .createQueryBuilder('actionSkill')
+      .innerJoin('actionSkill.missionAction', 'missionAction')
+      .innerJoin('exercise_action', 'exerciseAction', 'exerciseAction.missionAction_id = missionAction.id')
+      .innerJoin('exercise', 'exercise', 'exercise.id = exerciseAction.exercise_id')
+      .innerJoin('student_course', 'studentCourse', 'studentCourse.id = exercise.studentCourse_id')
+      .innerJoin('actionSkill.skill', 'skill')
+      .where('studentCourse.user_id = :userId', { userId })
+      .andWhere('studentCourse.course_id = :courseId', { courseId })
+      .select('skill.id', 'skillId')
+      .addSelect('skill.skillName', 'skillName')
+      .addSelect('SUM(actionSkill.weight)', 'totalweight')
+      .groupBy('skill.id')
+      .addGroupBy('skill.skillName')
+      .orderBy('totalweight', 'DESC')
+      .getRawMany();
+
+    if (!result.length) {
+      throw new NotFoundException('No skills found for this user in the given course.');
+    }
+
+    return result;
+  }
+
+  async getSkillSummaryByUser(userId: string) {
+    const result = await this.actionSkillRepository
+      .createQueryBuilder('actionSkill')
+      .innerJoin('actionSkill.missionAction', 'missionAction')
+      .innerJoin('exercise_action', 'exerciseAction', 'exerciseAction.missionAction_id = missionAction.id')
+      .innerJoin('exercise', 'exercise', 'exercise.id = exerciseAction.exercise_id')
+      .innerJoin('student_course', 'studentCourse', 'studentCourse.id = exercise.studentCourse_id')
+      .innerJoin('actionSkill.skill', 'skill')
+      .where('studentCourse.user_id = :userId', { userId })
+      // No course filter here
+      .select('skill.id', 'skillId')
+      .addSelect('skill.skillName', 'skillName')
+      .addSelect('SUM(actionSkill.weight)', 'totalweight')
+      .groupBy('skill.id')
+      .addGroupBy('skill.skillName')
+      .orderBy('totalweight', 'DESC')
+      .getRawMany();
+
+    if (!result.length) {
+      throw new NotFoundException('No skills found for this user.');
+    }
+
+    return result;
   }
 }

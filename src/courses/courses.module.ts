@@ -24,6 +24,8 @@ import { Skill } from 'src/database/entities/skills.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from 'src/database/entities/user.entity';
 import { StudentCourse } from 'src/database/entities/studentCourse.entity';
+import { ActionSkill } from 'src/database/entities/actionSkills.entity';
+import { StudentSkillsController } from './student-skills.controller';
 
 @Module({
   controllers: [
@@ -36,6 +38,7 @@ import { StudentCourse } from 'src/database/entities/studentCourse.entity';
     CourseEnrollmentController,
     StudentCoursesController,
     CourseClassEnrollmentController,
+    StudentSkillsController,
   ],
   providers: [
     CoursesService,
@@ -61,7 +64,7 @@ import { StudentCourse } from 'src/database/entities/studentCourse.entity';
     UsersModule,
     QuestionsModule,
     forwardRef(() => ExercisesModule),
-    TypeOrmModule.forFeature([Skill, CourseSkill, User, StudentCourse]),
+    TypeOrmModule.forFeature([Skill, CourseSkill, User, StudentCourse, ActionSkill]),
   ],
 })
 export class CoursesModule {}
