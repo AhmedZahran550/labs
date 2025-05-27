@@ -93,6 +93,16 @@ export class CoursesController {
     return this.coursesService.getSkillSummaryByUserAndCourse(userId, courseId);
   }
 
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
+  @Get(':id/exercises-skills')
+  async getSkillsPerExercise(
+    @Param('id') courseId: string,
+    @Query('userId') userId: string,
+    @Query('labId') labId?: string,
+  ) {
+    return this.coursesService.getSkillsPerExercise(courseId, labId, userId);
+  }
+
   @Patch(':courseId/extend-labs-enddate')
   extendLabsEndDate(@Param('courseId') courseId: string, @Body() updateCourseDto: UpdateCourseDto) {
     return this.courseLabsService.extendLabsEndDate(courseId, updateCourseDto.startDate, updateCourseDto.endDate);

@@ -240,4 +240,47 @@ export class CoursesService extends DBService<Course, CreateCourseDto> {
 
     return result;
   }
+
+  async getSkillsPerExercise(courseId: string, labId: string, userId: string) {
+    const rawResults = await this.actionSkillRepository
+      .createQueryBuilder('actionSkill')
+      .innerJoin('actionSkill.missionAction', 'missionAction')
+      .innerJoin('exercise_action', 'exerciseAction', 'exerciseAction.missionAction_id = missionAction.id')
+      .innerJoin('exercise', 'exercise', 'exercise.id = exerciseAction.exercise_id')
+      .innerJoin('student_course', 'studentCourse', 'studentCourse.id = exercise.studentCourse_id')
+      .innerJoin('course_lab', 'courseLab', 'courseLab.id = exercise.courseLab_id')
+      .innerJoin('actionSkill.skill', 'skill')
+      .where('studentCourse.user_id = :userId', { userId })
+      .andWhere('studentCourse.course_id = :courseId', { courseId })
+      .andWhere('courseLab.labId = :labId', { labId }) // ✅ Optimized lab filter
+      .select('exercise.id', 'exerciseId')
+      .addSelect('skill.id', 'skillId')
+      .addSelect('skill.skillName', 'skillName')
+      .addSelect('SUM(actionSkill.weight)', 'weight')
+      .groupBy('exercise.id')
+      .addGroupBy('skill.id')
+      .addGroupBy('skill.skillName')
+      .orderBy('exercise.id', 'ASC')
+      .getRawMany();
+
+    const grouped = rawResults.reduce((acc, row) => {
+      const { exerciseId, skillId, skillName, weight } = row;
+      if (!acc[exerciseId]) {
+        acc[exerciseId] = {
+          exerciseId,
+          skills: [],
+        };
+      }
+      acc[exerciseId].skills.push({ skillId, skillName, weight: Number(weight) });
+      return acc;
+    }, {});
+
+    const result = Object.values(grouped);
+
+    if (!result.length) {
+      throw new NotFoundException('No skills found for this course, lab, and user.');
+    }
+
+    return result;
+  }
 }
