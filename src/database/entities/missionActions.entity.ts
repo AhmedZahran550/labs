@@ -2,7 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, Index } 
 import { Mission } from './missions.entity';
 
 @Entity('mission_action')
- @Index('MISSION_ACTION_MISSION_IDX', ['mission'])
+@Index('MISSION_ACTION_MISSION_IDX', ['mission'])
 export class MissionAction {
   // New id column with UUID generation
   @PrimaryGeneratedColumn('uuid')
@@ -14,6 +14,9 @@ export class MissionAction {
 
   @Column()
   description: string; // Brief description of the option
+
+  @Column({ nullable: true })
+  content: string;
 
   // Each option belongs to a mission
   @ManyToOne(() => Mission, (mission) => mission.actions, { nullable: false, onDelete: 'CASCADE' })
