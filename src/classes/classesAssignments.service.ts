@@ -25,6 +25,8 @@ export class ClassesAssignmentsService {
     private readonly classRepository: Repository<Class>,
     @InjectRepository(Course)
     private readonly courseRepository: Repository<Course>,
+    @InjectRepository(CourseLab)
+    private readonly courseLabRepository: Repository<CourseLab>,
     private readonly dataSource: DataSource,
     private readonly ExerciseService: ExercisesService,
   ) {}
@@ -163,12 +165,19 @@ export class ClassesAssignmentsService {
     }
   }
 
-  async findAll(classId: string): Promise<Course[]> {
-    // Find all courses that are assignments and are associated with the given classId
-    return this.courseRepository.find({
-      where: { class: { id: classId } }, // Adjust the where clause to use the relation
-      relations: ['class'], // Ensure the class relation is loaded
-    });
+  async findAll(classId: string): Promise<any[]> {
+    const courseLabs = await this.courseLabRepository
+      .createQueryBuilder('courseLab')
+      .innerJoinAndSelect('courseLab.course', 'course')
+      .innerJoinAndSelect('courseLab.lab', 'lab')
+      .innerJoinAndSelect('course.class', 'class')
+      .where('class.id = :classId', { classId })
+      .getMany();
+
+    return courseLabs.map((cl) => ({
+      ...cl.course,
+      lab: cl.lab,
+    }));
   }
 
   async findOne(classId: string, assignmentId: string): Promise<Course> {
