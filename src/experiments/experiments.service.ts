@@ -419,7 +419,8 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
       const missionsQuery = this.missionRepository
         .createQueryBuilder('mission')
         .leftJoin('mission.actions', 'missionAction')
-        .where('missionAction.id IN (:...actionIds)', { actionIds });
+        .where('missionAction.id IN (:...actionIds)', { actionIds })
+        .andWhere('mission.isActive = :isActive', { isActive: true });
 
       // Step 5: Add filtering for experiments
       // Always include missions with NULL or empty 'experiments' array

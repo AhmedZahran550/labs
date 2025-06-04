@@ -12,6 +12,9 @@ export class Mission {
   @Column()
   scope: string;
 
+  @Column({ nullable: true, default: true })
+  isActive: boolean;
+
   @Column()
   type: string;
 
