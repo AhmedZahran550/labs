@@ -502,7 +502,7 @@ export class ScoreCalculator {
       const equation = this.exercise?.equation;
       const graphAnalysis = this.exercise?.graphAnalysis;
 
-      const GTQMark = graphType?.questions?.filter((c) => c.isCorrect === true).length || 0; //Graph Type
+      const GTQMark = graphType?.questions?.length === 1 && graphType.questions[0].isCorrect ? 1 : 0; //Graph Type (if he gets it right the first time, he gets the mark)
 
       const eqQuestionsLength = equation?.questions?.length || 0;
       const equationCorrectAnswers = equation?.questions?.filter((c) => c.isCorrect === true).length || 0;
@@ -526,10 +526,7 @@ export class ScoreCalculator {
       const percentage = (marks / this.DATA_PROCESSING_WEIGHT) * 100; //percentage of BI from inquiry
 
       score = {
-        questions:
-          (graphType?.questions?.length ?? 0) +
-          (equation?.questions?.length ?? 0) +
-          (graphAnalysis?.questions?.length ?? 0),
+        questions: 1 + (equation?.questions?.length ?? 0) + (graphAnalysis?.questions?.length ?? 0), //1 is graphType question
         percentage: this.roundPercentage(percentage),
         errors: this.DATA_PROCESSING_WEIGHT - marks,
         duration,
