@@ -502,7 +502,7 @@ export class ScoreCalculator {
       const equation = this.exercise?.equation;
       const graphAnalysis = this.exercise?.graphAnalysis;
 
-      const GTQMark = graphType?.questions?.length === 1 && graphType.questions[0].isCorrect ? 1 : 0; //Graph Type (if he gets it right the first time, he gets the mark)
+      const GTQMark = graphType?.questions?.length === 2 && graphType.questions[1].isCorrect ? 1 : 0; //Graph Type (if he gets it right the first time, he gets the mark)
 
       const eqQuestionsLength = equation?.questions?.length || 0;
       const equationCorrectAnswers = equation?.questions?.filter((c) => c.isCorrect === true).length || 0;
@@ -521,7 +521,7 @@ export class ScoreCalculator {
       const gaFrqMark = graphFrq?.isCorrect === true && graphAnalysis?.marks ? graphAnalysis.marks : 0;
 
       const duration = 0;
-      const marks = GTQMark + EQMark + gaFrqMark; // Components have 3 marks, qq has 1 and Step cluster has 3 marks
+      const marks = GTQMark + EQMark + gaFrqMark; // GraphType is 1, Equation is 2 and graphAnalysis is 3
 
       const percentage = (marks / this.DATA_PROCESSING_WEIGHT) * 100; //percentage of BI from inquiry
 
