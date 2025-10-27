@@ -14,11 +14,6 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export enum SubmissionType {
-  TYPE_A = 'TYPE_A',
-  TYPE_B = 'TYPE_B',
-  DEFAULT = 'DEFAULT',
-}
 export enum RequestQuoteSatus {
   OPEN = 'open',
   INPROGRESS = 'inprogress',
@@ -72,9 +67,9 @@ export class CreateRequestQuoteDto {
   @IsOptional() // This is often set by the server, so it's good to make it optional on input
   submittedAt?: string;
 
-  @IsEnum(SubmissionType) // Validates against the enum defined above
-  @IsNotEmpty()
-  type: SubmissionType;
+  @IsOptional()
+  @IsString()
+  type: string;
 
   @IsOptional()
   @IsEnum(RequestQuoteSatus) // Validates against the enum defined above
