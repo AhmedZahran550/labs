@@ -1,5 +1,5 @@
-import { Transform } from 'class-transformer';
-import { IsArray, IsBoolean, IsObject, IsOptional, IsString } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsArray, IsBoolean, IsInt, IsObject, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export type FilterOp = '<' | '<=' | '==' | '!=' | '>=' | '>' | 'array-contains';
 //   | 'in'
@@ -20,15 +20,17 @@ export class APIOptions {
   @IsOptional()
   sort?: Sort[];
 
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
   @IsOptional()
-  @Transform((params) => {
-    return JSON.parse(params.value);
-  })
-  paging?: {
-    page: number;
-    size: number;
-    order: 'asc' | 'desc';
-  };
+  limit?: number = 100;
+
+  @IsString()
+  @IsOptional()
+  next?: string;
+
   @IsOptional()
   @IsArray()
   @Transform((params) => {

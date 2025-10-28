@@ -60,6 +60,7 @@ export class FirestoreService<T, R = T> {
       return res;
     } catch (error) {
       console.error(error);
+      throw error;
     }
   }
 
@@ -162,7 +163,7 @@ export class FirestoreService<T, R = T> {
         if (value instanceof Date) {
           value = Timestamp.fromDate(value);
         }
-        
+
         coll = coll.where(filter.field, filter.operation ?? '==', value) as CollectionReference<DocumentData>;
       }
     }
