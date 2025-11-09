@@ -1,6 +1,17 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsDate, IsEnum, IsNumber, IsOptional, IsString, Max, Min, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsDate,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import { Experiment } from '../../experiments/entities/experiment.entity';
 
 export class CreateUserDto {
@@ -8,6 +19,12 @@ export class CreateUserDto {
   id: string;
 }
 export enum CustomerType {
+  UNIVERSITY = 'university',
+  SCHOOL = 'school',
+  GOVERNMENT = 'government',
+  TEACHER = 'teacher',
+  STUDENT = 'student',
+  OTHER = 'other',
   Demo = 'demo',
 }
 export class CreateCustomerDto {
@@ -83,7 +100,6 @@ export class CreateCustomerDto {
   expireAt?: Date;
 
   @IsString()
-  @IsOptional()
   @IsEnum(CustomerType, { each: true })
-  type?: CustomerType;
+  type: CustomerType;
 }
