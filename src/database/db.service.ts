@@ -142,6 +142,7 @@ export abstract class DBService<T extends BaseEntity, D = T, U extends Partial<D
     try {
       const entity = this.repository.create(data as any as T);
       const newEntity = await this.repository.save(entity);
+      await this.flushingCache();
       return newEntity;
     } catch (error) {
       handleError(error);
@@ -153,6 +154,7 @@ export abstract class DBService<T extends BaseEntity, D = T, U extends Partial<D
       const uid = uuid();
       const entity = this.repository.create({ ...data, id: uid } as any as T);
       const newEntity = await this.repository.save(entity);
+      await this.flushingCache();
       return newEntity;
     } catch (error) {
       handleError(error);
@@ -166,6 +168,7 @@ export abstract class DBService<T extends BaseEntity, D = T, U extends Partial<D
         throw new NotFoundException('Resource Not Found');
       }
       const mergeEntity = this.repository.merge(entity, data as any as DeepPartial<T>);
+      await this.flushingCache();
       return await this.repository.save(mergeEntity);
     } catch (error) {
       handleError(error);
@@ -182,6 +185,7 @@ export abstract class DBService<T extends BaseEntity, D = T, U extends Partial<D
         ...options?.where,
         id: id,
       });
+      await this.flushingCache();
     } catch (error) {
       handleError(error);
     }
@@ -195,6 +199,7 @@ export abstract class DBService<T extends BaseEntity, D = T, U extends Partial<D
         throw new NotFoundException();
       }
       await this.repository.softDelete(id);
+      await this.flushingCache();
     } catch (error) {
       handleError(error);
     }
