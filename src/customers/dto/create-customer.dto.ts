@@ -19,13 +19,13 @@ export class CreateUserDto {
   id: string;
 }
 export enum CustomerType {
-  UNIVERSITY = 'university',
-  SCHOOL = 'school',
-  GOVERNMENT = 'government',
-  TEACHER = 'teacher',
-  STUDENT = 'student',
-  OTHER = 'other',
-  Demo = 'demo',
+  UNIVERSITY = 'UNIVERSITY',
+  SCHOOL = 'SCHOOL',
+  GOVERNMENT = 'GOVERNMENT',
+  TEACHER = 'TEACHER',
+  STUDENT = 'STUDENT',
+  OTHER = 'OTHER',
+  DEMO = 'demo',
 }
 export class CreateCustomerDto {
   @IsString()
