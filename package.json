@@ -27,7 +27,7 @@
     "test:e2e:watch": "dotenv -f .env.e2e -- jest --watchAll --forceExit --no-cache --config ./test/jest.e2e.js --watch",
     "typeorm": "npx typeorm-ts-node-commonjs --dataSource ./src/config/dataSource.ts",
     "typeorm:migrate": "yarn typeorm migration:run",
-    "typeorm:generate": "yarn typeorm migration:generate src/database/migrations",
+    "typeorm:generate": "yarn typeorm migration:generate",
     "typeorm:revert": "yarn typeorm migration:revert"
   },
   "dependencies": {
