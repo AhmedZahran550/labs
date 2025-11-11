@@ -8,18 +8,18 @@ import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { handleError } from 'src/database/db.errors';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { ExperimentService } from 'src/experiments/experiments.service';
-import { QueryOptions } from 'src/database/query-options';
+import { QueryConfig, QueryOptions } from 'src/database/query-options';
 import { AddLabsDto } from './dto/add-customer-labs.dto';
 import { Lab } from 'src/database/entities/lab.entity';
 import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 
-export const CUSTOMER_PAGINATION_CONFIG: any = {
-  sortableColumns: ['email', 'firstName', 'lastName'],
+export const CUSTOMER_PAGINATION_CONFIG: QueryConfig<Customer> = {
+  sortableColumns: ['email', 'name'],
   filterableColumns: {
     email: [FilterOperator.ILIKE],
-    type: [FilterOperator.EQ, FilterOperator.NULL]
+    type: [FilterOperator.EQ, FilterOperator.NULL],
   },
-  defaultSortBy: [['email', 'ASC']],
+  defaultSortBy: [['name', 'ASC']],
 };
 @Injectable()
 export class CustomersService extends DBService<Customer, CreateCustomerDto, UpdateCustomerDto> {
@@ -30,13 +30,11 @@ export class CustomersService extends DBService<Customer, CreateCustomerDto, Upd
     private ExperimentService: ExperimentService,
     @InjectRepository(Lab)
     private labRepository: Repository<Lab>,
-    @Inject(CACHE_MANAGER)cacheManger:CacheStore,
+    @Inject(CACHE_MANAGER) cacheManger: CacheStore,
   ) {
-    super(customerRepository, CUSTOMER_PAGINATION_CONFIG,cacheManger,3600*24);
+    super(customerRepository, CUSTOMER_PAGINATION_CONFIG, cacheManger, 3600 * 24);
   }
 
-
-  
   async update(id: string, data: UpdateCustomerDto): Promise<Customer> {
     delete data.labs;
     delete data.classes;
@@ -81,7 +79,7 @@ export class CustomersService extends DBService<Customer, CreateCustomerDto, Upd
   }
 
   async getCustomerLabs(customerId: string, options: QueryOptions<Lab>) {
-    return await this.ExperimentService.findAll({...options, where:{ customers: { id: customerId } }});
+    return await this.ExperimentService.findAll({ ...options, where: { customers: { id: customerId } } });
   }
 
   async deleteCustomerLabs(labId: string, customerId: string) {

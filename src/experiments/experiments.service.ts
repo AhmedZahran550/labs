@@ -7,7 +7,7 @@ import { CoursesLabsService } from 'src/courses/courseLabs.service';
 import { CoursesService } from 'src/courses/courses.service';
 import { CustomersService } from 'src/customers/customers.service';
 import { DBService } from 'src/database/db.service';
-import { Page, QueryOptions } from 'src/database/query-options';
+import { Page, QueryConfig, QueryOptions } from 'src/database/query-options';
 import { CreateScoreDto } from 'src/exercises/dto/create-score.dto';
 import { ExercisesService } from 'src/exercises/exercises.service';
 import { In, Repository } from 'typeorm';
@@ -22,6 +22,7 @@ import { MissionAction } from 'src/database/entities/missionActions.entity';
 import { ActionSkill } from 'src/database/entities/actionSkills.entity';
 import { CourseSkill } from 'src/database/entities/courseSkill.entity';
 import { ComponentsService } from 'src/components/components.service';
+import { FilterOperator } from 'nestjs-paginate';
 export interface VariableItem {
   id: string;
   name: string;
@@ -51,6 +52,19 @@ const capacitors: Capacitor[] = [
   { id: '33', name: '33', value: 33 },
 ];
 
+export const LAB_PAGINATION_CONFIG: QueryConfig<Lab> = {
+  sortableColumns: ['name', 'key', 'type', 'subject'],
+  filterableColumns: {
+    key: [FilterOperator.ILIKE],
+    name: [FilterOperator.ILIKE],
+    type: [FilterOperator.EQ],
+    subject: [FilterOperator.EQ],
+    app: [FilterOperator.EQ],
+    disabled: [FilterOperator.EQ],
+  },
+  searchableColumns: ['name', 'key', 'type', 'subject'],
+  defaultSortBy: [['key', 'ASC']],
+};
 @Injectable()
 export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
   constructor(
@@ -70,7 +84,7 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     private readonly courseSkillRepository: Repository<CourseSkill>,
     @Inject(CACHE_MANAGER) cacheManger: CacheStore,
   ) {
-    super(LabRepository, {} as any, cacheManger);
+    super(LabRepository, LAB_PAGINATION_CONFIG, cacheManger);
   }
 
   async putExperiment(id: string, userId: string, createExperimentDto: CreateExperimentDto): Promise<void> {
