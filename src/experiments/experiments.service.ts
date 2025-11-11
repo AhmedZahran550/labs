@@ -23,7 +23,6 @@ import { ActionSkill } from 'src/database/entities/actionSkills.entity';
 import { CourseSkill } from 'src/database/entities/courseSkill.entity';
 import { ComponentsService } from 'src/components/components.service';
 import { FilterOperator } from 'nestjs-paginate';
-import { app } from 'firebase-admin';
 export interface VariableItem {
   id: string;
   name: string;
