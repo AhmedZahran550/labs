@@ -53,7 +53,7 @@ const capacitors: Capacitor[] = [
 ];
 
 export const LAB_PAGINATION_CONFIG: QueryConfig<Lab> = {
-  sortableColumns: ['name'],
+  sortableColumns: ['name', 'key', 'type', 'subject'],
   filterableColumns: {
     key: [FilterOperator.ILIKE],
     name: [FilterOperator.ILIKE],

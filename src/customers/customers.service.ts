@@ -19,7 +19,7 @@ export const CUSTOMER_PAGINATION_CONFIG: QueryConfig<Customer> = {
     email: [FilterOperator.ILIKE],
     type: [FilterOperator.EQ, FilterOperator.NULL],
   },
-  defaultSortBy: [['email', 'ASC']],
+  defaultSortBy: [['name', 'ASC']],
 };
 @Injectable()
 export class CustomersService extends DBService<Customer, CreateCustomerDto, UpdateCustomerDto> {
