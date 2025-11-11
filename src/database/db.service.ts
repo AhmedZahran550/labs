@@ -112,13 +112,12 @@ export abstract class DBService<T extends BaseEntity, D = T, U extends Partial<D
       if (cachedData) {
         return cachedData;
       }
-      const entity = await this.repository.findOne({
+      const entity = await this.repository.findOneOrFail({
         ...options,
       });
       await this.setCachedData(cacheKey, entity, options);
       return entity;
     } catch (error) {
-      console.error('code', error.code);
       handleError(error);
     }
   }

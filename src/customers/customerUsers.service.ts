@@ -28,30 +28,23 @@ export class CustomerUsersService {
   }
 
   async findById(customerId: string, userId: string, options?: FindOneEntityOptions<User>) {
-    try {
-      const user = this.usersService.findOneBy({
-        ...options,
-        relations: ['customer'],
-        select: {
-          customer: {
-            id: true,
-          },
+    const user = await this.usersService.findOneBy({
+      ...options,
+      relations: ['customer'],
+      select: {
+        customer: {
+          id: true,
         },
-        where: {
-          id: userId,
-          customer: {
-            id: customerId,
-          },
+      },
+      where: {
+        id: userId,
+        customer: {
+          id: customerId,
         },
-        enableCache: false, // Disable caching here
-      });
-      if (!user) {
-        throw new ForbiddenException('access denied');
-      }
-      return user;
-    } catch (error) {
-      console.error(error);
-    }
+      },
+      enableCache: false, // Disable caching here
+    });
+    return user;
   }
 
   async set(createUserDto: CreateUserDto) {
