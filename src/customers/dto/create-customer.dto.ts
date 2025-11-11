@@ -25,7 +25,6 @@ export enum CustomerType {
   TEACHER = 'TEACHER',
   STUDENT = 'STUDENT',
   OTHER = 'OTHER',
-  Demo = 'demo',
 }
 export class CreateCustomerDto {
   @IsString()
