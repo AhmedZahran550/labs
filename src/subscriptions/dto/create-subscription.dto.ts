@@ -40,4 +40,6 @@ export class CreateSubscriptionDto {
   @ValidateNested()
   @Type(() => CustomerRelationDto)
   customer: CustomerRelationDto;
+
+  createdBy: string;
 }

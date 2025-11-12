@@ -3,8 +3,9 @@ import { SubscriptionsService } from './subscriptions.service';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
-import { Roles } from 'src/auth/decorator';
+import { Roles, AuthUser } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
+import { UserDto } from '@common/models/user.model';
 
 @Roles(Role.ADMIN)
 @Controller('subscriptions')
@@ -12,7 +13,8 @@ export class SubscriptionsController {
   constructor(private readonly subscriptionsService: SubscriptionsService) {}
 
   @Post()
-  create(@Body() createSubscriptionDto: CreateSubscriptionDto) {
+  create(@Body() createSubscriptionDto: CreateSubscriptionDto, @AuthUser() user: UserDto) {
+    createSubscriptionDto.createdBy = user.id;
     return this.subscriptionsService.create(createSubscriptionDto);
   }
 
