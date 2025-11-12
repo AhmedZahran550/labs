@@ -4,7 +4,7 @@ import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { Role } from 'src/auth/auth.model';
 import { Roles } from 'src/auth/decorator';
 
-@Roles(Role.ADMIN)
+@Roles(Role.ADMIN, Role.LMS_ADMIN)
 @Controller('customers/:customerId/subscriptions')
 export class CustomerSubscriptionsController {
   constructor(private readonly subscriptionsService: SubscriptionsService) {}
