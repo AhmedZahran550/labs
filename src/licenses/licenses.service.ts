@@ -190,7 +190,7 @@ export class LicensesService {
         createdBy: userId,
         expireAt: new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000), //Create the expireAt timestamp after one month
         labs: Labs,
-        type: CustomerType.Demo,
+        type: CustomerType.OTHER,
       });
       return await queryRunner.manager.save(Customer, createdCustomer);
     } catch (error) {

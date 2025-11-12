@@ -18,7 +18,9 @@ export const CUSTOMER_PAGINATION_CONFIG: QueryConfig<Customer> = {
   filterableColumns: {
     email: [FilterOperator.ILIKE],
     type: [FilterOperator.EQ, FilterOperator.NULL],
+    country: [FilterOperator.EQ],
   },
+  searchableColumns: ['name', 'email'],
   defaultSortBy: [['name', 'ASC']],
 };
 @Injectable()

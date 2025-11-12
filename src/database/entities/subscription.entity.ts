@@ -1,0 +1,35 @@
+import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { BaseEntity } from './base.entity';
+import { Customer } from './customer.entity';
+import { SubscriptionStatus, SubscriptionType } from '../../subscriptions/dto/create-subscription.dto';
+
+@Entity({ name: 'subscription' })
+export class Subscription extends BaseEntity {
+  constructor(partial: Partial<Subscription>) {
+    super();
+    Object.assign(this, partial);
+  }
+
+  @Column({
+    type: 'enum',
+    enum: SubscriptionType,
+  })
+  type: SubscriptionType;
+
+  @Column({
+    type: 'enum',
+    enum: SubscriptionStatus,
+    default: SubscriptionStatus.ACTIVE,
+  })
+  status: SubscriptionStatus;
+
+  @Column({ name: 'start_date', type: 'timestamp' })
+  startDate: Date;
+
+  @Column({ name: 'end_date', type: 'timestamp' })
+  endDate: Date;
+
+  @ManyToOne(() => Customer, (customer) => customer.subscriptions, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'customer_id' })
+  customer: Customer;
+}

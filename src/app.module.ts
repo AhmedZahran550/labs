@@ -41,6 +41,7 @@ import { join } from 'path';
 import { QuestionsModule } from './questions/questions.module';
 import { MissionsModule } from './missions/missions.module';
 import { RequestQuotesModule } from './request-quotes/request-quotes.module';
+import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import databaseConfig from './config/database.config';
 
 const envFilePath = [
@@ -104,6 +105,7 @@ const envFilePath = [
     QuestionsModule,
     MissionsModule,
     RequestQuotesModule,
+    SubscriptionsModule,
   ],
   providers: [
     {

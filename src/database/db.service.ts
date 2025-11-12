@@ -100,7 +100,29 @@ export abstract class DBService<T extends BaseEntity, D = T, U extends Partial<D
       await this.setCachedData(cacheKey, entity, options);
       return entity;
     } catch (error) {
-      console.error('code', error.code);
+      handleError(error);
+    }
+  }
+
+  async findOneOrFail(id: string, options?: FindOneEntityOptions<T>): Promise<T> {
+    try {
+      const cacheKey = this.generateCacheKey(options, id);
+      const cachedData = (await this.getCachedData(cacheKey, options)) as T;
+      if (cachedData) {
+        return cachedData;
+      }
+      let entity: T;
+      const params: FindOneOptions<T> = {
+        ...options,
+        where: {
+          ...options?.where,
+          id: id as any,
+        },
+      };
+      entity = await this.repository.findOneOrFail(params);
+      await this.setCachedData(cacheKey, entity, options);
+      return entity;
+    } catch (error) {
       handleError(error);
     }
   }
