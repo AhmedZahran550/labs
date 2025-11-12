@@ -1,4 +1,4 @@
-import { Entity, Column, ManyToOne } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { Customer } from './customer.entity';
 import { SubscriptionStatus, SubscriptionType } from '../../subscriptions/dto/create-subscription.dto';
@@ -30,5 +30,6 @@ export class Subscription extends BaseEntity {
   endDate: Date;
 
   @ManyToOne(() => Customer, (customer) => customer.subscriptions, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'customer_id' })
   customer: Customer;
 }

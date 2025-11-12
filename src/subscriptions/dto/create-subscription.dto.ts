@@ -2,15 +2,15 @@ import { IsDateString, IsEnum, IsNotEmpty, IsOptional, IsUUID, ValidateNested } 
 import { Type } from 'class-transformer';
 
 export enum SubscriptionType {
-  FREE_TRIAL = 'free_trail',
-  DEMO = 'demo',
-  FREE_PLAN = 'freePlan',
-  PRO_PLAN = 'pro-plan',
+  FREE_TRIAL = 'FREE_TRIAL',
+  DEMO = 'DEMO',
+  FREE_PLAN = 'FREE_PLAN',
+  PRO_PLAN = 'PRO_PLAN',
 }
 
 export enum SubscriptionStatus {
-  ACTIVE = 'active',
-  EXPIRED = 'expired',
+  ACTIVE = 'ACTIVE',
+  EXPIRED = 'EXPIRED',
 }
 
 class CustomerRelationDto {

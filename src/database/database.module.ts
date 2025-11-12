@@ -25,7 +25,7 @@ import { StudentCourse } from './entities/studentCourse.entity';
 import { Exercise } from './entities/exercise.entity';
 import { Log } from './entities/log.entity';
 import { Session } from './entities/sessions.entity';
-import { Subscription } from 'rxjs';
+import { Subscription } from './entities/subscription.entity';
 
 @Global()
 @Module({

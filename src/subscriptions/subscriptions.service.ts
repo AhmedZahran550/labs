@@ -7,7 +7,6 @@ import { Repository } from 'typeorm';
 import { DBService } from 'src/database/db.service';
 import { QueryConfig } from 'src/database/query-options';
 import { FilterOperator } from 'nestjs-paginate';
-import { Customer } from 'src/database/entities/customer.entity';
 
 export const SUBSCRIPTION_PAGINATION_CONFIG: QueryConfig<Subscription> = {
   sortableColumns: ['startDate', 'endDate', 'type', 'status', 'createdAt'],
