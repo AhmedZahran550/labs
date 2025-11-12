@@ -25,13 +25,14 @@ import { StudentCourse } from './entities/studentCourse.entity';
 import { Exercise } from './entities/exercise.entity';
 import { Log } from './entities/log.entity';
 import { Session } from './entities/sessions.entity';
+import { Subscription } from 'rxjs';
 
 @Global()
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
       useFactory: (configService: ConfigService) => {
-        console.log(configService.get('database'))
+        console.log(configService.get('database'));
         return {
           ...configService.get('database'),
         };
@@ -61,7 +62,8 @@ import { Session } from './entities/sessions.entity';
       QueryEntity,
       StudentCourse,
       Log,
-      Session
+      Session,
+      Subscription,
     ]),
   ],
   providers: [BigQueryService],
