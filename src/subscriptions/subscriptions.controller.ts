@@ -25,7 +25,7 @@ export class SubscriptionsController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.subscriptionsService.findOne(id);
+    return this.subscriptionsService.findOneOrFail(id);
   }
 
   @Patch(':id')
