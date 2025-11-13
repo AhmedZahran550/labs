@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class Subscription1762943905518 implements MigrationInterface {
-    name = 'Subscription1762943905518'
+export class Subscription1763023724583 implements MigrationInterface {
+    name = 'Subscription1763023724583'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "course_lab_questions" DROP CONSTRAINT "FK_4e702094a367b22b0c2e6b12239"`);
@@ -9,6 +9,7 @@ export class Subscription1762943905518 implements MigrationInterface {
         await queryRunner.query(`CREATE TYPE "public"."subscription_type_enum" AS ENUM('FREE_TRIAL', 'DEMO', 'FREE_PLAN', 'PRO_PLAN')`);
         await queryRunner.query(`CREATE TYPE "public"."subscription_status_enum" AS ENUM('ACTIVE', 'EXPIRED')`);
         await queryRunner.query(`CREATE TABLE "subscription" ("created_by" character varying NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP DEFAULT now(), "deleted_at" TIMESTAMP, "id" character varying NOT NULL, "type" "public"."subscription_type_enum" NOT NULL, "status" "public"."subscription_status_enum" NOT NULL DEFAULT 'ACTIVE', "start_date" TIMESTAMP NOT NULL, "end_date" TIMESTAMP NOT NULL, "customer_id" character varying, CONSTRAINT "PK_8c3e00ebd02103caa1174cd5d9d" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "SUBSCRIPTION_CUSTOMER_UQ_IDX" ON "subscription" ("customer_id") WHERE "status" = 'ACTIVE'`);
         await queryRunner.query(`ALTER TYPE "public"."customer_type_enum" RENAME TO "customer_type_enum_old"`);
         await queryRunner.query(`CREATE TYPE "public"."customer_type_enum" AS ENUM('UNIVERSITY', 'SCHOOL', 'GOVERNMENT', 'TEACHER', 'STUDENT', 'OTHER')`);
         await queryRunner.query(`ALTER TABLE "customer" ALTER COLUMN "type" TYPE "public"."customer_type_enum" USING "type"::"text"::"public"."customer_type_enum"`);
@@ -26,6 +27,7 @@ export class Subscription1762943905518 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "customer" ALTER COLUMN "type" TYPE "public"."customer_type_enum_old" USING "type"::"text"::"public"."customer_type_enum_old"`);
         await queryRunner.query(`DROP TYPE "public"."customer_type_enum"`);
         await queryRunner.query(`ALTER TYPE "public"."customer_type_enum_old" RENAME TO "customer_type_enum"`);
+        await queryRunner.query(`DROP INDEX "public"."SUBSCRIPTION_CUSTOMER_UQ_IDX"`);
         await queryRunner.query(`DROP TABLE "subscription"`);
         await queryRunner.query(`DROP TYPE "public"."subscription_status_enum"`);
         await queryRunner.query(`DROP TYPE "public"."subscription_type_enum"`);

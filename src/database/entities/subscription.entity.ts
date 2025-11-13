@@ -1,8 +1,12 @@
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { Customer } from './customer.entity';
 import { SubscriptionStatus, SubscriptionType } from '../../subscriptions/dto/create-subscription.dto';
 
+@Index('SUBSCRIPTION_CUSTOMER_UQ_IDX', ['customer'], {
+  unique: true,
+  where: `"status" = 'ACTIVE'`, // Define a partial index condition
+})
 @Entity({ name: 'subscription' })
 export class Subscription extends BaseEntity {
   constructor(partial: Partial<Subscription>) {
