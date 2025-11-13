@@ -1,7 +1,19 @@
 import { Entity, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { Customer } from './customer.entity';
-import { SubscriptionStatus, SubscriptionType } from '../../subscriptions/dto/create-subscription.dto';
+
+export enum SubscriptionType {
+  FREE_TRIAL = 'FREE_TRIAL',
+  DEMO = 'DEMO',
+  FREE_PLAN = 'FREE_PLAN',
+  PRO_PLAN = 'PRO_PLAN',
+}
+
+export enum SubscriptionStatus {
+  ACTIVE = 'ACTIVE',
+  NEW = 'NEW',
+  EXPIRED = 'EXPIRED',
+}
 
 @Index('SUBSCRIPTION_CUSTOMER_UQ_IDX', ['customer'], {
   unique: true,

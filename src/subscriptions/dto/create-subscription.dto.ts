@@ -1,17 +1,6 @@
 import { IsDateString, IsEnum, IsNotEmpty, IsOptional, IsUUID, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
-
-export enum SubscriptionType {
-  FREE_TRIAL = 'FREE_TRIAL',
-  DEMO = 'DEMO',
-  FREE_PLAN = 'FREE_PLAN',
-  PRO_PLAN = 'PRO_PLAN',
-}
-
-export enum SubscriptionStatus {
-  ACTIVE = 'ACTIVE',
-  EXPIRED = 'EXPIRED',
-}
+import { SubscriptionStatus, SubscriptionType } from 'src/database/entities/subscription.entity';
 
 class CustomerRelationDto {
   @IsUUID()
