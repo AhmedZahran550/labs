@@ -51,18 +51,23 @@ export class CreateCustomerDto {
   @IsArray()
   @IsOptional()
   usersIds: string[];
+
+  @IsOptional()
   @IsNumber()
   maxConcurrentUsers: number; // Default value of 0
 
   @IsNumber()
+  @IsOptional()
   maxUsers: number; // Default value of 0
 
   @IsNumber()
+  @IsOptional()
   @Min(1)
   @Max(4)
   numberOfTerms: number; // Default value of 2
 
   @IsNumber()
+  @IsOptional()
   maxConcurrentSessionsPerUser: number; // Default value of 0
 
   @IsBoolean()
