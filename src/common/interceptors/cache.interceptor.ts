@@ -62,7 +62,6 @@ export class CacheInterceptor implements NestInterceptor {
     try {
       const cachedResult = await this.cacheManager.get(finalCacheKey);
       if (cachedResult !== undefined && cachedResult !== null) {
-        console.log('cach hit ', finalCacheKey);
         return of(cachedResult); // Return cached result
       }
     } catch (error) {
@@ -77,7 +76,6 @@ export class CacheInterceptor implements NestInterceptor {
         }
         try {
           // TTL is in seconds in decorator, convert to milliseconds for cache-manager
-          console.log('cach set for', finalCacheKey);
           await this.cacheManager.set(finalCacheKey, result, cacheOptions.ttl ? cacheOptions.ttl * 1000 : undefined);
         } catch (error) {
           console.error(`Cache set error for key "${finalCacheKey}": ${error.message}`);
@@ -121,7 +119,7 @@ export class CacheInterceptor implements NestInterceptor {
 
   private async invalidateCache(keysToInvalidate: string[]): Promise<void> {
     if (!keysToInvalidate?.length) return;
-    console.log('cach flushed for', keysToInvalidate);
+
     // Use Promise.allSettled to ensure all invalidations are attempted even if one fails
     await Promise.allSettled(
       keysToInvalidate.map((key) => this.invalidatePattern(key)), // Directly delete resolved keys
