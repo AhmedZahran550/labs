@@ -1,6 +1,5 @@
 import { ApiUtil } from '@common/apiUtil';
 import { UserDto } from '@common/models/user.model';
-import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 import { BadRequestException, Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CoursesLabsService } from 'src/courses/courseLabs.service';
@@ -82,9 +81,8 @@ export class ExperimentService extends DBService<Lab, CreateExperimentDto> {
     @InjectRepository(ActionSkill) private actionSkillRepository: Repository<ActionSkill>,
     @InjectRepository(CourseSkill)
     private readonly courseSkillRepository: Repository<CourseSkill>,
-    @Inject(CACHE_MANAGER) cacheManger: CacheStore,
   ) {
-    super(LabRepository, LAB_PAGINATION_CONFIG, cacheManger);
+    super(LabRepository, LAB_PAGINATION_CONFIG);
   }
 
   async putExperiment(id: string, userId: string, createExperimentDto: CreateExperimentDto): Promise<void> {

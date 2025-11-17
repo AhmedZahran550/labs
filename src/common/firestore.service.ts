@@ -1,11 +1,11 @@
 import { NotFoundException } from '@nestjs/common';
-import { CacheStore } from '@nestjs/cache-manager';
 
 import { CollectionReference, DocumentData, DocumentSnapshot, getFirestore } from 'firebase-admin/firestore';
 import { firestore, Timestamp } from 'src/firebase';
 import { APIOptions, Filter } from './api.options';
 import { paginateFirestore } from './paging/firebase.paging';
 import { Page, PageDto } from './paging/page.dto';
+import { Cache } from 'cache-manager';
 
 const DEFAULT_CACHE_TTL = 60 * 60; // Time-to-live in seconds (1 h)
 
@@ -14,7 +14,7 @@ export class FirestoreService<T, R = T> {
   TTL = process.env.CACHE_STORE === 'redis' ? { ttl: DEFAULT_CACHE_TTL } : DEFAULT_CACHE_TTL * 1000;
   constructor(
     public readonly collectionName: string,
-    private readonly cacheManager?: CacheStore,
+    private readonly cacheManager?: Cache,
   ) {
     this.collection = firestore.collection(collectionName);
   }
@@ -35,7 +35,7 @@ export class FirestoreService<T, R = T> {
       items = snapshot.docs.map(this.mapper, this);
     }
 
-    !!cacheEnabled && (await this.cacheManager.set(options?.cache?.key ?? this.collectionName, items, this.TTL));
+    !!cacheEnabled && (await this.cacheManager.set(options?.cache?.key ?? this.collectionName, items, this.TTL as any));
     return items;
   }
 
@@ -55,7 +55,7 @@ export class FirestoreService<T, R = T> {
         (await this.cacheManager.set(
           options?.cache?.key ?? `${this.collectionName}${paging.limit}${paging?.next ?? ''}`,
           res,
-          this.TTL,
+          this.TTL as any,
         ));
       return res;
     } catch (error) {

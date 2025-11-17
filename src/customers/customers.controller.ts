@@ -44,7 +44,7 @@ export class CustomersController {
   @Get()
   @Policies({ action: PolicyAction.Get, subject: Subject.customers })
   findAll(@Paginate() query: PaginateQuery) {
-    return this.CustomersService.findAll({ ...query }); //Remove cache
+    return this.CustomersService.findAll({ ...query, enableCache: true }); //Remove cache
   }
 
   @Get(':id')

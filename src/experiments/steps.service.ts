@@ -1,25 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { QueryDocumentSnapshot } from 'firebase-admin/firestore';
-import { mapError } from '../common/firebaseErrors';
-import { firestore } from '../firebase';
 import { DBService } from 'src/database/db.service';
 import { Steps as StepEntity } from 'src/database/entities/steps.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { RemoveOptions, Repository, SaveOptions } from 'typeorm';
+import { FindManyOptions, FindOneOptions, RemoveOptions, Repository } from 'typeorm';
 import { Step } from 'src/experiments/entities/experiment.entity';
-import { ExperimentService } from './experiments.service';
 import { UserDto } from '@common/models/user.model';
-import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
-import { FindAllOptions, FindOneEntityOptions } from 'src/database/query-options';
 
 @Injectable()
 export class StepsService extends DBService<StepEntity, Step> {
   constructor(
     @InjectRepository(StepEntity)
     private stepEntityRepository: Repository<StepEntity>,
-    @Inject(CACHE_MANAGER) cacheManger: CacheStore,
   ) {
-    super(stepEntityRepository, {} as any, cacheManger, 3600 * 24);
+    super(stepEntityRepository);
   }
 
   async add(experimentId: string, step: Step, user: UserDto) {
@@ -47,14 +40,14 @@ export class StepsService extends DBService<StepEntity, Step> {
     }
   }
 
-  async findOneStep(expId: string, stepId: string, mode = '', options?: FindOneEntityOptions<StepEntity>) {
+  async findOneStep(expId: string, stepId: string, mode = '', options?: FindOneOptions<StepEntity>) {
     const doc = await super.findOne(stepId, options);
     if (doc) {
       return this.mapper(doc as any, mode);
     }
   }
 
-  async findAllSteps(experimentId: string, mode?: string, options?: FindAllOptions<StepEntity>) {
+  async findAllSteps(experimentId: string, mode?: string, options?: FindManyOptions<StepEntity>) {
     const data = await super.findAllEntities({
       ...options,
       where: { lab: { id: experimentId } },

@@ -13,7 +13,7 @@ import { DBService } from 'src/database/db.service';
 import { Exercise } from 'src/database/entities/exercise.entity';
 import { UserDto } from '@common/models/user.model';
 import { handleError } from 'src/database/db.errors';
-import { FindOneEntityOptions, QueryConfig, QueryOptions } from 'src/database/query-options';
+import { QueryConfig, QueryOptions } from 'src/database/query-options';
 import { FilterOperator, paginate } from 'nestjs-paginate';
 import { FindOneOptions } from '@common/types/typeorm.types';
 import { Notification, NotificationType } from 'src/database/entities/notification.entity';
@@ -105,7 +105,7 @@ export class ExercisesService extends DBService<Exercise, CreateExerciseDto, Upd
     }
   }
 
-  async getScore(options?: FindOneEntityOptions<Exercise>) {
+  async getScore(options?: FindOneOptions<Exercise>) {
     const exercise = await super.findOneBy(options);
     if (!exercise) {
       throw new NotFoundException('Exercise not found');
