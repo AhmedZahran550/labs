@@ -37,7 +37,7 @@ export class CustomersService extends DBService<Customer, CreateCustomerDto, Upd
   async update(id: string, data: UpdateCustomerDto): Promise<Customer> {
     delete data.labs;
     delete data.classes;
-    const entity = await this.findOne(id);
+    const entity = await this.findOneOrFail(id);
     if (data.experimentOptions) {
       data.experimentOptions = { ...entity.experimentOptions, ...data.experimentOptions };
     }

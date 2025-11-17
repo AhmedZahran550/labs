@@ -1,21 +1,10 @@
-import {
-  Injectable,
-  NestInterceptor,
-  ExecutionContext,
-  CallHandler,
-  Inject,
-  Optional,
-} from '@nestjs/common';
+import { Injectable, NestInterceptor, ExecutionContext, CallHandler, Inject, Optional } from '@nestjs/common';
 import { Observable, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { Reflector } from '@nestjs/core';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
-import {
-  CACHE_INVALIDATE_METADATA,
-  CACHE_OPTION_METADATA,
-  CacheOptions,
-} from '../decorators/cache.decorator';
+import { CACHE_INVALIDATE_METADATA, CACHE_OPTION_METADATA, CacheOptions } from '../decorators/cache.decorator';
 
 @Injectable()
 export class CacheInterceptor implements NestInterceptor {
@@ -30,10 +19,7 @@ export class CacheInterceptor implements NestInterceptor {
     }
   }
 
-  async intercept(
-    context: ExecutionContext,
-    next: CallHandler,
-  ): Promise<Observable<any>> {
+  async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
     if (!this.cacheManager) {
       return next.handle();
     }
@@ -46,10 +32,7 @@ export class CacheInterceptor implements NestInterceptor {
       return next.handle();
     }
     // --- Handle Cache Eviction ---
-    const invalidateKeysMetadata = this.reflector.get<string[]>(
-      CACHE_INVALIDATE_METADATA,
-      handler,
-    );
+    const invalidateKeysMetadata = this.reflector.get<string[]>(CACHE_INVALIDATE_METADATA, handler);
 
     if (invalidateKeysMetadata || request.method !== 'GET') {
       if (invalidateKeysMetadata) {
@@ -57,8 +40,8 @@ export class CacheInterceptor implements NestInterceptor {
         // then invalidate the cache based on dynamic keys.
         return next.handle().pipe(
           tap(async () => {
-            const resolvedInvalidateKeys = invalidateKeysMetadata.map(
-              (keyPattern) => this.resolveKeyWithParams(keyPattern, request),
+            const resolvedInvalidateKeys = invalidateKeysMetadata.map((keyPattern) =>
+              this.resolveKeyWithParams(keyPattern, request),
             );
             await this.invalidateCache(resolvedInvalidateKeys);
           }),
@@ -68,10 +51,7 @@ export class CacheInterceptor implements NestInterceptor {
     }
 
     // --- Handle Cacheable (GET requests) ---
-    const cacheOptions = this.reflector.get<CacheOptions>(
-      CACHE_OPTION_METADATA,
-      handler,
-    );
+    const cacheOptions = this.reflector.get<CacheOptions>(CACHE_OPTION_METADATA, handler);
 
     if (!cacheOptions?.key) {
       return next.handle();
@@ -82,12 +62,11 @@ export class CacheInterceptor implements NestInterceptor {
     try {
       const cachedResult = await this.cacheManager.get(finalCacheKey);
       if (cachedResult !== undefined && cachedResult !== null) {
+        console.log('cach hit ', finalCacheKey);
         return of(cachedResult); // Return cached result
       }
     } catch (error) {
-      console.error(
-        `Cache get error for key "${finalCacheKey}": ${error.message}`,
-      );
+      console.error(`Cache get error for key "${finalCacheKey}": ${error.message}`);
     }
 
     // If not cached, proceed with the original handler and then cache the result
@@ -98,15 +77,10 @@ export class CacheInterceptor implements NestInterceptor {
         }
         try {
           // TTL is in seconds in decorator, convert to milliseconds for cache-manager
-          await this.cacheManager.set(
-            finalCacheKey,
-            result,
-            cacheOptions.ttl ? cacheOptions.ttl * 1000 : undefined,
-          );
+          console.log('cach set for', finalCacheKey);
+          await this.cacheManager.set(finalCacheKey, result, cacheOptions.ttl ? cacheOptions.ttl * 1000 : undefined);
         } catch (error) {
-          console.error(
-            `Cache set error for key "${finalCacheKey}": ${error.message}`,
-          );
+          console.error(`Cache set error for key "${finalCacheKey}": ${error.message}`);
         }
       }),
     );
@@ -121,16 +95,13 @@ export class CacheInterceptor implements NestInterceptor {
    */
   private resolveKeyWithParams(keyPattern: string, request: any): string {
     // Replace {{paramName}} with actual values from request.params
-    let resolvedKey = keyPattern.replace(
-      /\{\{(\w+)\}\}/g,
-      (match, paramName) => {
-        const paramValue = request.params?.[paramName];
-        if (paramValue === undefined) {
-          throw new Error('Paramter in cache key not found in request.params');
-        }
-        return String(paramValue); // Use original placeholder if param not found
-      },
-    );
+    let resolvedKey = keyPattern.replace(/\{\{(\w+)\}\}/g, (match, paramName) => {
+      const paramValue = request.params?.[paramName];
+      if (paramValue === undefined) {
+        throw new Error('Paramter in cache key not found in request.params');
+      }
+      return String(paramValue); // Use original placeholder if param not found
+    });
     // Add query parameters to the key if present and not already part of the resolved key
     const queryParams = request.query;
     if (queryParams && Object.keys(queryParams).length > 0) {
@@ -150,7 +121,7 @@ export class CacheInterceptor implements NestInterceptor {
 
   private async invalidateCache(keysToInvalidate: string[]): Promise<void> {
     if (!keysToInvalidate?.length) return;
-
+    console.log('cach flushed for', keysToInvalidate);
     // Use Promise.allSettled to ensure all invalidations are attempted even if one fails
     await Promise.allSettled(
       keysToInvalidate.map((key) => this.invalidatePattern(key)), // Directly delete resolved keys
@@ -161,9 +132,7 @@ export class CacheInterceptor implements NestInterceptor {
     try {
       if (!this.cacheManager.stores?.[0]?.store) return;
 
-      const keys = Array.from(
-        this.cacheManager.stores[0].store.keys(),
-      ) as string[];
+      const keys = Array.from(this.cacheManager.stores[0].store.keys()) as string[];
       const matchingKeys = keys.filter((key) => key.startsWith(pattern));
 
       if (matchingKeys.length > 0) {
