@@ -5,6 +5,7 @@ import { ClientsService } from './clients.service';
 import { CreateClientDto } from './dto/create-client.dto';
 import { UpdateClientDto } from './dto/update-client.dto';
 import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
+import { Cacheable } from '@decorators/cache.decorator';
 
 @Controller('clients')
 @Roles(Role.ADMIN)
@@ -12,14 +13,16 @@ export class ClientsController {
   constructor(private readonly clientsService: ClientsService) {}
 
   @Get()
+  @Cacheable({ key: 'clients:all', ttl: 60 * 60 * 24 })
   findAll() {
-    return this.clientsService.findAllEntities({ enableCache: true, ttl: 60 * 60 * 24 });
+    return this.clientsService.findAllEntities();
   }
 
   @Get(':id')
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER)
+  @Cacheable({ key: 'clients:{{id}}', ttl: 60 * 60 * 24 })
   findOne(@Param('id') id: string) {
-    return this.clientsService.findOne(id, { enableCache: true, ttl: 60 * 60 * 24 });
+    return this.clientsService.findOne(id);
   }
 
   // @Post()

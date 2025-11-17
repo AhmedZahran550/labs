@@ -6,6 +6,7 @@ import { PostQuizQuestion } from 'src/experiments/entities/experiment.entity';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { UserDto } from '@common/models/user.model';
 import { CreateQuestionDto } from './dto/create-question.dto';
+import { QueryOptions } from 'src/database/query-options';
 
 @Controller('questions')
 @Roles(Role.ADMIN)
@@ -13,12 +14,12 @@ export class QuestionsController {
   constructor(private readonly postquizService: QuestionsService) {}
 
   @Get()
-  async findAll(@Paginate() query: PaginateQuery, @Query('labId') labId: string) {
-    let where :any;
+  async findAll(@Paginate() query: QueryOptions, @Query('labId') labId: string) {
+    let where: any;
     if (labId) {
       where = { lab: { id: labId } };
     }
-    return await this.postquizService.findAll({...query, where});
+    return await this.postquizService.findAll({ ...query, where });
   }
 
   @Post()

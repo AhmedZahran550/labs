@@ -2,8 +2,9 @@ import { Paginate as PPaginate, PaginateConfig, PaginateQuery, Paginated } from 
 import { FindOptionsWhere, FindManyOptions } from 'typeorm';
 import { FindOneOptions } from '../common/types/typeorm.types';
 
-export interface QueryOptions<T> extends PaginateQuery {
+export interface QueryOptions<T = any> extends PaginateQuery {
   where?: FindOptionsWhere<T>;
+  disableCache?: boolean;
 }
 
 export interface QueryConfig<T> extends PaginateConfig<T> {}

@@ -6,6 +6,8 @@ import { AuthUser, Roles } from '../auth/decorator';
 import { Role } from '../auth/auth.model';
 import { UserDto } from '../common/models/user.model';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
+import { Cacheable, CacheEvict } from '@decorators/cache.decorator';
+import { QueryOptions } from 'src/database/query-options';
 
 @Controller('kit-activations')
 @Roles(Role.ADMIN)
@@ -20,20 +22,22 @@ export class KitActivationsController {
 
   @Get()
   @Roles(Role.ADMIN, Role.LEARNER, Role.INSTRUCTOR)
-  async findAll(@AuthUser() user: UserDto, @Paginate() query: PaginateQuery) {
+  async findAll(@AuthUser() user: UserDto, @Paginate() query: QueryOptions) {
     const Activation = await this.kitActivationsService.findAll({
       ...query,
-      where: { user: { id: user.id } }
+      where: { user: { id: user.id } },
     });
     return Activation;
   }
 
   @Get(':id')
+  @Cacheable({ key: 'kit-activations:{{id}}', ttl: 3600 })
   findOne(@Param('id') id: string) {
-    return this.kitActivationsService.findOne(id,{enableCache:true});
+    return this.kitActivationsService.findOne(id);
   }
 
   @Patch(':id')
+  @CacheEvict('kit-activations:{{id}}')
   update(@Param('id') id: string, @Body() updateActivationDto: UpdateActivationDto) {
     return this.kitActivationsService.update(id, { ...updateActivationDto });
   }
