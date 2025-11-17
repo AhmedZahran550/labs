@@ -19,6 +19,7 @@ import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { CustomerUsersService } from './customerUsers.service';
+import { QueryOptions } from 'src/database/query-options';
 
 @Controller('customers/:customerId/users')
 @Roles(Role.LMS_ADMIN, Role.INSTRUCTOR, Role.ADMIN)
@@ -27,7 +28,7 @@ export class CustomerUsersController {
 
   @Get()
   @Roles(Role.LMS_ADMIN, Role.INSTRUCTOR, Role.ADMIN)
-  findAll(@Param('customerId') customerId: string, @Paginate() query: PaginateQuery) {
+  findAll(@Param('customerId') customerId: string, @Paginate() query: QueryOptions) {
     return this.customerUsersService.findAll(customerId, { ...query }); //Remove cache
   }
 

@@ -6,6 +6,7 @@ import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { Roles, AuthUser } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
 import { UserDto } from '@common/models/user.model';
+import { QueryOptions } from 'src/database/query-options';
 
 @Roles(Role.ADMIN)
 @Controller('subscriptions')
@@ -19,7 +20,7 @@ export class SubscriptionsController {
   }
 
   @Get()
-  findAll(@Paginate() query: PaginateQuery) {
+  findAll(@Paginate() query: QueryOptions) {
     return this.subscriptionsService.findAll(query);
   }
 

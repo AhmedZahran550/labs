@@ -1,16 +1,6 @@
 import { AnyValidBody } from '@decorators/anyValidBody.decorator';
 import { UseNotFoundInterceptor } from '@decorators/notFound.decorator';
-import {
-  Controller,
-  Delete,
-  Get,
-  Headers,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Patch,
-  Post,
-} from '@nestjs/common';
+import { Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
 import { Role } from '../auth/auth.model';
 import { AuthUser, Roles } from '../auth/decorator';
 import { UserDto } from '../common/models/user.model';
@@ -18,6 +8,7 @@ import { CreateExerciseDto } from './dto/create-exercise.dto';
 import { UpdateExerciseDto } from './dto/update-exercise.dto';
 import { ExercisesService } from './exercises.service';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
+import { QueryOptions } from 'src/database/query-options';
 
 @Controller('exercises')
 @Roles(Role.ADMIN)
@@ -25,7 +16,7 @@ export class ExercisesController {
   constructor(private readonly exercisesService: ExercisesService) {}
 
   @Get()
-  findAll(@Paginate() query: PaginateQuery) {
+  findAll(@Paginate() query: QueryOptions) {
     return this.exercisesService.findAll(query);
   }
 
@@ -33,7 +24,7 @@ export class ExercisesController {
   @UseNotFoundInterceptor()
   @Roles(Role.INSTRUCTOR)
   findOne(@Param('id') id: string) {
-    return this.exercisesService.findOne(id,{loadRelationIds:true});
+    return this.exercisesService.findOne(id, { loadRelationIds: true });
   }
 
   @Post(':id')
@@ -45,9 +36,13 @@ export class ExercisesController {
     @Headers('sessionId') sessionId: string,
   ) {
     sessionId && (createExerciseDto.sessionId = sessionId);
-    return this.exercisesService.setEx(id, {
-      ...createExerciseDto
-    },user);
+    return this.exercisesService.setEx(
+      id,
+      {
+        ...createExerciseDto,
+      },
+      user,
+    );
   }
 
   @Patch(':id')
@@ -66,11 +61,10 @@ export class ExercisesController {
     return this.exercisesService.delete(id);
   }
 
- 
   @Get('/:id/score')
   @Roles(Role.INSTRUCTOR, Role.ADMIN, Role.LEARNER)
   @UseNotFoundInterceptor()
   getScore(@Param('id') id: string) {
-    return this.exercisesService.getScore({where:{id}});
+    return this.exercisesService.getScore({ where: { id } });
   }
 }

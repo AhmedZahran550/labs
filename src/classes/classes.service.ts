@@ -9,15 +9,11 @@ import { Class } from '../database/entities/class.entity';
 import { CreateClassDto } from './dto/create-class.dto';
 import { v4 as uuid } from 'uuid';
 import { User } from 'src/database/entities/user.entity';
-import { Course, CourseStatus, CourseType } from 'src/database/entities/course.entity';
-import { CoursesService } from 'src/courses/courses.service';
-import { ClassesAssignmentsService } from './classesAssignments.service';
+import { Course, CourseStatus } from 'src/database/entities/course.entity';
 import { QueryConfig } from 'src/database/query-options';
 import { FilterOperator } from 'nestjs-paginate';
 import { CourseLab, LabSubject } from 'src/database/entities/courseLab.entity';
-import { async } from 'rxjs';
 import { StudentCourse } from 'src/database/entities/studentCourse.entity';
-import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 import { Notification, NotificationType } from 'src/database/entities/notification.entity';
 import { UserClass } from 'src/database/entities/userClass.entity';
 import { CourseClass } from 'src/database/entities/courseClass.entity';
@@ -41,9 +37,8 @@ export class ClassesService extends DBService<Class, CreateClassDto> {
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private readonly dataSource: DataSource,
-    @Inject(CACHE_MANAGER) cacheManager: CacheStore,
   ) {
-    super(classRepository, CLASSES_PAGINATION_CONFIG, cacheManager, 3600 * 5); //5 h caching
+    super(classRepository, CLASSES_PAGINATION_CONFIG);
   }
 
   async createClass(data: CreateClassDto, user: UserDto) {

@@ -6,6 +6,7 @@ import { AuthUser, Roles } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { UserDto } from '@common/models/user.model';
+import { QueryOptions } from 'src/database/query-options';
 
 @Roles(Role.ADMIN)
 @Controller('sessions')
@@ -18,7 +19,7 @@ export class SessionsController {
   }
 
   @Get()
-  findAll(@Paginate() query: PaginateQuery) {
+  findAll(@Paginate() query: QueryOptions) {
     return this.sessionsService.findAll(query);
   }
 

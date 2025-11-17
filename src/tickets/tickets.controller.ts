@@ -11,6 +11,7 @@ import { FirestoreService } from '@common/firestore.service';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { Ticket, TicketStatus } from 'src/database/entities/tickets.entity';
 import { FindOptionsWhere, In } from 'typeorm';
+import { QueryOptions } from 'src/database/query-options';
 
 @Roles(Role.ADMIN)
 @Controller('tickets')
@@ -48,9 +49,9 @@ export class TicketsController {
 
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN)
   @Get()
-  findAll(@AuthUser() user: UserDto, @Paginate() query: PaginateQuery) {
+  findAll(@AuthUser() user: UserDto, @Paginate() query: QueryOptions) {
     const options = this.getFiltersByRole(user);
-    return this.ticketsService.findAll({...query,where:options});
+    return this.ticketsService.findAll({ ...query, where: options });
   }
 
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER, Role.LMS_ADMIN)

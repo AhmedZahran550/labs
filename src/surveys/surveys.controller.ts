@@ -6,6 +6,8 @@ import { CreateSurveyDto } from './dto/create-survey.dto';
 import { UpdateSurveyDto } from './dto/update-survey.dto';
 import { SurveysService } from './surveys.service';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
+import { Cacheable } from '@decorators/cache.decorator';
+import { QueryOptions } from 'src/database/query-options';
 
 @Controller('surveys')
 @Roles(Role.ADMIN)
@@ -29,13 +31,15 @@ export class SurveysController {
   }
 
   @Get()
-  findAll(@Paginate() query: PaginateQuery) {
-    return this.surveysService.findAll({...query,enableCache:true,ttl:3600});
+  @Cacheable({ key: 'surveys:all', ttl: 3600 })
+  findAll(@Paginate() query: QueryOptions) {
+    return this.surveysService.findAll(query);
   }
 
   @Get(':id')
+  @Cacheable({ key: 'surveys:{{id}}', ttl: 3600 })
   findOne(@Param('id') id: string) {
-    return this.surveysService.findOne(id,{enableCache:true,ttl:3600});
+    return this.surveysService.findOne(id);
   }
 
   @Patch(':id')

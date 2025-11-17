@@ -1,17 +1,15 @@
-import { Injectable, BadRequestException, NotFoundException, Inject, forwardRef } from '@nestjs/common';
+import { Injectable, NotFoundException, Inject, forwardRef } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FilterOperator } from 'nestjs-paginate';
 import { DBService } from 'src/database/db.service';
-import { DeepPartial, FindManyOptions, FindOptions, FindOptionsWhere, In, Repository } from 'typeorm';
+import { DeepPartial, In, Repository } from 'typeorm';
 import { Customer } from 'src/database/entities/customer.entity';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
-import { handleError } from 'src/database/db.errors';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { ExperimentService } from 'src/experiments/experiments.service';
 import { QueryConfig, QueryOptions } from 'src/database/query-options';
 import { AddLabsDto } from './dto/add-customer-labs.dto';
 import { Lab } from 'src/database/entities/lab.entity';
-import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 
 export const CUSTOMER_PAGINATION_CONFIG: QueryConfig<Customer> = {
   sortableColumns: ['email', 'name'],
@@ -32,15 +30,14 @@ export class CustomersService extends DBService<Customer, CreateCustomerDto, Upd
     private ExperimentService: ExperimentService,
     @InjectRepository(Lab)
     private labRepository: Repository<Lab>,
-    @Inject(CACHE_MANAGER) cacheManger: CacheStore,
   ) {
-    super(customerRepository, CUSTOMER_PAGINATION_CONFIG, cacheManger, 3600 * 24);
+    super(customerRepository, CUSTOMER_PAGINATION_CONFIG);
   }
 
   async update(id: string, data: UpdateCustomerDto): Promise<Customer> {
     delete data.labs;
     delete data.classes;
-    const entity = await this.findOne(id);
+    const entity = await this.findOneOrFail(id);
     if (data.experimentOptions) {
       data.experimentOptions = { ...entity.experimentOptions, ...data.experimentOptions };
     }

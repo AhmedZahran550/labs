@@ -3,27 +3,23 @@ import { Injectable, NotFoundException, UnprocessableEntityException } from '@ne
 import { Role } from 'src/auth/auth.model';
 import { AuthService } from 'src/auth/auth.service';
 import { CoursesService } from 'src/courses/courses.service';
-import { CreateCourseDto } from 'src/courses/dto/create-course.dto';
 import { CustomersService } from 'src/customers/customers.service';
-import { CreateCustomerDto, CreateUserDto, CustomerType } from 'src/customers/dto/create-customer.dto';
 import { UsersService } from 'src/users/users.service';
-import { firestore } from '../firebase';
 import { CreateLicenseDto } from './dto/create-license.dto';
 import { APIOptions } from '@common/api.options';
 import { UpdateLicenseDto } from './dto/update-license.dto';
 import { User } from 'src/database/entities/user.entity';
 import { UserDto } from 'src/common/models/user.model';
-import { Customer } from 'src/database/entities/customer.entity';
+import { Customer, CustomerType } from 'src/database/entities/customer.entity';
 import { EmailException } from '../common/exceptions/email.exception';
 import { Course, CourseStatus } from 'src/database/entities/course.entity';
-import { DataSource, In, QueryRunner, Repository } from 'typeorm';
+import { DataSource, FindManyOptions, FindOneOptions, In, QueryRunner, Repository } from 'typeorm';
 import { Lab } from 'src/database/entities/lab.entity';
 import { CourseLab } from 'src/database/entities/courseLab.entity';
 import { handleError } from 'src/database/db.errors';
 import { v4 as uuid } from 'uuid';
 import { StudentCourse } from 'src/database/entities/studentCourse.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindAllOptions, FindOneEntityOptions } from 'src/database/query-options';
 const CUSTOMERS = 'customers';
 @Injectable()
 export class LicensesService {
@@ -59,7 +55,7 @@ export class LicensesService {
     }
   }
 
-  async findAllLicense(userId: string, options?: FindAllOptions<Customer>): Promise<Customer[]> {
+  async findAllLicense(userId: string, options?: FindManyOptions<Customer>): Promise<Customer[]> {
     try {
       // Get all customers
       const filteredCustomers = await this.customersService.findAllEntities({
@@ -73,7 +69,7 @@ export class LicensesService {
     }
   }
 
-  async findOneLicense(userId: string, licenseId: string, options?: FindOneEntityOptions<Customer>): Promise<Customer> {
+  async findOneLicense(userId: string, licenseId: string, options?: FindOneOptions<Customer>): Promise<Customer> {
     try {
       // Find the customer by licenseId
       const customer = await this.customersService.findOne(licenseId, options);

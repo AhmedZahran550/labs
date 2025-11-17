@@ -7,18 +7,15 @@ import { Content } from 'src/database/entities/content.entity';
 import { DBService } from 'src/database/db.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 
 const CONTENT = 'content';
 
 @Injectable()
-export class ContentService  extends DBService<Content,   CreateContentDto|CreateContentDtoV2,
-UpdateContentDto> {
+export class ContentService extends DBService<Content, CreateContentDto | CreateContentDtoV2, UpdateContentDto> {
   constructor(
     @InjectRepository(Content)
     private contentRepository: Repository<Content>,
-    @Inject(CACHE_MANAGER)cacheManger:CacheStore
   ) {
-    super(contentRepository,{}as any,cacheManger );
+    super(contentRepository);
   }
 }

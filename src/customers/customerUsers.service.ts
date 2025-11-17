@@ -1,14 +1,10 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { UsersService } from 'src/users/users.service';
-import { firestore } from '../firebase';
-import { UserDto } from 'src/common/models/user.model';
-import { paginateFirestore } from '../common/paging/firebase.paging';
-import { PageDto } from '../common/paging/page.dto';
-import { PaginateQuery } from 'nestjs-paginate';
-import { FindOneEntityOptions, QueryOptions } from 'src/database/query-options';
+import { QueryOptions } from 'src/database/query-options';
 import { User } from 'src/database/entities/user.entity';
+import { FindOneOptions } from 'typeorm';
 
 @Injectable()
 export class CustomerUsersService {
@@ -19,7 +15,6 @@ export class CustomerUsersService {
       return this.usersService.findAll({
         ...query,
         where: { customer: { id: customerId } },
-        enableCache: false, // Disable caching here
       });
     } catch (error) {
       console.error(error);
@@ -27,7 +22,7 @@ export class CustomerUsersService {
     }
   }
 
-  async findById(customerId: string, userId: string, options?: FindOneEntityOptions<User>) {
+  async findById(customerId: string, userId: string, options?: FindOneOptions<User>) {
     const user = await this.usersService.findOneBy({
       ...options,
       relations: ['customer'],
@@ -42,7 +37,6 @@ export class CustomerUsersService {
           id: customerId,
         },
       },
-      enableCache: false, // Disable caching here
     });
     return user;
   }
