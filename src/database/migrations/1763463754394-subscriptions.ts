@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class Subscription1763032118027 implements MigrationInterface {
-    name = 'Subscription1763032118027'
+export class Subscriptions1763463754394 implements MigrationInterface {
+    name = 'Subscriptions1763463754394'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "course_lab_questions" DROP CONSTRAINT "FK_4e702094a367b22b0c2e6b12239"`);
