@@ -2,8 +2,6 @@ import { FirestoreService } from '@common/firestore.service';
 import { Inject, Injectable } from '@nestjs/common';
 import { CreateFeedbackDto, FeedbacksQuery } from './dto/create-feedback.dto';
 import { UpdateFeedbackDto } from './dto/update-feedback.dto';
-import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
-import { PageDto, Page } from '../common/paging/page.dto';
 import { Feedback } from 'src/database/entities/feedback.entity';
 import { DBService } from 'src/database/db.service';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -36,8 +34,7 @@ export class FeedbacksService extends DBService<Feedback, CreateFeedbackDto, Upd
   constructor(
     @InjectRepository(Feedback)
     private feedbacksRepository: Repository<Feedback>,
-    @Inject(CACHE_MANAGER)cacheManger:CacheStore
   ) {
-    super(feedbacksRepository, Feedbacks_PAGINATION_CONFIG,cacheManger,3600);
+    super(feedbacksRepository, Feedbacks_PAGINATION_CONFIG);
   }
 }

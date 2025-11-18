@@ -6,9 +6,10 @@ import { UpdateClassDto } from './dto/update-class.dto';
 import { AuthUser, Roles } from 'src/auth/decorator';
 import { UserDto } from 'src/common/models/user.model';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
+import { QueryOptions } from 'src/database/query-options';
 
 @Controller('classes')
-@Roles(Role.INSTRUCTOR, Role.ADMIN,Role.LMS_ADMIN)
+@Roles(Role.INSTRUCTOR, Role.ADMIN, Role.LMS_ADMIN)
 export class ClassesController {
   constructor(private readonly classesService: ClassesService) {}
 
@@ -18,7 +19,7 @@ export class ClassesController {
   }
 
   @Get()
-  findAll(@Paginate() query: PaginateQuery, @AuthUser() user: UserDto) {
+  findAll(@Paginate() query: QueryOptions, @AuthUser() user: UserDto) {
     query.filter = { ...query.filter };
     return this.classesService.findAll(query);
   }
@@ -27,7 +28,7 @@ export class ClassesController {
   findOne(@Param('id') id: string) {
     return this.classesService.findOne(id);
   }
-  
+
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateCourseDto: UpdateClassDto) {
     return this.classesService.update(id, { ...updateCourseDto });

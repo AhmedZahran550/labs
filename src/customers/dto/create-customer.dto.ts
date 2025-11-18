@@ -13,20 +13,13 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Experiment } from '../../experiments/entities/experiment.entity';
+import { CustomerType } from 'src/database/entities/customer.entity';
 
 export class CreateUserDto {
   @IsString()
   id: string;
 }
-export enum CustomerType {
-  UNIVERSITY = 'UNIVERSITY',
-  SCHOOL = 'SCHOOL',
-  GOVERNMENT = 'GOVERNMENT',
-  TEACHER = 'TEACHER',
-  STUDENT = 'STUDENT',
-  OTHER = 'OTHER',
-  Demo = 'demo',
-}
+
 export class CreateCustomerDto {
   @IsString()
   @IsOptional()
@@ -58,22 +51,28 @@ export class CreateCustomerDto {
   @IsArray()
   @IsOptional()
   usersIds: string[];
+
+  @IsOptional()
   @IsNumber()
-  maxConcurrentUsers: number = 0; // Default value of 0
+  maxConcurrentUsers: number; // Default value of 0
 
   @IsNumber()
-  maxUsers: number = 0; // Default value of 0
+  @IsOptional()
+  maxUsers: number; // Default value of 0
 
   @IsNumber()
+  @IsOptional()
   @Min(1)
   @Max(4)
-  numberOfTerms: number = 2; // Default value of 2
+  numberOfTerms: number; // Default value of 2
 
   @IsNumber()
-  maxConcurrentSessionsPerUser: number = 0; // Default value of 0
+  @IsOptional()
+  maxConcurrentSessionsPerUser: number; // Default value of 0
 
+  @IsOptional()
   @IsBoolean()
-  allowConcurrentLogin: boolean = false;
+  allowConcurrentLogin: boolean;
 
   @IsString()
   country: string;

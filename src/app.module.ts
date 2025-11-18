@@ -5,7 +5,7 @@ import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handleba
 import { CacheModule } from '@nestjs/cache-manager';
 import { redisStore } from 'cache-manager-redis-store';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AppController } from './app.controller';
@@ -27,7 +27,7 @@ import { FeedbacksModule } from './feedbacks/feedbacks.module';
 import { QueriesModule } from './queries/queries.module';
 import { ReportsModule } from './reports/reports.module';
 import { SessionsModule } from './sessions/sessions.module';
-import { cacheAsyncOptions } from './common/cacheManager';
+import { cacheConfigFactory } from './common/cacheManager';
 import { KitsModule } from './kits/kits.module';
 import { KitActivationsModule } from './kit-activations/kit-activations.module';
 import { TicketsModule } from './tickets/tickets.module';
@@ -41,30 +41,44 @@ import { join } from 'path';
 import { QuestionsModule } from './questions/questions.module';
 import { MissionsModule } from './missions/missions.module';
 import { RequestQuotesModule } from './request-quotes/request-quotes.module';
+import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import databaseConfig from './config/database.config';
+import { CacheInterceptor } from '@interceptors/cache.interceptor';
 
-const envFilePath = [
-  `${process.cwd()}/src/config/env/${
-    process.env.NODE_ENV ?? 'development'
-  }.env`,
-];
+const envFilePath = [`${process.cwd()}/src/config/env/${process.env.NODE_ENV ?? 'development'}.env`];
 @Module({
   controllers: [AppController],
   imports: [
-
     ConfigModule.forRoot({
       // envFilePath,
       isGlobal: true,
       cache: true,
       expandVariables: true,
-      load: [ databaseConfig ],
+      load: [databaseConfig],
     }),
     JwtModule.register({
       global: true,
       secret: process.env.JWT_SECRET,
       signOptions: { expiresIn: '1h' },
     }),
-    CacheModule.registerAsync(cacheAsyncOptions),
+    ...(() => {
+      const configService = new ConfigService(); // Create a new instance of ConfigService to access the environment variables
+      const isCacheEnabled = (configService.get<string>('CACHE_ENABLED')?.toLowerCase() ?? 'true') === 'true';
+      if (isCacheEnabled ?? true) {
+        console.log('Caching is ENABLED.');
+        return [
+          CacheModule.registerAsync({
+            imports: [ConfigModule],
+            useFactory: cacheConfigFactory,
+            inject: [ConfigService],
+            isGlobal: true,
+          }),
+        ];
+      } else {
+        console.log('Caching is DISABLED.');
+        return [];
+      }
+    })(),
     CommonModule,
     DatabaseModule,
     AuthModule,
@@ -104,6 +118,7 @@ const envFilePath = [
     QuestionsModule,
     MissionsModule,
     RequestQuotesModule,
+    SubscriptionsModule,
   ],
   providers: [
     {
@@ -113,6 +128,10 @@ const envFilePath = [
     {
       provide: APP_FILTER,
       useClass: AllExceptionsFilter,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: CacheInterceptor,
     },
   ],
 })

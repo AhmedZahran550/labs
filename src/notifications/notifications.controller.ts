@@ -6,6 +6,7 @@ import { AuthUser, Roles } from '../auth/decorator';
 import { Role } from '../auth/auth.model';
 import { UserDto } from '../common/models/user.model';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
+import { QueryOptions } from 'src/database/query-options';
 
 @Roles(Role.ADMIN)
 @Controller('notifications')
@@ -27,8 +28,8 @@ export class NotificationsController {
 
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN, Role.LEARNER)
   @Get()
-  findAll(@AuthUser() user: UserDto,@Paginate() query: PaginateQuery) {
-    return this.notificationsService.findAll({...query,where:{user:{id:user.id}}});
+  findAll(@AuthUser() user: UserDto, @Paginate() query: QueryOptions) {
+    return this.notificationsService.findAll({ ...query, where: { user: { id: user.id } } });
   }
 
   @Get(':id')

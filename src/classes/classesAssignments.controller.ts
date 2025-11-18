@@ -16,7 +16,7 @@ import { CreateClassAssignmentDto } from './dto/create-class-assignment.dto';
 import { AuthUser, Roles } from 'src/auth/decorator';
 import { UserDto } from 'src/common/models/user.model';
 import { Role } from 'src/auth/auth.model';
-import { Paginate } from '../database/query-options';
+import { Paginate, QueryOptions } from '../database/query-options';
 import { PaginateQuery } from 'nestjs-paginate';
 import { CoursesService } from 'src/courses/courses.service';
 import { UpdateCourseDto } from 'src/courses/dto/update-course.dto';
@@ -64,7 +64,7 @@ export class ClassesAssignmentsController {
   }
 
   @Get()
-  async findAll(@Param('classId') classId: string, @Paginate() query: PaginateQuery) {
+  async findAll(@Param('classId') classId: string, @Paginate() query: QueryOptions) {
     try {
       return await this.classesAssignmentsService.findAll(classId);
     } catch (error) {

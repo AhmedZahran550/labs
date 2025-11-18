@@ -8,6 +8,7 @@ import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { CourseLabDto, UpdateCourseLabDto } from './dto/create-CourseLab.dto';
 import { UserDto } from 'src/common/models/user.model';
 import { User } from 'src/database/entities/user.entity';
+import { QueryOptions } from 'src/database/query-options';
 
 @Controller('courses/:courseId/labs')
 @Roles(Role.ADMIN, Role.INSTRUCTOR)
@@ -21,9 +22,9 @@ export class CourseLabsController {
 
   @Get()
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LEARNER)
-  findAll(@Param('courseId') courseId: string, @Paginate() query: PaginateQuery, @AuthUser() user: UserDto) {
+  findAll(@Param('courseId') courseId: string, @Paginate() query: QueryOptions, @AuthUser() user: UserDto) {
     // query.filter = { ...query.filter, "course.id": courseId, "course.createdBy": user.id };
-    return this.coursesLabsService.findAll({...query,where:{ course: { id: courseId } }});
+    return this.coursesLabsService.findAll({ ...query, where: { course: { id: courseId } } });
   }
 
   @Get(':labId')
@@ -45,10 +46,7 @@ export class CourseLabsController {
   }
 
   @Post('all-experiments')
-  async addCustomerLabsToCourse(
-    @Param('courseId') courseId: string,
-    @AuthUser() user: UserDto,
-  ) {
+  async addCustomerLabsToCourse(@Param('courseId') courseId: string, @AuthUser() user: UserDto) {
     return this.coursesLabsService.addCustomerLabsToCourse(courseId, user.id, user.customer.id);
   }
 }

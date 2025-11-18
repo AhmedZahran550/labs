@@ -7,8 +7,9 @@ import { QuestionsService } from 'src/questions/questions.service';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { UserDto } from '@common/models/user.model';
 import { In } from 'typeorm';
+import { QueryOptions } from 'src/database/query-options';
 
-export const systemAdminQuestions = 'NrjR9qz8701t8pLvH22h'
+export const systemAdminQuestions = 'NrjR9qz8701t8pLvH22h';
 @Controller('experiments/:id/postquiz')
 @Roles(Role.ADMIN)
 export class PostquizController {
@@ -16,8 +17,11 @@ export class PostquizController {
 
   @Get()
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
-  async findAll(@Param('id') expId: string, @Paginate() query: PaginateQuery,@AuthUser() user: UserDto) {
-    return await this.questionService.findAll({...query, where:{ lab: { id: expId } ,customer:{id:In([user.id,systemAdminQuestions])}} });
+  async findAll(@Param('id') expId: string, @Paginate() query: QueryOptions, @AuthUser() user: UserDto) {
+    return await this.questionService.findAll({
+      ...query,
+      where: { lab: { id: expId }, customer: { id: In([user.id, systemAdminQuestions]) } },
+    });
   }
 
   @Post()

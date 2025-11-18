@@ -3,7 +3,8 @@ import { CustomersService } from './customers.service';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { Roles } from 'src/auth/decorator';
 import { Role } from 'src/auth/auth.model';
-import { AddLabsDto } from './dto/add-customer-labs.dto'; 
+import { AddLabsDto } from './dto/add-customer-labs.dto';
+import { QueryOptions } from 'src/database/query-options';
 
 @Controller('customers/:customerId/labs')
 @Roles(Role.ADMIN)
@@ -12,7 +13,7 @@ export class CustomerLabsController {
 
   @Roles(Role.ADMIN, Role.LMS_ADMIN, Role.INSTRUCTOR, Role.RESELLER)
   @Get()
-  getCustomerLabs(@Param('customerId') customerId: string, @Paginate() query: PaginateQuery) {
+  getCustomerLabs(@Param('customerId') customerId: string, @Paginate() query: QueryOptions) {
     return this.CustomersService.getCustomerLabs(customerId, query);
   }
 

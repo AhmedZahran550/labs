@@ -20,6 +20,8 @@ import { PaginateQuery, Paginate } from 'nestjs-paginate';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { UserDto } from '../common/models/user.model';
+import { Cacheable } from '@decorators/cache.decorator';
+import { QueryOptions } from 'src/database/query-options';
 
 @Controller('users')
 @Roles(Role.ADMIN)
@@ -32,19 +34,18 @@ export class UsersController {
   }
 
   @Get()
-  findAll(@Paginate() query: PaginateQuery) {
+  findAll(@Paginate() query: QueryOptions) {
     return this.usersService.findAll({ ...query }); //Remove cache
   }
 
   @Roles(Role.ADMIN, Role.LEARNER, Role.INSTRUCTOR, Role.LMS_ADMIN)
+  @Cacheable({ key: 'user:{{id}}', ttl: 3600 })
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id, {
       relations: ['customer'],
       relationLoadStrategy: 'query',
       select: ['customer.id' as any],
-      enableCache: true,
-      ttl: 3600,
     });
   }
 

@@ -8,6 +8,7 @@ import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { CoursesLabsService } from './courseLabs.service';
 import { ExercisesService } from 'src/exercises/exercises.service';
+import { QueryOptions } from 'src/database/query-options';
 
 @Controller('courses')
 @Roles(Role.ADMIN)
@@ -24,7 +25,7 @@ export class CoursesController {
   }
 
   @Get()
-  findAll(@Paginate() query: PaginateQuery) {
+  findAll(@Paginate() query: QueryOptions) {
     return this.coursesService.findAll(query);
   }
 
@@ -45,7 +46,7 @@ export class CoursesController {
 
   @Roles(Role.ADMIN, Role.INSTRUCTOR)
   @Get(':id/scores')
-  getUniqueScores(@Param('id') id: string, @Paginate() query: PaginateQuery) {
+  getUniqueScores(@Param('id') id: string, @Paginate() query: QueryOptions) {
     return this.ExerciseService.getUniqueScoresPage(query, { studentCourse: { course: { id } } });
   }
 
@@ -55,7 +56,7 @@ export class CoursesController {
     @Param('id') courseId: string,
     @Query('labId') labId: string,
     @Query('userId') userId: string,
-    @Paginate() query: PaginateQuery,
+    @Paginate() query: QueryOptions,
   ) {
     // Construct the where clause
     const where = {

@@ -4,7 +4,6 @@ import { FilterOperator } from 'nestjs-paginate';
 import { DBService } from 'src/database/db.service';
 import { In, Repository } from 'typeorm';
 import { User } from '../database/entities/user.entity';
-import { FieldValue } from 'firebase-admin/firestore';
 import { Timestamp, auth } from '../firebase';
 import { CreateRequest } from 'firebase-admin/auth';
 import { UserDto, UserDto as authUser } from 'src/common/models/user.model';
@@ -13,7 +12,6 @@ import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { mapError } from '@common/firebaseErrors';
 import { QueryConfig } from 'src/database/query-options';
-import { CACHE_MANAGER, CacheStore } from '@nestjs/cache-manager';
 import { Cache } from 'cache-manager';
 import { Role } from 'src/auth/auth.model';
 
@@ -32,9 +30,8 @@ export class UsersService extends DBService<User, CreateUserDto | UserDto, Updat
     @InjectRepository(User)
     private userRepository: Repository<User>,
     private customersService: CustomersService,
-    @Inject(CACHE_MANAGER) cacheManager: CacheStore,
   ) {
-    super(userRepository, USER_PAGINATION_CONFIG, cacheManager);
+    super(userRepository, USER_PAGINATION_CONFIG);
   }
 
   async FireBaseAuthUser(createUserDto: CreateUserDto) {

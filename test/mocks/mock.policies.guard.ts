@@ -3,14 +3,9 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { CaslAbilityFactory } from 'src/auth/casl-ability.factory';
 import { CHECK_POLICIES_KEY } from 'src/auth/decorator/policies.decorator';
-import {
-  AppAbility,
-  PolicyAction,
-  PolicyHandler,
-  Subjects,
-} from 'src/auth/policies.types';
+import { AppAbility, PolicyAction, PolicyHandler, Subjects } from 'src/auth/policies.types';
 import { mockUser } from './mock.auth.strategy';
-import { User } from 'src/common/models/user.model';
+import { UserDto } from 'src/common/models/user.model';
 
 @Injectable()
 export class MockPoliciesGuard implements CanActivate {
@@ -20,17 +15,11 @@ export class MockPoliciesGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const policyHandlers =
-      this.reflector.get<PolicyHandler[]>(
-        CHECK_POLICIES_KEY,
-        context.getHandler(),
-      ) || [];
+    const policyHandlers = this.reflector.get<PolicyHandler[]>(CHECK_POLICIES_KEY, context.getHandler()) || [];
 
-    const ability = this.caslAbilityFactory.createForUser(mockUser as User);
+    const ability = this.caslAbilityFactory.createForUser(mockUser as UserDto);
 
-    return policyHandlers.every((handler) =>
-      this.execPolicyHandler(handler, ability),
-    );
+    return policyHandlers.every((handler) => this.execPolicyHandler(handler, ability));
   }
 
   private execPolicyHandler(handler: PolicyHandler, ability: AppAbility) {

@@ -1,14 +1,10 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from 'src/auth/dto/create-user.dto';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { UsersService } from 'src/users/users.service';
-import { firestore } from '../firebase';
-import { UserDto } from 'src/common/models/user.model';
-import { paginateFirestore } from '../common/paging/firebase.paging';
-import { PageDto } from '../common/paging/page.dto';
-import { PaginateQuery } from 'nestjs-paginate';
-import { FindOneEntityOptions, QueryOptions } from 'src/database/query-options';
+import { QueryOptions } from 'src/database/query-options';
 import { User } from 'src/database/entities/user.entity';
+import { FindOneOptions } from 'typeorm';
 
 @Injectable()
 export class CustomerUsersService {
@@ -19,7 +15,6 @@ export class CustomerUsersService {
       return this.usersService.findAll({
         ...query,
         where: { customer: { id: customerId } },
-        enableCache: false, // Disable caching here
       });
     } catch (error) {
       console.error(error);
@@ -27,31 +22,23 @@ export class CustomerUsersService {
     }
   }
 
-  async findById(customerId: string, userId: string, options?: FindOneEntityOptions<User>) {
-    try {
-      const user = this.usersService.findOneBy({
-        ...options,
-        relations: ['customer'],
-        select: {
-          customer: {
-            id: true,
-          },
+  async findById(customerId: string, userId: string, options?: FindOneOptions<User>) {
+    const user = await this.usersService.findOneBy({
+      ...options,
+      relations: ['customer'],
+      select: {
+        customer: {
+          id: true,
         },
-        where: {
-          id: userId,
-          customer: {
-            id: customerId,
-          },
+      },
+      where: {
+        id: userId,
+        customer: {
+          id: customerId,
         },
-        enableCache: false, // Disable caching here
-      });
-      if (!user) {
-        throw new ForbiddenException('access denied');
-      }
-      return user;
-    } catch (error) {
-      console.error(error);
-    }
+      },
+    });
+    return user;
   }
 
   async set(createUserDto: CreateUserDto) {
