@@ -70,6 +70,7 @@ export class CreateCustomerDto {
   @IsOptional()
   maxConcurrentSessionsPerUser: number; // Default value of 0
 
+  @IsOptional()
   @IsBoolean()
   allowConcurrentLogin: boolean;
 
