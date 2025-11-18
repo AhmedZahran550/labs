@@ -48,8 +48,7 @@ export class CreateUserDto {
   id: string;
 
   @Matches(appConstants.passwordPattern, {
-    message:
-      'Password must contain at least 8 characters, one uppercase, one number and one special case character',
+    message: 'Password must contain at least 8 characters, one uppercase, one number and one special case character',
   })
   password: string;
 
@@ -114,7 +113,7 @@ export class CreateUserDto {
   @IsString()
   grade: string;
 
-  @ValidateIf(o => o.roles?.includes === Role.RESELLER)
+  @ValidateIf((o) => o.roles?.includes === Role.RESELLER)
   @IsNumber()
   maxActiveLicenses: number;
 
