@@ -26,7 +26,8 @@ import { checkAccess } from '@common/auth-utils';
 import { Cacheable, CacheEvict } from '@decorators/cache.decorator';
 import { QueryOptions } from 'src/database/query-options';
 
-@Roles(Role.ADMIN)
+@Roles(Role.ADMIN, Role.SYSTEM_USER)
+@Policies({ subject: Subject.customers })
 @Controller('customers')
 export class CustomersController {
   constructor(private readonly CustomersService: CustomersService) {}
@@ -44,17 +45,15 @@ export class CustomersController {
   }
 
   @Get()
-  @Policies({ action: PolicyAction.Get, subject: Subject.customers })
   @Cacheable({ key: 'customers:all', ttl: 3600 })
   findAll(@Paginate() query: QueryOptions<Customer>) {
     return this.CustomersService.findAll(query);
   }
 
   @Get(':id')
-  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN)
-  // @Policies({ action: PolicyAction.Get, subject: Subject.customer })
+  @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN, Role.SYSTEM_USER)
   findOne(@AuthUser() user: UserDto, @Param('id') id: string) {
-    !user.roles.includes(Role.ADMIN) && checkAccess(user, { customerId: id });
+    !user.roles.includes(Role.ADMIN) && !user.roles.includes(Role.SYSTEM_USER) && checkAccess(user, { customerId: id });
     return this.CustomersService.findOneOrFail(id); //Remove cache
   }
 

@@ -26,7 +26,13 @@ export enum PolicyAction {
   Update = 'update',
   Delete = 'delete',
 }
-
+export const HTTP_METHOD_TO_POLICY_ACTION: Record<string, PolicyAction> = {
+  GET: PolicyAction.Get, // Default for GET /:id
+  POST: PolicyAction.Create,
+  PATCH: PolicyAction.Update,
+  PUT: PolicyAction.Update,
+  DELETE: PolicyAction.Delete,
+};
 export interface IPolicyHandler {
   handle(ability: AppAbility): boolean;
 }

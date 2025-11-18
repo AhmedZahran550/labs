@@ -7,9 +7,9 @@ import { Role } from './auth.model';
 @Injectable()
 export class CaslAbilityFactory {
   createForUser(user: UserDto, params?: any) {
-    const { can, cannot, build } = new AbilityBuilder<
-      PureAbility<[PolicyAction, Subjects]>
-    >(PureAbility as AbilityClass<AppAbility>);
+    const { can, cannot, build } = new AbilityBuilder<PureAbility<[PolicyAction, Subjects]>>(
+      PureAbility as AbilityClass<AppAbility>,
+    );
 
     if (user?.roles?.includes(Role.ADMIN)) {
       can(PolicyAction.Manage, 'all');

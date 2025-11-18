@@ -6,6 +6,7 @@ export enum Role {
   INSTRUCTOR = 'instructor',
   LMS_ADMIN = 'lms_admin',
   RESELLER = 'reseller',
+  SYSTEM_USER = 'system_user',
 }
 
 export const Roles = Object.values(Role);

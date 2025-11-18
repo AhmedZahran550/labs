@@ -1,24 +1,12 @@
 import { SetMetadata } from '@nestjs/common';
-import {
-  AppAbility,
-  PolicyAction,
-  PolicyHandler,
-  Subject,
-} from '../policies.types';
+import { AppAbility, PolicyAction, PolicyHandler, Subject } from '../policies.types';
 
 export const CHECK_POLICIES_KEY = 'check_policy';
-export const CheckPolicies = (...handlers: PolicyHandler[]) =>
-  SetMetadata(CHECK_POLICIES_KEY, handlers);
 
-// (ability: AppAbility) => ability.can(Action.Read, Article)
-
-export const Policies = (
-  ...policies: { action: PolicyAction; subject: Subject }[]
-) => {
-  const handlers: PolicyHandler[] = policies.map((p) => {
-    return {
-      handle: (ability: AppAbility) => ability.can(p.action, p.subject),
-    };
-  });
-  return SetMetadata(CHECK_POLICIES_KEY, handlers);
-};
+/**
+ * Decorator to apply a CASL policy object.
+ * @param policy - A policy object containing a subject and an optional action.
+ * If called with no arguments, it disables policy checks for that endpoint.
+ */
+export const Policies = (policy?: { action?: PolicyAction; subject: Subject }) =>
+  SetMetadata(CHECK_POLICIES_KEY, policy || {}); // Pass empty object for @CheckPolicies()
