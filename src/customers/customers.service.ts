@@ -11,6 +11,8 @@ import { QueryConfig, QueryOptions } from 'src/database/query-options';
 import { AddLabsDto } from './dto/add-customer-labs.dto';
 import { Lab } from 'src/database/entities/lab.entity';
 import { Subscription, SubscriptionStatus } from 'src/database/entities/subscription.entity';
+import { handleError } from 'src/database/db.errors';
+import { v4 as uuid } from 'uuid';
 
 export const CUSTOMER_PAGINATION_CONFIG: QueryConfig<Customer> = {
   sortableColumns: ['email', 'name'],
@@ -37,23 +39,27 @@ export class CustomersService extends DBService<Customer, CreateCustomerDto, Upd
   }
 
   async create(createCustomerDto: CreateCustomerDto): Promise<Customer> {
-    const { subscriptionStartDate, subscriptionEndDate, subscriptionType, ...customerData } = createCustomerDto;
+    try {
+      const { subscriptionStartDate, subscriptionEndDate, subscriptionType, ...customerData } = createCustomerDto;
 
-    return this.dataSource.transaction(async (transactionalEntityManager) => {
-      const customer = transactionalEntityManager.create(Customer, customerData as DeepPartial<Customer>);
-      const savedCustomer = await transactionalEntityManager.save(customer);
-
-      const subscription = transactionalEntityManager.create(Subscription, {
-        customer: savedCustomer,
-        startDate: subscriptionStartDate,
-        endDate: subscriptionEndDate,
-        type: subscriptionType,
-        status: SubscriptionStatus.ACTIVE, // NOTE: Assuming default status
+      return this.dataSource.transaction(async (transactionalEntityManager) => {
+        customerData.id = uuid();
+        const customer = transactionalEntityManager.create(Customer, customerData as DeepPartial<Customer>);
+        const savedCustomer = await transactionalEntityManager.save(customer);
+        const subscription = transactionalEntityManager.create(Subscription, {
+          customer: savedCustomer,
+          startDate: subscriptionStartDate,
+          endDate: subscriptionEndDate,
+          type: subscriptionType,
+          status: SubscriptionStatus.ACTIVE, // NOTE: Assuming default status
+          createdBy: savedCustomer.createdBy,
+        });
+        await transactionalEntityManager.save(subscription);
+        return savedCustomer;
       });
-      await transactionalEntityManager.save(subscription);
-
-      return savedCustomer;
-    });
+    } catch (error) {
+      handleError(error);
+    }
   }
 
   async update(id: string, data: UpdateCustomerDto): Promise<Customer> {

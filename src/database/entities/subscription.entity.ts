@@ -1,6 +1,6 @@
 import { Entity, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
-import { BaseEntity } from './base.entity';
 import { Customer } from './customer.entity';
+import { BaseIDEntity } from './base-id.entity';
 
 export enum SubscriptionType {
   FREE_TRIAL = 'FREE_TRIAL',
@@ -20,7 +20,7 @@ export enum SubscriptionStatus {
   where: `"status" = 'ACTIVE'`, // Define a partial index condition
 })
 @Entity({ name: 'subscription' })
-export class Subscription extends BaseEntity {
+export class Subscription extends BaseIDEntity {
   constructor(partial: Partial<Subscription>) {
     super();
     Object.assign(this, partial);

@@ -1,10 +1,5 @@
 import { AppError } from '@common/error-response';
-import {
-  BadRequestException,
-  ConflictException,
-  HttpStatus,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpStatus, NotFoundException } from '@nestjs/common';
 import { EntityNotFoundError } from 'typeorm';
 
 //https://hackage.haskell.org/package/postgresql-error-codes-1.0.1/docs/PostgreSQL-ErrorCodes.html
@@ -29,8 +24,8 @@ export enum ErrorGroup {
 // ];
 
 function handleError(error: any) {
-  if(error instanceof EntityNotFoundError){
-    throw new NotFoundException("Resource Not Found")
+  if (error instanceof EntityNotFoundError) {
+    throw new NotFoundException('Resource Not Found');
   }
   const code = (error as any).code;
 
