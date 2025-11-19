@@ -14,6 +14,7 @@ import {
 } from 'class-validator';
 import { Experiment } from '../../experiments/entities/experiment.entity';
 import { CustomerType } from 'src/database/entities/customer.entity';
+import { SubscriptionType } from 'src/database/entities/subscription.entity';
 
 export class CreateUserDto {
   @IsString()
@@ -27,6 +28,10 @@ export class CreateCustomerDto {
 
   @IsString()
   name: string;
+
+  @IsOptional()
+  @IsString()
+  logo_url?: string;
 
   @ValidateNested()
   @Type(() => Experiment)
@@ -96,7 +101,19 @@ export class CreateCustomerDto {
 
   @IsOptional()
   @IsDate()
+  @Type(() => Date)
   expireAt?: Date;
+
+  @IsDate()
+  @Type(() => Date)
+  subscriptionStartDate: Date;
+
+  @IsDate()
+  @Type(() => Date)
+  subscriptionEndDate: Date;
+
+  @IsEnum(SubscriptionType)
+  subscriptionType: SubscriptionType;
 
   @IsString()
   @IsEnum(CustomerType, { each: true })

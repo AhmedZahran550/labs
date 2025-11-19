@@ -39,6 +39,9 @@ export class Customer extends BaseEntity {
   name: string;
 
   @Column({ nullable: true })
+  logo_url: string;
+
+  @Column({ nullable: true })
   vCode: string;
 
   @Column({ nullable: true })

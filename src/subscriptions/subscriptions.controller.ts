@@ -16,7 +16,7 @@ export class SubscriptionsController {
   @Post()
   create(@Body() createSubscriptionDto: CreateSubscriptionDto, @AuthUser() user: UserDto) {
     createSubscriptionDto.createdBy = user.id;
-    return this.subscriptionsService.create(createSubscriptionDto);
+    return this.subscriptionsService.set(createSubscriptionDto);
   }
 
   @Get()

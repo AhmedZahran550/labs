@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, Inject, forwardRef } from '@nestjs/commo
 import { InjectRepository } from '@nestjs/typeorm';
 import { FilterOperator } from 'nestjs-paginate';
 import { DBService } from 'src/database/db.service';
-import { DeepPartial, In, Repository } from 'typeorm';
+import { DeepPartial, In, Repository, DataSource } from 'typeorm';
 import { Customer } from 'src/database/entities/customer.entity';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
 import { CreateCustomerDto } from './dto/create-customer.dto';
@@ -10,6 +10,9 @@ import { ExperimentService } from 'src/experiments/experiments.service';
 import { QueryConfig, QueryOptions } from 'src/database/query-options';
 import { AddLabsDto } from './dto/add-customer-labs.dto';
 import { Lab } from 'src/database/entities/lab.entity';
+import { Subscription, SubscriptionStatus } from 'src/database/entities/subscription.entity';
+import { handleError } from 'src/database/db.errors';
+import { v4 as uuid } from 'uuid';
 
 export const CUSTOMER_PAGINATION_CONFIG: QueryConfig<Customer> = {
   sortableColumns: ['email', 'name'],
@@ -30,8 +33,33 @@ export class CustomersService extends DBService<Customer, CreateCustomerDto, Upd
     private ExperimentService: ExperimentService,
     @InjectRepository(Lab)
     private labRepository: Repository<Lab>,
+    private dataSource: DataSource,
   ) {
     super(customerRepository, CUSTOMER_PAGINATION_CONFIG);
+  }
+
+  async create(createCustomerDto: CreateCustomerDto): Promise<Customer> {
+    try {
+      const { subscriptionStartDate, subscriptionEndDate, subscriptionType, ...customerData } = createCustomerDto;
+
+      return this.dataSource.transaction(async (transactionalEntityManager) => {
+        customerData.id = uuid();
+        const customer = transactionalEntityManager.create(Customer, customerData as DeepPartial<Customer>);
+        const savedCustomer = await transactionalEntityManager.save(customer);
+        const subscription = transactionalEntityManager.create(Subscription, {
+          customer: savedCustomer,
+          startDate: subscriptionStartDate,
+          endDate: subscriptionEndDate,
+          type: subscriptionType,
+          status: SubscriptionStatus.ACTIVE, // NOTE: Assuming default status
+          createdBy: savedCustomer.createdBy,
+        });
+        await transactionalEntityManager.save(subscription);
+        return savedCustomer;
+      });
+    } catch (error) {
+      handleError(error);
+    }
   }
 
   async update(id: string, data: UpdateCustomerDto): Promise<Customer> {
