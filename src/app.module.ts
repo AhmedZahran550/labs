@@ -44,6 +44,7 @@ import { RequestQuotesModule } from './request-quotes/request-quotes.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import databaseConfig from './config/database.config';
 import { CacheInterceptor } from '@interceptors/cache.interceptor';
+import { DashboardModule } from './dashboard/dashboard.module';
 
 const envFilePath = [`${process.cwd()}/src/config/env/${process.env.NODE_ENV ?? 'development'}.env`];
 @Module({
@@ -119,6 +120,7 @@ const envFilePath = [`${process.cwd()}/src/config/env/${process.env.NODE_ENV ?? 
     MissionsModule,
     RequestQuotesModule,
     SubscriptionsModule,
+    DashboardModule,
   ],
   providers: [
     {
