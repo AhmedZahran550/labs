@@ -54,7 +54,7 @@ export class CustomersController {
   @Roles(Role.ADMIN, Role.INSTRUCTOR, Role.LMS_ADMIN, Role.SYSTEM_USER)
   findOne(@AuthUser() user: UserDto, @Param('id') id: string) {
     !user.roles.includes(Role.ADMIN) && !user.roles.includes(Role.SYSTEM_USER) && checkAccess(user, { customerId: id });
-    return this.CustomersService.findOneOrFail(id); //Remove cache
+    return this.CustomersService.findOneOrFail(id, { relations: ['subscriptions'] }); //Remove cache
   }
 
   @Roles(Role.ADMIN, Role.LMS_ADMIN)
