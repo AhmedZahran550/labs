@@ -91,7 +91,7 @@ export class DashboardService {
   private async getPendingTickets(teacherId: string): Promise<Ticket[]> {
     const page = await this.ticketsService.findAllEntities({
       where: {
-        course: { createdBy: teacherId },
+        user: { courses: { course: { createdBy: teacherId } } },
         status: TicketStatus.OPEN,
       },
       relations: ['user', 'course'],
