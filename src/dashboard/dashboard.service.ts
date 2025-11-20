@@ -29,93 +29,61 @@ export class DashboardService {
   ) {}
 
   async getTeacherDashboard(teacherId: string) {
-    // Single aggregated query for main metrics
-    const metrics = await this.getAggregatedMetrics(teacherId);
-
-    // Parallel queries for list data only
-    const [recentCourses, topExperiments, recentFeedbacks, pendingTickets] = await Promise.all([
-      this.getRecentCourses(teacherId),
-      this.getTopExperiments(teacherId),
-      this.getRecentFeedbacks(teacherId),
-      this.getPendingTickets(teacherId),
-    ]);
-
-    return {
-      activeCourses: metrics.activeCourses,
-      totalStudents: metrics.totalStudents,
-      pendingAssessments: metrics.pendingAssessments,
-      averageGrade: metrics.averageGrade,
-      recentCourses,
-      topExperiments,
-      recentFeedbacks,
-      pendingTickets,
-    };
-  }
-
-  private async getAggregatedMetrics(teacherId: string) {
-    // Single query to get all aggregate metrics
-    const result = await this.courseRepo
+    const dashboardData = await this.courseRepo
       .createQueryBuilder('course')
       .leftJoin('course.users', 'sc')
       .leftJoin('sc.exercises', 'ex')
+      .leftJoin('sc.user', 'student')
+      .leftJoin('student.feedbacks', 'fb')
+      .leftJoin('student.tickets', 'ticket')
       .where('course.createdBy = :teacherId', { teacherId })
+      .andWhere('course.status = :status', { status: CourseStatus.ONLINE })
       .select([
-        `COUNT(DISTINCT CASE WHEN course.status = 'online' THEN course.id END) as active_courses`,
-        'COUNT(DISTINCT sc.user_id) as total_students',
-        // 'COUNT(CASE WHEN ex.status = :pending THEN 1 END) as pendingAssessments',
-        `AVG(CAST(ex.score -> 'totalScore' ->> 'percentage' AS float)) as average_grade`,
+        // Metrics
+        'COUNT(DISTINCT course.id) as activeCourses',
+        'COUNT(DISTINCT sc.user_id) as totalStudents',
+        // `COUNT(CASE WHEN ex.submitted_at IS NOT NULL AND ex.graded_at IS NULL THEN 1 END) as pendingAssessments`,
+        `AVG(CAST(ex.score -> 'totalScore' ->> 'percentage' AS FLOAT)) as averageGrade`,
+
+        // Recent courses (as JSON)
+        `(
+        SELECT json_agg(recent_courses)
+        FROM (
+          SELECT c.id, c.name, c.desc, c.created_at as "createdAt"
+          FROM course c
+          WHERE c.created_by = :teacherId
+          ORDER BY c.created_at DESC
+          LIMIT 5
+        ) recent_courses
+      ) as recentCourses`,
+
+        // Recent feedbacks (as JSON)
+        `(
+        SELECT json_agg(recent_feedbacks)
+        FROM (
+          SELECT fb.id, fb.feedback, fb.rate, fb.created_at as "createdAt"
+          FROM feedback fb
+          INNER JOIN "user" u ON fb.user_id = u.id
+          INNER JOIN student_course sc ON sc.user_id = u.id
+          INNER JOIN course c ON sc.course_id = c.id
+          WHERE c.created_by = $1
+          ORDER BY fb.created_at DESC
+          LIMIT 5
+        ) recent_feedbacks
+      ) as recentFeedbacks`,
       ])
+      .setParameter(teacherId, teacherId)
       .getRawOne();
+
+    // Parse the JSON fields
     return {
-      activeCourses: parseInt(result?.active_courses || '0', 10),
-      totalStudents: parseInt(result?.total_students || '0', 10),
-      pendingAssessments: parseInt(result?.pendingAssessments || '0', 10),
-      averageGrade: parseFloat(result?.average_grade || '0'),
+      activeCourses: parseInt(dashboardData.activecourses || '0', 10),
+      totalStudents: parseInt(dashboardData.totalstudents || '0', 10),
+      pendingAssessments: parseInt(dashboardData.pendingAssessments || '0', 10),
+      averageGrade: parseFloat(dashboardData.averagegrade || '0'),
+      recentCourses: dashboardData.recentcourses || '[]',
+      recentFeedbacks: dashboardData.recentfeedbacks || '[]',
+      // You can add similar subqueries for other data
     };
-  }
-
-  private async getRecentCourses(teacherId: string, limit = 5) {
-    return this.courseRepo.find({
-      where: { createdBy: teacherId },
-      order: { createdAt: 'DESC' },
-      take: limit,
-    });
-  }
-
-  private async getTopExperiments(teacherId: string, limit = 5) {
-    return this.exerciseRepo
-      .createQueryBuilder('ex')
-      .innerJoin('ex.studentCourse', 'sc')
-      .innerJoin('sc.course', 'course')
-      .addSelect(`CAST(ex.score -> 'totalScore' ->> 'percentage' AS float)`, 'score_percentage')
-      .where('course.createdBy = :teacherId', { teacherId })
-      .orderBy('score_percentage', 'DESC', 'NULLS LAST')
-      .addOrderBy('ex.createdAt', 'DESC')
-      .take(limit)
-      .getMany();
-  }
-
-  private async getRecentFeedbacks(teacherId: string, limit = 5) {
-    return this.feedbackRepo
-      .createQueryBuilder('fb')
-      .innerJoin('fb.user', 'user')
-      .innerJoin(StudentCourse, 'sc', 'sc.user_id = user.id')
-      .innerJoin('sc.course', 'course')
-      .where('course.createdBy = :teacherId', { teacherId })
-      .orderBy('fb.createdAt', 'DESC')
-      .take(limit)
-      .getMany();
-  }
-
-  private async getPendingTickets(teacherId: string, limit = 10) {
-    return this.ticketRepo.find({
-      where: {
-        course: { createdBy: teacherId },
-        status: TicketStatus.OPEN,
-      },
-      order: { createdAt: 'DESC' },
-      take: limit,
-      relations: ['user', 'course'],
-    });
   }
 }

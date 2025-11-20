@@ -22,6 +22,7 @@ import { StudentCourse } from './studentCourse.entity';
 import { UserClass } from './userClass.entity';
 import { Log } from './log.entity';
 import { Session } from './sessions.entity';
+import { Ticket } from './tickets.entity';
 
 export const USER_EMAIL_IDX = 'user_email_idx';
 
@@ -133,4 +134,9 @@ export class User extends BaseEntity {
     onDelete: 'CASCADE',
   })
   sessions: Session[];
+
+  @OneToMany(() => Ticket, (ticket) => ticket.user, {
+    onDelete: 'NO ACTION',
+  })
+  tickets: Ticket[];
 }
