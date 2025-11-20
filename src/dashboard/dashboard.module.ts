@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
-import { DashboardController } from './teacher_dashboard.controller';
+import { TeacherDashboardController } from './teacher_dashboard.controller';
+import { CoursesModule } from 'src/courses/courses.module';
+import { TicketsModule } from 'src/tickets/tickets.module';
 
 @Module({
-  controllers: [DashboardController],
+  controllers: [TeacherDashboardController],
   providers: [DashboardService],
+  imports: [CoursesModule, TicketsModule],
 })
 export class DashboardModule {}

@@ -18,76 +18,78 @@ export class DashboardService {
     private readonly studentCourseRepository: Repository<StudentCourse>,
     @InjectRepository(Exercise)
     private readonly exerciseRepository: Repository<Exercise>,
+    @InjectRepository(Course)
+    private readonly courseRepository: Repository<Course>,
   ) {}
 
   async getTeacherDashboard(user: UserDto) {
     const teacherId = user.id;
+    //Active Courses:
+    // Value: Number of courses the teacher is currently teaching
 
-    const [activeCourses, totalStudents, averageGrade, recentCourses, pendingTickets] = await Promise.all([
-      this.getActiveCoursesCount(teacherId),
-      this.getTotalStudentsCount(teacherId),
-      this.getAverageGrade(teacherId),
+    // Total Students:
+    // Value: Total students across all teacher courses
+
+    // Pending Assessments: (low priority)
+    // Value: Number of assignments or quizzes awaiting grading/review under the teacher
+
+    // Average Grade:
+    // Value: Overall average grade for all  teacher courses
+
+    // Recent courses:
+    // Top Experiments:
+    // recent feedbacks:
+    // Pending tickets:
+    const [stats, recentCourses, pendingTickets] = await Promise.all([
+      this.getTeacherStats(teacherId),
       this.getRecentCourses(teacherId),
       this.getPendingTickets(teacherId),
     ]);
 
     return {
-      activeCourses,
-      totalStudents,
-      averageGrade: averageGrade || 0,
+      activeCourses: Number(stats.activeCourses) || 0,
+      totalStudents: Number(stats.totalStudents) || 0,
+      averageGrade: stats.averageGrade ? parseFloat(parseFloat(stats.averageGrade).toFixed(2)) : 0,
       recentCourses,
       pendingTickets,
     };
   }
 
-  private async getActiveCoursesCount(teacherId: string): Promise<number> {
-    return this.coursesService.count({
-      where: {
-        createdBy: teacherId,
+  private async getTeacherStats(teacherId: string) {
+    const result = await this.courseRepository
+      .createQueryBuilder('course')
+      .select(
+        'COUNT(DISTINCT CASE WHEN course.status = :status AND course.courseType = :courseType THEN course.id END)',
+        'activeCourses',
+      )
+      .addSelect('COUNT(DISTINCT studentCourse.user_id)', 'totalStudents')
+      .addSelect("AVG(CAST(exercise.score -> 'totalScore' ->> 'percentage' AS float))", 'averageGrade')
+      .leftJoin('course.users', 'studentCourse')
+      .leftJoin('studentCourse.exercises', 'exercise')
+      .where('course.createdBy = :teacherId')
+      .setParameters({
+        teacherId,
         status: CourseStatus.ONLINE,
         courseType: 'course',
-      },
-    });
-  }
-
-  private async getTotalStudentsCount(teacherId: string): Promise<number> {
-    const result = await this.studentCourseRepository
-      .createQueryBuilder('studentCourse')
-      .innerJoin('studentCourse.course', 'course')
-      .where('course.createdBy = :teacherId', { teacherId })
-      .select('COUNT(DISTINCT studentCourse.user_id)', 'count')
-      .getRawOne();
-    return Number(result.count) || 0;
-  }
-
-  private async getAverageGrade(teacherId: string): Promise<number> {
-    const result = await this.exerciseRepository
-      .createQueryBuilder('exercise')
-      .innerJoin('exercise.studentCourse', 'studentCourse')
-      .innerJoin('studentCourse.course', 'course')
-      .where('course.createdBy = :teacherId', { teacherId })
-      .select("AVG(CAST(exercise.score -> 'totalScore' ->> 'percentage' AS float))", 'average')
+      })
       .getRawOne();
 
-    return result.average ? parseFloat(result.average.toFixed(2)) : 0;
+    return result;
   }
 
   private async getRecentCourses(teacherId: string): Promise<Course[]> {
-    const page = await this.coursesService.findAll({
+    const page = await this.coursesService.findAllEntities({
       where: {
         createdBy: teacherId,
         courseType: 'course',
       },
-      order: {
-        createdAt: 'DESC',
-      },
       take: 5,
     });
-    return page.data;
+    return page;
   }
 
   private async getPendingTickets(teacherId: string): Promise<Ticket[]> {
-    const page = await this.ticketsService.findAll({
+    const page = await this.ticketsService.findAllEntities({
       where: {
         course: { createdBy: teacherId },
         status: TicketStatus.OPEN,
@@ -98,6 +100,6 @@ export class DashboardService {
         createdAt: 'DESC',
       },
     });
-    return page.data;
+    return page;
   }
 }
