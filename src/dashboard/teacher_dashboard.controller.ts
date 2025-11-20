@@ -9,8 +9,13 @@ import { AuthUser, Roles } from 'src/auth/decorator';
 export class TeacherDashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
-  @Get()
+  @Get('data')
+  getDashboardData(@AuthUser() user: UserDto) {
+    return this.dashboardService.getTeacherDashboardData(user.id);
+  }
+
+  @Get('stats')
   getTeacherDashboard(@AuthUser() user: UserDto) {
-    return this.dashboardService.getTeacherDashboard(user.id);
+    return this.dashboardService.getDashBoardMetrics(user.id);
   }
 }
