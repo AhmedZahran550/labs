@@ -11,6 +11,6 @@ export class TeacherDashboardController {
 
   @Get()
   getTeacherDashboard(@AuthUser() user: UserDto) {
-    return this.dashboardService.getTeacherDashboard(user);
+    return this.dashboardService.getTeacherDashboard(user.id);
   }
 }

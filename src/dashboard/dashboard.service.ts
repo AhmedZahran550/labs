@@ -4,102 +4,118 @@ import { UserDto } from 'src/common/models/user.model';
 import { CoursesService } from 'src/courses/courses.service';
 import { Course, CourseStatus } from 'src/database/entities/course.entity';
 import { Exercise } from 'src/database/entities/exercise.entity';
+import { Feedback } from 'src/database/entities/feedback.entity';
 import { StudentCourse } from 'src/database/entities/studentCourse.entity';
 import { Ticket, TicketStatus } from 'src/database/entities/tickets.entity';
+import { User } from 'src/database/entities/user.entity';
 import { TicketsService } from 'src/tickets/tickets.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
 export class DashboardService {
   constructor(
-    private readonly coursesService: CoursesService,
-    private readonly ticketsService: TicketsService,
-    @InjectRepository(StudentCourse)
-    private readonly studentCourseRepository: Repository<StudentCourse>,
-    @InjectRepository(Exercise)
-    private readonly exerciseRepository: Repository<Exercise>,
+    @InjectRepository(User)
+    private userRepo: Repository<User>,
     @InjectRepository(Course)
-    private readonly courseRepository: Repository<Course>,
+    private courseRepo: Repository<Course>,
+    @InjectRepository(StudentCourse)
+    private studentCourseRepo: Repository<StudentCourse>,
+    @InjectRepository(Ticket)
+    private ticketRepo: Repository<Ticket>,
+    @InjectRepository(Feedback)
+    private feedbackRepo: Repository<Feedback>,
+    @InjectRepository(Exercise)
+    private exerciseRepo: Repository<Exercise>,
   ) {}
 
-  async getTeacherDashboard(user: UserDto) {
-    const teacherId = user.id;
-    //Active Courses:
-    // Value: Number of courses the teacher is currently teaching
+  async getTeacherDashboard(teacherId: string) {
+    // Single aggregated query for main metrics
+    const metrics = await this.getAggregatedMetrics(teacherId);
 
-    // Total Students:
-    // Value: Total students across all teacher courses
-
-    // Pending Assessments: (low priority)
-    // Value: Number of assignments or quizzes awaiting grading/review under the teacher
-
-    // Average Grade:
-    // Value: Overall average grade for all  teacher courses
-
-    // Recent courses:
-    // Top Experiments:
-    // recent feedbacks:
-    // Pending tickets:
-    const [stats, recentCourses, pendingTickets] = await Promise.all([
-      this.getTeacherStats(teacherId),
+    // Parallel queries for list data only
+    const [recentCourses, topExperiments, recentFeedbacks, pendingTickets] = await Promise.all([
       this.getRecentCourses(teacherId),
+      this.getTopExperiments(teacherId),
+      this.getRecentFeedbacks(teacherId),
       this.getPendingTickets(teacherId),
     ]);
 
     return {
-      activeCourses: Number(stats.activeCourses) || 0,
-      totalStudents: Number(stats.totalStudents) || 0,
-      averageGrade: stats.averageGrade ? parseFloat(parseFloat(stats.averageGrade).toFixed(2)) : 0,
+      activeCourses: metrics.activeCourses,
+      totalStudents: metrics.totalStudents,
+      pendingAssessments: metrics.pendingAssessments,
+      averageGrade: metrics.averageGrade,
       recentCourses,
+      topExperiments,
+      recentFeedbacks,
       pendingTickets,
     };
   }
 
-  private async getTeacherStats(teacherId: string) {
-    const result = await this.courseRepository
+  private async getAggregatedMetrics(teacherId: string) {
+    // Single query to get all aggregate metrics
+    const result = await this.courseRepo
       .createQueryBuilder('course')
-      .select(
-        'COUNT(DISTINCT CASE WHEN course.status = :status AND course.courseType = :courseType THEN course.id END)',
-        'activeCourses',
-      )
-      .addSelect('COUNT(DISTINCT studentCourse.user_id)', 'totalStudents')
-      .addSelect("AVG(CAST(exercise.score -> 'totalScore' ->> 'percentage' AS float))", 'averageGrade')
-      .leftJoin('course.users', 'studentCourse')
-      .leftJoin('studentCourse.exercises', 'exercise')
-      .where('course.createdBy = :teacherId')
-      .setParameters({
-        teacherId,
-        status: CourseStatus.ONLINE,
-        courseType: 'course',
-      })
+      .leftJoin('course.users', 'sc')
+      .leftJoin('sc.exercises', 'ex')
+      .where('course.createdBy = :teacherId', { teacherId })
+      .select([
+        `COUNT(DISTINCT CASE WHEN course.status = 'online' THEN course.id END) as active_courses`,
+        'COUNT(DISTINCT sc.user_id) as total_students',
+        // 'COUNT(CASE WHEN ex.status = :pending THEN 1 END) as pendingAssessments',
+        `AVG(CAST(ex.score -> 'totalScore' ->> 'percentage' AS float)) as average_grade`,
+      ])
       .getRawOne();
-
-    return result;
+    return {
+      activeCourses: parseInt(result?.active_courses || '0', 10),
+      totalStudents: parseInt(result?.total_students || '0', 10),
+      pendingAssessments: parseInt(result?.pendingAssessments || '0', 10),
+      averageGrade: parseFloat(result?.average_grade || '0'),
+    };
   }
 
-  private async getRecentCourses(teacherId: string): Promise<Course[]> {
-    const page = await this.coursesService.findAllEntities({
-      where: {
-        createdBy: teacherId,
-        courseType: 'course',
-      },
-      take: 5,
+  private async getRecentCourses(teacherId: string, limit = 5) {
+    return this.courseRepo.find({
+      where: { createdBy: teacherId },
+      order: { createdAt: 'DESC' },
+      take: limit,
     });
-    return page;
   }
 
-  private async getPendingTickets(teacherId: string): Promise<Ticket[]> {
-    const page = await this.ticketsService.findAllEntities({
+  private async getTopExperiments(teacherId: string, limit = 5) {
+    return this.exerciseRepo
+      .createQueryBuilder('ex')
+      .innerJoin('ex.studentCourse', 'sc')
+      .innerJoin('sc.course', 'course')
+      .addSelect(`CAST(ex.score -> 'totalScore' ->> 'percentage' AS float)`, 'score_percentage')
+      .where('course.createdBy = :teacherId', { teacherId })
+      .orderBy('score_percentage', 'DESC', 'NULLS LAST')
+      .addOrderBy('ex.createdAt', 'DESC')
+      .take(limit)
+      .getMany();
+  }
+
+  private async getRecentFeedbacks(teacherId: string, limit = 5) {
+    return this.feedbackRepo
+      .createQueryBuilder('fb')
+      .innerJoin('fb.user', 'user')
+      .innerJoin(StudentCourse, 'sc', 'sc.user_id = user.id')
+      .innerJoin('sc.course', 'course')
+      .where('course.createdBy = :teacherId', { teacherId })
+      .orderBy('fb.createdAt', 'DESC')
+      .take(limit)
+      .getMany();
+  }
+
+  private async getPendingTickets(teacherId: string, limit = 10) {
+    return this.ticketRepo.find({
       where: {
-        user: { courses: { course: { createdBy: teacherId } } },
+        course: { createdBy: teacherId },
         status: TicketStatus.OPEN,
       },
+      order: { createdAt: 'DESC' },
+      take: limit,
       relations: ['user', 'course'],
-      take: 5,
-      order: {
-        createdAt: 'DESC',
-      },
     });
-    return page;
   }
 }

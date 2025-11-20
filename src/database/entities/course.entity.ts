@@ -20,6 +20,7 @@ export enum CourseStatus {
   DRAFT = 'draft',
 }
 @Index('COURSE_CLASS_IDX', ['class'])
+@Index('idx_course_status_created_by', ['status', 'createdBy'])
 @Entity({ name: 'course' })
 export class Course extends BaseEntity {
   constructor(partial: Partial<Course>) {
