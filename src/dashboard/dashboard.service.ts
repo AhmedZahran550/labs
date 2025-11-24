@@ -28,24 +28,118 @@ export class DashboardService {
     private exerciseRepo: Repository<Exercise>,
   ) {}
 
-  async getTeacherDashboardData(teacherId: string) {
-    // Parallel queries for list data only
-    const [recentCourses, topExperiments, recentFeedbacks, pendingTickets] = await Promise.all([
-      this.getRecentCourses(teacherId),
-      this.getTopExperiments(teacherId),
-      this.getRecentFeedbacks(teacherId),
-      this.getPendingTickets(teacherId),
+  async getTeacherDashboard(teacherId: string) {
+    const [dashboardData, metrics] = await Promise.all([
+      this.getTeacherRecentData(teacherId),
+      this.getTeacherMetrics(teacherId),
     ]);
 
-    return {
-      recentCourses,
-      topExperiments,
-      recentFeedbacks,
-      pendingTickets,
-    };
+    return { ...dashboardData, ...metrics };
   }
+  private async getTeacherRecentData(teacherId: string) {
+    const entityManager = this.courseRepo.manager;
 
-  async getDashBoardMetrics(teacherId: string) {
+    const result = await entityManager.query(
+      `
+    WITH 
+    recent_courses AS (
+      SELECT 
+        'course' as type,
+        json_build_object(
+          'id', c.id,
+          'title', c.name,
+          'description', c.desc,
+          'createdAt', c.created_at,
+          'updatedAt', c.updated_at
+        ) as data
+      FROM course c
+      WHERE c.created_by = $1
+      ORDER BY c.created_at DESC
+      LIMIT 5
+    ),
+      recent_feedbacks AS (
+        SELECT 
+          'feedback' as type,
+          json_build_object(
+            'id', fb.id,
+            'feedback', fb.feedback,
+            'rating', fb.rate,
+            'createdAt', fb.created_at,
+            'updatedAt', fb.updated_at,
+            'user', json_build_object('id', u.id, 'name', u."firstName")
+          ) as data
+        FROM feedback fb
+        INNER JOIN "user" u ON fb.user_id = u.id
+        WHERE u.id IN (
+          SELECT DISTINCT sc.user_id 
+          FROM student_course sc
+          INNER JOIN course c ON sc.course_id = c.id
+          WHERE c.created_by = $1
+        )
+        ORDER BY fb.created_at DESC
+        LIMIT 5
+      ),
+    pending_tickets AS (
+      SELECT 
+        'ticket' as type,
+        json_build_object(
+          'id', t.id,
+          'subject', t.subject,
+          'description', t.description,
+          'status', t.status,
+          'createdAt', t.created_at,
+          'updatedAt', t.updated_at,
+          'user', json_build_object('id', u.id, 'name', u."firstName"),
+          'course', json_build_object('id', c.id, 'title', c.name)
+        ) as data
+      FROM tickets t
+      INNER JOIN course c ON t.course_id = c.id
+      INNER JOIN "user" u ON t.user_id = u.id
+      WHERE c.created_by = $1
+        AND t.status = $2
+      ORDER BY t.created_at ASC
+      LIMIT 5
+    ),
+      top_expirments AS (
+        SELECT type, data
+        FROM (
+          SELECT DISTINCT ON (l.id)
+            'expirment' as type,
+            json_build_object(
+              'id', l.id,
+              'subject', l.subject,
+              'name', l.name,
+              'type', l.type,
+              'score', ex.score -> 'totalScore' ->> 'percentage'
+            ) as data,
+            -- We extract the score here so we can sort by it in the outer query
+            CAST(ex.score -> 'totalScore' ->> 'percentage' AS float) as numeric_score
+          FROM lab l
+          INNER JOIN course_lab cl ON l.id = cl."labId"
+          INNER JOIN exercise ex ON cl.id = ex."courseLab_id"
+          INNER JOIN course c ON cl."courseId" = c.id
+          WHERE c.created_by = $1
+          -- 1. Group by ID first, then keep the highest score for that ID
+          ORDER BY l.id, numeric_score DESC NULLS LAST
+        ) unique_labs
+        -- 2. Now find the global Top 10 among the unique labs
+        ORDER BY numeric_score DESC NULLS LAST
+        LIMIT 5
+      )
+    SELECT 
+      json_build_object(
+        'top_expirments', (SELECT json_agg(data) FROM top_expirments),
+        'recentCourses', (SELECT json_agg(data) FROM recent_courses),
+        'recentFeedbacks', (SELECT json_agg(data) FROM recent_feedbacks),
+        'pendingTickets', (SELECT json_agg(data) FROM pending_tickets)
+      ) as result
+  `,
+      [teacherId, TicketStatus.OPEN],
+    );
+
+    return result[0].result;
+  }
+  private async getTeacherMetrics(teacherId: string) {
     // Single query to get all aggregate metrics
     const result = await this.courseRepo
       .createQueryBuilder('course')
@@ -66,49 +160,24 @@ export class DashboardService {
       averageGrade: parseFloat(result?.average_grade || '0'),
     };
   }
-
-  private async getRecentCourses(teacherId: string, limit = 5) {
-    return this.courseRepo.find({
-      where: { createdBy: teacherId },
-      order: { createdAt: 'DESC' },
-      take: limit,
-    });
+  async getStudentDashboard(studentId: string) {
+    const [metrics] = await Promise.all([this.getStudentMetrics(studentId)]);
+    return { ...metrics };
   }
-
-  private async getTopExperiments(teacherId: string, limit = 5) {
-    return this.exerciseRepo
-      .createQueryBuilder('ex')
-      .innerJoin('ex.studentCourse', 'sc')
-      .innerJoin('sc.course', 'course')
-      .addSelect(`CAST(ex.score -> 'totalScore' ->> 'percentage' AS float)`, 'score_percentage')
-      .where('course.createdBy = :teacherId', { teacherId })
-      .orderBy('score_percentage', 'DESC', 'NULLS LAST')
-      .addOrderBy('ex.createdAt', 'DESC')
-      .take(limit)
-      .getMany();
-  }
-
-  private async getRecentFeedbacks(teacherId: string, limit = 5) {
-    return this.feedbackRepo
-      .createQueryBuilder('fb')
-      .innerJoin('fb.user', 'user')
-      .innerJoin(StudentCourse, 'sc', 'sc.user_id = user.id')
-      .innerJoin('sc.course', 'course')
-      .where('course.createdBy = :teacherId', { teacherId })
-      .orderBy('fb.createdAt', 'DESC')
-      .take(limit)
-      .getMany();
-  }
-
-  private async getPendingTickets(teacherId: string, limit = 10) {
-    return this.ticketRepo.find({
-      where: {
-        course: { createdBy: teacherId },
-        status: TicketStatus.OPEN,
-      },
-      order: { createdAt: 'DESC' },
-      take: limit,
-      relations: ['user', 'course'],
-    });
+  private async getStudentMetrics(studentId: string) {
+    const result = await this.courseRepo
+      .createQueryBuilder('course')
+      .leftJoin('course.users', 'sc')
+      .leftJoin('sc.exercises', 'ex')
+      .where('sc.user_id = :studentId', { studentId })
+      .select([
+        `COUNT(DISTINCT CASE WHEN course.status = 'online' THEN course.id END) as enrolled_courses`,
+        `AVG(CAST(ex.score -> 'totalScore' ->> 'percentage' AS float)) as average_grade`,
+      ])
+      .getRawOne();
+    return {
+      enrolledCourses: parseInt(result?.enrolled_courses || '0', 10),
+      averageGrade: parseFloat(result?.average_grade || '0'),
+    };
   }
 }

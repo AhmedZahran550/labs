@@ -4,18 +4,19 @@ import { Role } from '../auth/auth.model';
 import { UserDto } from '@common/models/user.model';
 import { AuthUser, Roles } from 'src/auth/decorator';
 
-@Controller('teacher/dashboard')
-@Roles(Role.INSTRUCTOR, Role.ADMIN)
+@Controller('dashboard')
 export class TeacherDashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
-  @Get('data')
-  getDashboardData(@AuthUser() user: UserDto) {
-    return this.dashboardService.getTeacherDashboardData(user.id);
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Get('teacher')
+  getTeacherDashboardData(@AuthUser() user: UserDto) {
+    return this.dashboardService.getTeacherDashboard(user.id);
   }
 
-  @Get('stats')
-  getTeacherDashboard(@AuthUser() user: UserDto) {
-    return this.dashboardService.getDashBoardMetrics(user.id);
+  @Roles(Role.LEARNER)
+  @Get('student')
+  getStudentDashboardData(@AuthUser() user: UserDto) {
+    return this.dashboardService.getStudentDashboard(user.id);
   }
 }
