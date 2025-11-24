@@ -160,6 +160,7 @@ export class DashboardService {
       averageGrade: parseFloat(result?.average_grade || '0'),
     };
   }
+
   async getStudentDashboard(studentId: string) {
     const [metrics] = await Promise.all([this.getStudentMetrics(studentId)]);
     return { ...metrics };
@@ -171,13 +172,38 @@ export class DashboardService {
       .leftJoin('sc.exercises', 'ex')
       .where('sc.user_id = :studentId', { studentId })
       .select([
+        // Count enrolled courses (unchanged)
         `COUNT(DISTINCT CASE WHEN course.status = 'online' THEN course.id END) as enrolled_courses`,
+        // Calculate average grade (unchanged)
         `AVG(CAST(ex.score -> 'totalScore' ->> 'percentage' AS float)) as average_grade`,
+
+        // Calculate individual Badge Counts for each skill
+        `SUM(CASE WHEN CAST(ex.score -> 'technicalSkills' ->> 'showBadge' AS BOOLEAN) = TRUE THEN 1 ELSE 0 END) as technical_badges`,
+        `SUM(CASE WHEN CAST(ex.score -> 'scientificThinking' ->> 'showBadge' AS BOOLEAN) = TRUE THEN 1 ELSE 0 END) as scientific_badges`,
+        `SUM(CASE WHEN CAST(ex.score -> 'dataAnalysis' ->> 'showBadge' AS BOOLEAN) = TRUE THEN 1 ELSE 0 END) as data_analysis_badges`,
+        `SUM(CASE WHEN CAST(ex.score -> 'application' ->> 'showBadge' AS BOOLEAN) = TRUE THEN 1 ELSE 0 END) as application_badges`,
+        `SUM(CASE WHEN CAST(ex.score -> 'codingSkills' ->> 'showBadge' AS BOOLEAN) = TRUE THEN 1 ELSE 0 END) as coding_badges`,
+        `SUM(CASE WHEN CAST(ex.score -> 'timeManagement' ->> 'showBadge' AS BOOLEAN) = TRUE THEN 1 ELSE 0 END) as time_management_badges`,
+        `SUM(CASE WHEN CAST(ex.score -> 'timeDiscipline' ->> 'showBadge' AS BOOLEAN) = TRUE THEN 1 ELSE 0 END) as time_discipline_badges`,
+        `SUM(CASE WHEN CAST(ex.score -> 'exploration' ->> 'showBadge' AS BOOLEAN) = TRUE THEN 1 ELSE 0 END) as exploration_badges`,
       ])
       .getRawOne();
+
+    // Helper to safely parse an integer or return 0
+    const parseBadgeCount = (value: string | undefined): number => parseInt(value || '0', 10);
+
     return {
-      enrolledCourses: parseInt(result?.enrolled_courses || '0', 10),
+      enrolledCourses: parseBadgeCount(result?.enrolled_courses),
       averageGrade: parseFloat(result?.average_grade || '0'),
+      // Individual badge counts
+      technicalBadges: parseBadgeCount(result?.technical_badges),
+      scientificBadges: parseBadgeCount(result?.scientific_badges),
+      dataAnalysisBadges: parseBadgeCount(result?.data_analysis_badges),
+      applicationBadges: parseBadgeCount(result?.application_badges),
+      codingBadges: parseBadgeCount(result?.coding_badges),
+      timeManagementBadges: parseBadgeCount(result?.time_management_badges),
+      timeDisciplineBadges: parseBadgeCount(result?.time_discipline_badges),
+      explorationBadges: parseBadgeCount(result?.exploration_badges),
     };
   }
 }
