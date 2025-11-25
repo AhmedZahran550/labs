@@ -195,15 +195,17 @@ export class DashboardService {
     return {
       enrolledCourses: parseBadgeCount(result?.enrolled_courses),
       averageGrade: parseFloat(result?.average_grade || '0'),
-      // Individual badge counts
-      technicalBadges: parseBadgeCount(result?.technical_badges),
-      scientificBadges: parseBadgeCount(result?.scientific_badges),
-      dataAnalysisBadges: parseBadgeCount(result?.data_analysis_badges),
-      applicationBadges: parseBadgeCount(result?.application_badges),
-      codingBadges: parseBadgeCount(result?.coding_badges),
-      timeManagementBadges: parseBadgeCount(result?.time_management_badges),
-      timeDisciplineBadges: parseBadgeCount(result?.time_discipline_badges),
-      explorationBadges: parseBadgeCount(result?.exploration_badges),
+      badges: {
+        // Individual badge counts
+        technicalBadges: parseBadgeCount(result?.technical_badges),
+        scientificBadges: parseBadgeCount(result?.scientific_badges),
+        dataAnalysisBadges: parseBadgeCount(result?.data_analysis_badges),
+        applicationBadges: parseBadgeCount(result?.application_badges),
+        codingBadges: parseBadgeCount(result?.coding_badges),
+        timeManagementBadges: parseBadgeCount(result?.time_management_badges),
+        timeDisciplineBadges: parseBadgeCount(result?.time_discipline_badges),
+        explorationBadges: parseBadgeCount(result?.exploration_badges),
+      },
     };
   }
 }
